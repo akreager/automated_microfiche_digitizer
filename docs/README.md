@@ -36,6 +36,7 @@ Documents are authored in Markdown (.md) unless the document type calls for a st
 | DN-MFDIG-05 | Historical Capture and Processing Design Trade Studies | — | Historical / Superseded |
 | DN-MFDIG-06 | Historical Capture Controls, Scan Geometry and Autofocus Decisions | — | Historical / Superseded |
 | DN-MFDIG-07 | Historical Klipper, Moonraker and Mainsail Migration Proposal | — | Historical / Superseded |
+| DN-MFDIG-08 | Historical OctoPi Camera Stack Troubleshooting and Preview Trade Study | — | Historical / Superseded |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*
