@@ -1,8 +1,12 @@
 # Hardware
 
-![Screenshot of digitizer CAD design](/assets/images/Screenshot_20260320_141326.jpg)
+![HW1 CAD Screenshot](/assets/images/Screenshot_20260320_141326.jpg)
 
-3D design for the digitizer is on [OnShape](https://cad.onshape.com/documents/81d622952238ae4e182d7fb3/v/b277a25c4b8e3aba858e7a2a?showReturnToWorkspaceLink=true).
+Hardware 1 on [onshape](https://cad.onshape.com/documents/81d622952238ae4e182d7fb3/v/b277a25c4b8e3aba858e7a2a?showReturnToWorkspaceLink=true).
+
+![HW2 CAD Screenshot](/assets/images/Screenshot_20261130_163546.png)
+
+Hardware 2 WIP on [onshape](https://cad.onshape.com/documents/30129febe6c678c4e2c93dbc/v/b531586e979f3c24829fead7/e/2854d28cd8c51c11cb35e76a?showReturnToWorkspaceLink=true).
 
 Covers digitizer motion system configuration, camera mount, fiche holder, and backlight.
 
@@ -15,7 +19,7 @@ Covers digitizer motion system configuration, camera mount, fiche holder, and ba
 | Capture node | Pi 5 to be replaced by Pi 3B+ | Pi 3B+ |
 | Camera | IMX477 | IMX477 |
 | Firmware | Marlin as built, forward selection open | grblHAL, pending qualification |
-| Motion power | Existing arrangement; unchanged | 45 W USB-PD candidate, 20 V preferred / 15 V alternative; pending qualification |
+| Motion power | Select Mini 12v DC power brick | 45 W USB-PD candidate, 20 V preferred / 15 V alternative; pending qualification |
 
 See [firmware selection](../docs/DN-MFDIG-11.md), [compatibility report](../docs/CR-MFDIG-02.md), and [firmware management](firmware/README.md).
 
