@@ -44,6 +44,7 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | [DN-MFDIG-11](DN-MFDIG-11.md) | Motion Controller Firmware Selection | — | Active / Pending Qualification |
 | [DN-MFDIG-12](DN-MFDIG-12.md) | Container Deployment Architecture | — | Active Direction / Details Pending |
 | [DN-MFDIG-13](DN-MFDIG-13.md) | HW2 USB-PD Power Architecture | — | Active Direction / Pending Qualification |
+| [DN-MFDIG-14](DN-MFDIG-14.md) | Historical HW1 Marlin Baseline, A8 Conversion and Capture-Node Operator Interface Discussion | — | Historical / Superseded where indicated |
 | [CR-MFDIG-02](CR-MFDIG-02.md) | SKR Pico Firmware Compatibility | — | In Progress |
 | [TP-MFDIG-01](TP-MFDIG-01.md) | Motion Controller Qualification | TL-MFDIG-01 | Draft |
 | [TL-MFDIG-01](TL-MFDIG-01.md) | Motion Controller Qualification Test Log | TP-MFDIG-01 | Not Started |

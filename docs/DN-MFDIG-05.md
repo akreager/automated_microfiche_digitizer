@@ -48,6 +48,32 @@ For fiche width W, height H, measured fields of view Fx/Fy, and fractional overl
 
 The initial overlap recommendation was 10–15%, starting at 15%; this was not a measured optimum. Suggested FOV calibration: image a ruler or measure stage displacement required to move a recognizable feature across the frame. Proposed tile names and manifest fields: row, col, x_mm, y_mm, filename. Fixed exposure and settling dwell were suggested. Current staging metadata and camera/motion contracts take precedence.
 
+### 3.3 Later decision (2026-11-30): overview-guided tile selection
+
+**Operator decision, recorded after this note's source discussion.** For HW2, a fixed, non-magnified secondary camera will capture the whole fiche, and that overview image will guide which high-resolution tiles are acquired. This **supersedes full-fiche tile acquisition as the HW2 baseline**: the microscope camera visits only the tile footprints needed to cover detected documents, not every position over the viewable area. The origin of the idea and the camera discussion are in [DN-MFDIG-14](DN-MFDIG-14.md) §5.1.
+
+Scope of the change:
+
+- **Still in force:** the per-document output decision (§4) and the overlapping-tile, multi-tile-per-document imaging strategy above. This is not a return to one-document-per-exposure scanning (§8).
+- **Brought forward:** segmentation into a document layout happens *before* high-resolution acquisition. The same overview is a natural input to the Hough-based segmentation stage, which already works from "a fiche overview image".
+- **Changed:** the per-fiche tile set depends on detected document geometry instead of being a fixed grid.
+
+Constraints carried over from §4 and the staging contract:
+
+- Map overview pixels to machine coordinates through a calibrated transform.
+- Select tiles by their actual footprint intersecting a document's extent plus a margin, never by tile-centre inclusion, so document margins are not clipped.
+- A missed or merged document means the archive loses data that cannot be recovered later without rescanning. The policy for that case (whether low-confidence detection falls back to a full-grid scan) is open.
+
+**Open:**
+
+- Overview camera hardware, mounting and calibration.
+- Where detection runs (on the node or on the server) and how the selected tile list enters the job contract.
+- Whether the overview image is kept in the staged dataset (`meta.json`).
+- Selection margin and minimum overlap.
+- Low-confidence and fallback behaviour.
+
+None of this has been tested.
+
 ## 4. Processing alternatives and rationale
 
 The pipeline READMEs already specify normalization, Hough segmentation and per-document ORB/AKAZE stitching. The missing historical context is the alternatives and reasons for the chosen direction.
@@ -107,7 +133,7 @@ The starter `fiche_server_app.zip` was offered, but its final generation code re
 
 ## 8. Disposition
 
-Do not reopen solely because they appeared in early discussions: Excel/OctoPrint operation, one-document-per-exposure scanning, Pi-based final stitching, mandatory whole-fiche BigTIFF output, Pi 4/5 and USB3 networking, SMB/NFS ingest, cloud-first processing or speculative workstation upgrades.
+Do not reopen solely because they appeared in early discussions: Excel/OctoPrint operation, one-document-per-exposure scanning (overview-guided *multi-tile* selection, §3.3, is a separate, adopted HW2 direction), Pi-based final stitching, mandatory whole-fiche BigTIFF output, Pi 4/5 and USB3 networking, SMB/NFS ingest, cloud-first processing or speculative workstation upgrades.
 
 Retain operator observations, original interface intent, document-first reasoning, local pull preference, data lifecycle safeguards and explicit database metrics. Unresolved implementation details belong in the current architecture, compatibility report or test plan, not in revival of old prototype code.
 
