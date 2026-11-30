@@ -43,9 +43,12 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | [DN-MFDIG-10](DN-MFDIG-10.md) | Historical Mosaic Compute, Exposure and Edge Sharpness Trade Studies | — | Historical / Superseded |
 | [DN-MFDIG-11](DN-MFDIG-11.md) | Motion Controller Firmware Selection | — | Active / Pending Qualification |
 | [DN-MFDIG-12](DN-MFDIG-12.md) | Container Deployment Architecture | — | Active Direction / Details Pending |
+| [DN-MFDIG-13](DN-MFDIG-13.md) | HW2 USB-PD Power Architecture | — | Active Direction / Pending Qualification |
 | [CR-MFDIG-02](CR-MFDIG-02.md) | SKR Pico Firmware Compatibility | — | In Progress |
 | [TP-MFDIG-01](TP-MFDIG-01.md) | Motion Controller Qualification | TL-MFDIG-01 | Draft |
 | [TL-MFDIG-01](TL-MFDIG-01.md) | Motion Controller Qualification Test Log | TP-MFDIG-01 | Not Started |
+| [TP-MFDIG-02](TP-MFDIG-02.md) | HW2 USB-PD Power Qualification | TL-MFDIG-02 | Draft |
+| [TL-MFDIG-02](TL-MFDIG-02.md) | HW2 USB-PD Power Qualification Test Log | TP-MFDIG-02 | Not Started |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*

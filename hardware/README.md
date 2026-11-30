@@ -15,5 +15,10 @@ Covers digitizer motion system configuration, camera mount, fiche holder, and ba
 | Capture node | Pi 3B+ | Pi 3B+ |
 | Camera | IMX477 | IMX477 |
 | Firmware | TBD | grblHAL, pending qualification |
+| Motion power | Existing arrangement; unchanged | 45 W USB-PD candidate, 20 V preferred / 15 V alternative; pending qualification |
 
 See [firmware selection](../docs/DN-MFDIG-11.md), [compatibility report](../docs/CR-MFDIG-02.md), and [firmware management](firmware/README.md).
+
+## HW2 power
+
+See [USB-PD power architecture](../docs/DN-MFDIG-13.md) and [power qualification plan](../docs/TP-MFDIG-02.md). The charger contract and final voltage are not confirmed. Initially power the Pi separately and regulate illumination according to its hardware requirements.
