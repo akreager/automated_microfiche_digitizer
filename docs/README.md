@@ -45,11 +45,14 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | [DN-MFDIG-12](DN-MFDIG-12.md) | Container Deployment Architecture | — | Active Direction / Details Pending |
 | [DN-MFDIG-13](DN-MFDIG-13.md) | HW2 USB-PD Power Architecture | — | Active Direction / Pending Qualification |
 | [DN-MFDIG-14](DN-MFDIG-14.md) | Historical HW1 Marlin Baseline, A8 Conversion and Capture-Node Operator Interface Discussion | — | Historical / Superseded where indicated |
+| [DN-MFDIG-15](DN-MFDIG-15.md) | HW1 Illumination Baseline and HW2 Backlight Options | — | Proposed / Pending Measurement |
 | [CR-MFDIG-02](CR-MFDIG-02.md) | SKR Pico Firmware Compatibility | — | In Progress |
 | [TP-MFDIG-01](TP-MFDIG-01.md) | Motion Controller Qualification | TL-MFDIG-01 | Draft |
 | [TL-MFDIG-01](TL-MFDIG-01.md) | Motion Controller Qualification Test Log | TP-MFDIG-01 | Not Started |
 | [TP-MFDIG-02](TP-MFDIG-02.md) | HW2 USB-PD Power Qualification | TL-MFDIG-02 | Draft |
 | [TL-MFDIG-02](TL-MFDIG-02.md) | HW2 USB-PD Power Qualification Test Log | TP-MFDIG-02 | Not Started |
+| [TP-MFDIG-03](TP-MFDIG-03.md) | Assembled Capture and Backlight Comparison | TL-MFDIG-03 | Draft |
+| [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | Not Started |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*
