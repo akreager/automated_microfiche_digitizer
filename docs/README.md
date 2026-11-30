@@ -4,10 +4,12 @@ All project documentation for the MFDIG — Microfiche Digitizer project.
 
 ## File Format
 
-Documents are authored in Markdown (.md) unless the document type calls for a structured format:
-- Test Logs (TL) use ODS spreadsheets
-- Timing diagrams use WaveDrom JSON
-- State machine diagrams use Mermaid MMD
+Markdown (.md) is the preferred default for project documentation. Choose other formats where they improve usability, measurement capture, visualization, or interoperability. ODF is optional, not required.
+
+- Test logs may use Markdown, CSV, ODS, or another suitable format.
+- Timing and state diagrams may use Mermaid, WaveDrom, draw.io, or another appropriate format.
+- Prefer readable, version-control-friendly source files when practical.
+- Document identifiers and registration conventions apply independently of file format.
 
 ## Naming Convention
 
@@ -32,13 +34,18 @@ Documents are authored in Markdown (.md) unless the document type calls for a st
 
 | Document | Title | Paired With | Status |
 |---|---|---|---|
-| CR-MFDIG-01 | Camera Stack & Capture Node Hardware Compatibility | — | In Progress |
-| DN-MFDIG-05 | Historical Capture and Processing Design Trade Studies | — | Historical / Superseded |
-| DN-MFDIG-06 | Historical Capture Controls, Scan Geometry and Autofocus Decisions | — | Historical / Superseded |
-| DN-MFDIG-07 | Historical Klipper, Moonraker and Mainsail Migration Proposal | — | Historical / Superseded |
-| DN-MFDIG-08 | Historical OctoPi Camera Stack Troubleshooting and Preview Trade Study | — | Historical / Superseded |
-| DN-MFDIG-09 | Historical Alternative Camera Interfaces and Capture Controller Study | — | Historical / Superseded |
-| DN-MFDIG-10 | Historical Mosaic Compute, Exposure and Edge Sharpness Trade Studies | — | Historical / Superseded |
+| [CR-MFDIG-01](CR-MFDIG-01.md) | Camera Stack & Capture Node Hardware Compatibility | — | In Progress |
+| [DN-MFDIG-05](DN-MFDIG-05.md) | Historical Capture and Processing Design Trade Studies | — | Historical / Superseded |
+| [DN-MFDIG-06](DN-MFDIG-06.md) | Historical Capture Controls, Scan Geometry and Autofocus Decisions | — | Historical / Superseded |
+| [DN-MFDIG-07](DN-MFDIG-07.md) | Historical Klipper, Moonraker and Mainsail Migration Proposal | — | Historical / Superseded |
+| [DN-MFDIG-08](DN-MFDIG-08.md) | Historical OctoPi Camera Stack Troubleshooting and Preview Trade Study | — | Historical / Superseded |
+| [DN-MFDIG-09](DN-MFDIG-09.md) | Historical Alternative Camera Interfaces and Capture Controller Study | — | Historical / Superseded |
+| [DN-MFDIG-10](DN-MFDIG-10.md) | Historical Mosaic Compute, Exposure and Edge Sharpness Trade Studies | — | Historical / Superseded |
+| [DN-MFDIG-11](DN-MFDIG-11.md) | Motion Controller Firmware Selection | — | Active / Pending Qualification |
+| [DN-MFDIG-12](DN-MFDIG-12.md) | Container Deployment Architecture | — | Active Direction / Details Pending |
+| [CR-MFDIG-02](CR-MFDIG-02.md) | SKR Pico Firmware Compatibility | — | In Progress |
+| [TP-MFDIG-01](TP-MFDIG-01.md) | Motion Controller Qualification | TL-MFDIG-01 | Draft |
+| [TL-MFDIG-01](TL-MFDIG-01.md) | Motion Controller Qualification Test Log | TP-MFDIG-01 | Not Started |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*
