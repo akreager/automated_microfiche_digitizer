@@ -33,6 +33,7 @@ Documents are authored in Markdown (.md) unless the document type calls for a st
 | Document | Title | Paired With | Status |
 |---|---|---|---|
 | CR-MFDIG-01 | Camera Stack & Capture Node Hardware Compatibility | — | In Progress |
+| DN-MFDIG-02 | Hardware 1 capture-node Docker image | — | Awaiting hardware test |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*
