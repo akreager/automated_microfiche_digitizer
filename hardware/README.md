@@ -1,12 +1,12 @@
 # Hardware
 
+Hardware 1 on [onshape](https://cad.onshape.com/documents/81d622952238ae4e182d7fb3/v/b277a25c4b8e3aba858e7a2a?showReturnToWorkspaceLink=true):
+
 ![HW1 CAD Screenshot](/assets/images/Screenshot_20260320_141326.jpg)
 
-Hardware 1 on [onshape](https://cad.onshape.com/documents/81d622952238ae4e182d7fb3/v/b277a25c4b8e3aba858e7a2a?showReturnToWorkspaceLink=true).
+Hardware 2 WIP on [onshape](https://cad.onshape.com/documents/30129febe6c678c4e2c93dbc/v/b531586e979f3c24829fead7/e/2854d28cd8c51c11cb35e76a?showReturnToWorkspaceLink=true):
 
 ![HW2 CAD Screenshot](/assets/images/Screenshot_20261130_163546.png)
-
-Hardware 2 WIP on [onshape](https://cad.onshape.com/documents/30129febe6c678c4e2c93dbc/v/b531586e979f3c24829fead7/e/2854d28cd8c51c11cb35e76a?showReturnToWorkspaceLink=true).
 
 Covers digitizer motion system configuration, camera mount, fiche holder, and backlight.
 
