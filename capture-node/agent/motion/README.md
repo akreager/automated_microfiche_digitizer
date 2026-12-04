@@ -4,7 +4,9 @@ Controller-independent interface for XYZ positioning, homing, jogging, serpentin
 
 ## Firmware
 
-grblHAL is selected for HW2 (BTT SKR Pico), pending qualification. HW1 firmware is TBD. Keep command generation, parsing, and state handling isolated from scan orchestration. A mock controller is desirable for development; a Marlin adapter is a fallback, not an immediate implementation requirement.
+The HW1 one-shot tool identified the SKR Mini E3 V2.0 over USB with `M115`. The board reported Marlin 2.1.2.1. Z jogging, homing and motion completion still need on-machine checks. HW1's forward firmware choice is open. See the [HW1 test log](../../../docs/TL-MFDIG-03.md).
+
+HW2 uses grblHAL on the BTT SKR Pico, pending qualification, with Marlin as a fallback candidate. Keep command generation, parsing, and state handling isolated from scan orchestration. A mock controller can support offline development.
 
 ## Responsibilities
 

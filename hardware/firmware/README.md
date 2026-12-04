@@ -2,10 +2,10 @@
 
 | Hardware | Controller | Firmware | Status |
 |---|---|---|---|
-| HW1 | SKR Mini E3 V2.0 | TBD | Pending selection |
+| HW1 | SKR Mini E3 V2.0 | Marlin 2.1.2.1 | Identified over USB. Forward selection open. |
 | HW2 | SKR Pico V1.0 | grblHAL | Pending qualification |
 
-HW1 as built runs Marlin 2.1.2.1 from the operator fork [`akreager/Marlin`, branch `MPSM_Microfiche_Scanner`](https://github.com/akreager/Marlin/tree/MPSM_Microfiche_Scanner); see [DN-MFDIG-14](../../docs/DN-MFDIG-14.md) §3. This records existing state only; HW1 forward firmware selection remains TBD.
+The December 3 HW1 `M115` reply matches the version and machine name in the operator's Marlin configuration. See the [controller response](../../docs/TL-MFDIG-03.md), [as-built configuration](../../docs/DN-MFDIG-14.md#3-hw1-as-built-motion-firmware-fills-a-repository-gap) and [operator's Marlin fork](https://github.com/akreager/Marlin/tree/MPSM_Microfiche_Scanner).
 
 Prefer upstream firmware without a custom source fork. Record the upstream release/commit and dependencies, board definition, build options, plugins, toolchain, UF2 artifact and SHA-256 checksum. Maintain machine-specific settings separately from firmware build configuration.
 

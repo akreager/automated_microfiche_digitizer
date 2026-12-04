@@ -35,6 +35,7 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | Document | Title | Paired With | Status |
 |---|---|---|---|
 | [CR-MFDIG-01](CR-MFDIG-01.md) | Camera Stack & Capture Node Hardware Compatibility | — | In Progress |
+| [DN-MFDIG-02](DN-MFDIG-02.md) | Hardware 1 capture-node Docker image | — | USB identification and stationary CSI capture verified on HW1 |
 | [DN-MFDIG-05](DN-MFDIG-05.md) | Historical Capture and Processing Design Trade Studies | — | Historical / Superseded |
 | [DN-MFDIG-06](DN-MFDIG-06.md) | Historical Capture Controls, Scan Geometry and Autofocus Decisions | — | Historical / Superseded |
 | [DN-MFDIG-07](DN-MFDIG-07.md) | Historical Klipper, Moonraker and Mainsail Migration Proposal | — | Historical / Superseded |
@@ -52,7 +53,7 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | [TP-MFDIG-02](TP-MFDIG-02.md) | HW2 USB-PD Power Qualification | TL-MFDIG-02 | Draft |
 | [TL-MFDIG-02](TL-MFDIG-02.md) | HW2 USB-PD Power Qualification Test Log | TP-MFDIG-02 | Not Started |
 | [TP-MFDIG-03](TP-MFDIG-03.md) | Assembled Capture and Backlight Comparison | TL-MFDIG-03 | Draft |
-| [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | Not Started |
+| [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | In progress. First full-resolution stills saved, BL-01 focus pending |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*

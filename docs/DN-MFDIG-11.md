@@ -8,7 +8,7 @@
 
 ## 1. Purpose and authority
 
-Select the baseline HW2 embedded motion firmware and record rationale, requirements and qualification gates. This is a design decision, not evidence of a successful build or hardware test. HW1 firmware remains open.
+Select the baseline HW2 embedded motion firmware and record rationale, requirements and qualification gates. HW2 build and hardware tests are pending. HW1's forward firmware choice remains open.
 
 ## 2. Context
 
@@ -16,7 +16,7 @@ MFDIG needs precise discrete XYZ positioning, not extrusion, thermal management,
 
 | Hardware | Motion board | Firmware |
 |---|---|---|
-| HW1 | BTT SKR Mini E3 V2.0 | TBD |
+| HW1 | BTT SKR Mini E3 V2.0 | As-built Marlin 2.1.2.1, identified over USB in the [HW1 bench run](TL-MFDIG-03.md). Forward selection open. |
 | HW2 | BTT SKR Pico V1.0, RP2040 and TMC2209 | grblHAL, pending qualification |
 
 ## 3. Requirements
@@ -56,7 +56,7 @@ Spindle or auxiliary outputs may be evaluated for backlight control, but no pin,
 
 ## 9. Qualification and open items
 
-Use [CR-MFDIG-02](CR-MFDIG-02.md), [TP-MFDIG-01](TP-MFDIG-01.md) and [TL-MFDIG-01](TL-MFDIG-01.md) to establish build/flash, USB, driver settings, homing, limits, XYZ repeatability, holding, status, fault/recovery, container access and settling. Determine voltage, wiring, firmware revision, calibrated currents and settings from actual HW2 testing. Keep HW1 firmware and illumination interface open.
+Use [CR-MFDIG-02](CR-MFDIG-02.md), [TP-MFDIG-01](TP-MFDIG-01.md) and [TL-MFDIG-01](TL-MFDIG-01.md) to establish build/flash, USB, driver settings, homing, limits, XYZ repeatability, holding, status, fault/recovery, container access and settling. Determine voltage, wiring, firmware revision, calibrated currents and settings from actual HW2 testing. The HW1 forward firmware and illumination interface decisions remain open.
 
 ## 10. Historical disposition and references
 
