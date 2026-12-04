@@ -6,6 +6,8 @@ Lightweight Python agent software for the Raspberry Pi 3B+ capture nodes. Intend
 
 The first image provides a command to send one line of Marlin G-code over USB and a command to take one full-resolution HQ camera still over CSI. Each command runs once and exits.
 
+Both commands worked on the assembled HW1 on December 3, 2026. Marlin answered the identification query, and two 4056 × 3040 PNGs were recovered from the Pi. BL-01 still needs a focused, readable fiche tile. [Bench run and original PNGs](../docs/TL-MFDIG-03.md#hw1-2026-12-03--first-stationary-captures)
+
 ### Prepare the Pi
 
 Use Raspberry Pi Imager to write **Raspberry Pi OS Lite (64-bit, Trixie)** to the new card for the 3B+. Set a hostname, user, and SSH access in Imager if you plan to run the test remotely. With the Pi powered down, fit the HQ camera ribbon. Connect the SKR Mini E3 V2.0 over USB and power the controller as usual. Install Docker Engine on the Pi using the Debian arm64 instructions. [Raspberry Pi OS images](https://www.raspberrypi.com/software/operating-systems/) · [Docker Engine installation](https://docs.docker.com/engine/install/debian/)
@@ -39,9 +41,10 @@ On the Pi, load the image with `docker load -i ~/mfdig-hw1.tar`. A native build 
 
 ### Check both interfaces
 
-Run these commands from a Pi account that can use Docker. Keep the axes stationary for this first check.
+Run these commands from a Pi account that can use Docker. HW1 identified its controller with the LeafLabs USB name below. Check the name on the current host and choose a fresh capture filename for each run. Keep the axes stationary for this first check.
 
 ```sh
+export MARLIN_DEVICE=/dev/serial/by-id/usb-LeafLabs_Maple-if00
 ./run-hw1.sh gcode M115
 ./run-hw1.sh capture first.png
 file captures/first.png
@@ -71,7 +74,7 @@ A fiche dataset is only transferred when the full capture completes without erro
 - Raspberry Pi 3B+
 - Raspberry Pi HQ Camera Module (IMX477) via CSI
 - USB serial connection to machine motion controller
-- HW1: BTT SKR Mini E3 V2.0, firmware TBD
+- HW1: BTT SKR Mini E3 V2.0 running Marlin 2.1.2.1. Future firmware selection is open.
 - HW2: BTT SKR Pico V1.0, grblHAL pending qualification
 
 ## Motion Control
@@ -82,4 +85,4 @@ See [motion interface](agent/motion/README.md), [firmware decision](../docs/DN-M
 
 ## Deployment
 
-Docker is the intended packaging strategy. Camera access and host OS compatibility remain to be qualified. See [DN-MFDIG-12](../docs/DN-MFDIG-12.md).
+The HW1 one-shot image runs on the Pi 3B+ for USB identification and CSI still capture. Automated motion, focus, and complete-batch operation still require qualification. [Deployment architecture](../docs/DN-MFDIG-12.md)

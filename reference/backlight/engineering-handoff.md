@@ -1,5 +1,7 @@
 # Automated Microfiche Digitizer — Engineering handoff
 
+**Update, 2026-12-03.** The assembled HW1 Pi 3B+ saved two full-resolution IMX477 stills. Z-axis control and a focused fine-text tile are the next steps. The original handoff follows below. See the [bench log and images](../../docs/TL-MFDIG-03.md).
+
 ## Build status
 
 **HW1 has yet to capture a fiche image as an assembled digitizer.** Its existing light box will provide the baseline for evaluating the HW2 backlight.

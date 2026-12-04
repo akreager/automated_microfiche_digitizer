@@ -1,6 +1,6 @@
 # DN-MFDIG-15 — HW1 illumination baseline and HW2 backlight options
 
-**Status:** Proposed experiment, 2026-11-30. No assembled-machine image measurements are available.
+**Status:** Awaiting backlight measurements. Assembled HW1 saved its first stationary stills on 2026-12-03. The first was very dark and the second brighter and out of focus. Exposure, gain and light settings for those frames are unknown. Operator-controlled Z is the next step toward a focused baseline. [Run log and images](TL-MFDIG-03.md#hw1-2026-12-03--first-stationary-captures)
 
 ## Design question
 

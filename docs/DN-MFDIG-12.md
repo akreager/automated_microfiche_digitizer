@@ -14,12 +14,14 @@ Use Docker to maximize deployability and reproducibility on capture nodes and th
 | | Capture node | Processing server |
 |---|---|---|
 | Host | Pi 3B+, 1 GB RAM | Dell Optiplex MFF, 9th-gen i5, 16 GB DDR4 |
-| Target image architecture | ARM64 proposed; qualify camera/OS first | AMD64 |
-| Host OS | Raspberry Pi OS Lite candidate; exact release TBD | Headless Linux; exact distribution/release TBD |
+| Target image architecture | ARM64 tested on HW1 | AMD64 |
+| Host OS | Raspberry Pi OS Lite on HW1. Exact installed release and kernel pending. | Headless Linux; exact distribution/release TBD |
 | Application | Thin Python capture agent | FastAPI, SQLite, processing pipeline |
 | Hardware access | USB serial, CSI camera, optional GPIO/SPI | Persistent storage/network |
 
 Docker Compose and GHCR versioned images are proposed deployment mechanisms, not implemented services. Use pinned tags/digests and rollback; avoid production dependence on mutable `latest` tags.
+
+On December 3, 2026, the operator loaded `mfdig-capture:hw1` on the Pi. The one-shot commands reached Marlin over USB and saved full-resolution IMX477 PNGs from CSI to host storage. See the [HW1 Dockerfile and launcher](../capture-node/README.md) and [bench log](TL-MFDIG-03.md).
 
 ## 3. Persistence and hardware access
 
@@ -29,8 +31,8 @@ Expose only required devices and permissions. Qualify serial device identity, en
 
 ## 4. Qualification gates
 
-- Full-resolution lossless camera capture using the qualified camera stack; record host and container versions in CR-MFDIG-01 or a follow-on report.
-- Serial communication and recovery using CR-MFDIG-02.
+- HW1 full-resolution PNG encoding and saving passed. Record the remaining host and camera package versions and a focused reference tile in [CR-MFDIG-01](CR-MFDIG-01.md) and [TL-MFDIG-03](TL-MFDIG-03.md).
+- HW1 answered a stationary firmware query. Reconnection and recovery still need testing. [CR-MFDIG-02](CR-MFDIG-02.md) covers HW2 serial qualification.
 - Memory and CPU behavior on Pi 3B+ during representative capture and encoding.
 - Storage capacity and completed-batch retention/recovery.
 - Restart and power-loss behavior, persistent SQLite data and safe motion recovery.
@@ -38,7 +40,7 @@ Expose only required devices and permissions. Qualify serial device identity, en
 
 ## 5. Open items
 
-Host OS and image architecture, camera device/library requirements, Compose configuration, registry and CI details, exact storage sizes, startup and recovery behavior. No Dockerfiles or deployment scripts are claimed to exist or work yet.
+Record the installed HW1 OS release and kernel for reproducibility. Repeat deployment and check device access after restart or USB reconnection. Processing-server packaging, Compose configuration, registry and CI details, storage sizing and batch recovery remain open.
 
 ## References
 

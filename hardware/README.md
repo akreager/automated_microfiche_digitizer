@@ -16,10 +16,10 @@ Covers digitizer motion system configuration, camera mount, fiche holder, and ba
 |---|---|---|
 | Mechanical design | Modified Monoprice Select Mini | Purpose-built RepRap-derived digitizer |
 | Motion controller | BTT SKR Mini E3 V2.0 | BTT SKR Pico V1.0 (RP2040, TMC2209) |
-| Capture node | Pi 5 to be replaced by Pi 3B+ | Pi 3B+ |
+| Capture node | Pi 3B+ | Pi 3B+ |
 | Camera | IMX477 | IMX477 |
 | Firmware | Marlin as built, forward selection open | grblHAL, pending qualification |
-| Motion power | Select Mini 12v DC power brick | 45 W USB-PD candidate, 20 V preferred / 15 V alternative; pending qualification |
+| Motion power | Select Mini 12 V DC brick, mainboard power switched by a relay on Pi GPIO22 (BCM) | 45 W USB-PD candidate, 20 V preferred / 15 V alternative; pending qualification |
 
 See [firmware selection](../docs/DN-MFDIG-11.md), [compatibility report](../docs/CR-MFDIG-02.md), and [firmware management](firmware/README.md).
 
@@ -29,4 +29,6 @@ See [USB-PD power architecture](../docs/DN-MFDIG-13.md) and [power qualification
 
 ## Optical bring-up
 
-HW1 has yet to capture a fiche image as an assembled machine. Measure its existing light box before modifying it. HW2 is in design. Compare the intact white tracing pad with RGB edge lighting before selecting a permanent backlight. See the [backlight design note](../docs/DN-MFDIG-15.md) and [bench procedure](../docs/TP-MFDIG-03.md).
+On December 3, 2026, the assembled HW1 saved two full-resolution stationary stills. The operator needs Z-axis control to bring fine text into focus and finish BL-01. See the [test log and original PNGs](../docs/TL-MFDIG-03.md).
+
+Measure the existing HW1 light box before modifying it. HW2 is in design. Compare the intact white tracing pad with RGB edge lighting before selecting a permanent backlight. See the [backlight design note](../docs/DN-MFDIG-15.md) and [bench procedure](../docs/TP-MFDIG-03.md).

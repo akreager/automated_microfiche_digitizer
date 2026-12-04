@@ -3,7 +3,7 @@
 **Document type:** Compatibility Report
 **Project:** MFDIG — Microfiche Digitizer
 **Status:** In Progress
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-03
 
 ---
 
@@ -103,16 +103,20 @@ This requires no camera service, no streaming shim, and no background process to
 
 ### 4.3 Raspberry Pi 3B+ + raspistill (CSI path)
 
-**Conclusion: Historical standalone CSI capture succeeded. First assembled HW1 fiche capture is pending.**
+**Historical result.** Standalone CSI capture succeeded during initial development.
 
 The Raspberry Pi 3B+ using the CSI interface and the legacy `raspistill` tool is the confirmed working configuration from initial project development. Key characteristics:
 
 - `raspistill` outputs lossless PNG or uncompressed formats directly
-- The historical result used the legacy camera stack. Record the OS and available still-capture tool on the replacement Pi 3B+.
+- The historical result used the legacy camera stack.
 - USB serial to printer controller works without issues
 - 100 Mbps Ethernet (shared USB 2.0 bus) is sufficient for tile file transfer at typical scan dwell times; a single 4056×3040 PNG is approximately 12–25 MB depending on content, taking ~3–10 seconds to transfer — well within acceptable limits at normal scan intervals
 
-**Pending verification:** Confirm `raspistill` behaviour on current Bookworm builds. The `raspistill` binary was deprecated in favour of `rpicam-still` on newer OS images. On Pi 3B+ running a current Bookworm image this may require either using the `rpicam-still` equivalent or pinning to a Bullseye image. This should be tested and documented before committing to a software stack.
+### 4.4 Assembled HW1 with Raspberry Pi 3B+ and containerized rpicam-still
+
+On 2026-12-03, the HW1 Pi running Raspberry Pi OS Lite loaded `mfdig-capture:hw1` and saved two stationary 4056 × 3040 PNGs. Both originals decoded as 8-bit RGB. libcamera `v0.8.0+rpt20261104` identified the CSI-connected IMX477 on the VC4 pipeline and reported receipt of the full-resolution still. The same container image returned the Marlin identity and `ok` over USB in a separate `M115` invocation. [Run log and original images](TL-MFDIG-03.md#hw1-2026-12-03--first-stationary-captures)
+
+This verifies headless still acquisition and saved-file decoding on the tested HW1. The operator lacked a way to position Z for focus during this run. A readable fine-text tile with recorded settings is still required for BL-01. The exact Pi OS release and kernel were not recorded.
 
 ---
 
@@ -151,7 +155,7 @@ The processing server is the single point of operator interaction for all nodes.
 
 | # | Item | Priority |
 |---|---|---|
-| 1 | Verify full-resolution standalone CSI capture on assembled HW1 with the intended Pi 3B+ image. Log the command, decoded output and first tile under [TP-MFDIG-03](TP-MFDIG-03.md) | High |
+| 1 | Complete BL-01 on HW1 with operator-controlled Z. Save a focused fine-text tile with clear base and a dense region, and record OS release, command, exposure, gain and Z in [TL-MFDIG-03](TL-MFDIG-03.md). | High |
 | 2 | Verify `rpicam-still` lossless PNG output on Pi 5 standalone app (no OctoPrint) | Medium |
 | 3 | Measure actual tile transfer time RPi 3B+ → Optiplex over LAN for a full-res PNG | Medium |
 | 4 | Confirm Arducam UVC adapter functions as expected for preview use on Linux (V4L2) | Low |
