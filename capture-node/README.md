@@ -29,6 +29,8 @@ rpicam-still --nopreview --width 4056 --height 3040 --encoding png --output hw1-
 
 ### Build and transfer the image
 
+To load the image used for the first HW1 captures, download `mfdig-hw1.tar`, `run-hw1.sh` and `SHA256SUMS` into one directory on the Pi. In that directory run `sha256sum -c SHA256SUMS`, then `chmod +x run-hw1.sh` and `sudo docker load -i mfdig-hw1.tar`. [HW1 bring-up prerelease](https://github.com/akreager/automated_microfiche_digitizer/releases/tag/hw1-bringup-2026-12-03)
+
 On the amd64 workstation, create a dedicated Buildx builder once. The official BuildKit container includes QEMU so it can execute the Pi's ARM64 programs during the build. Use `sudo` for both Docker commands if your workstation requires it. [Docker multi-platform builds](https://docs.docker.com/build/building/multi-platform/#qemu)
 
 ```sh
@@ -59,6 +61,16 @@ file captures/first.png
 The serial reply should contain `FIRMWARE_NAME:Marlin`, the configured `MACHINE_TYPE:Microfiche Digitizer`, and a final `ok` after the capability lines. The default baud rate is **250000**. The launcher recognizes a single USB ID containing “Marlin”. For any other name or ambiguous result, set `MARLIN_DEVICE` to the confirmed controller path on the Pi.
 
 Open `captures/first.png` and compare it with `hw1-native.png`. The container capture should show the illuminated target and measure **4056 × 3040** pixels. To use another staging directory, set `CAPTURE_DIR` on the Pi before running the launcher.
+
+### Set the HW1 backlight
+
+With the motion controller powered on, run this command on the Pi from the directory containing `run-hw1.sh` to reproduce the operator's backlight setting.
+
+```sh
+sudo env MARLIN_DEVICE=/dev/serial/by-id/usb-LeafLabs_Maple-if00 ./run-hw1.sh gcode 'M355 S1 P10'
+```
+
+`S1` switches the light on. Marlin takes brightness on a 0–255 scale, so `P10` requests about 3.9% of the command range. For a nominal 10% setting, use `P26`. [Marlin case light control](https://marlinfw.org/docs/gcode/M355.html)
 
 ## Design Philosophy
 
