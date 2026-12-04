@@ -10,7 +10,13 @@ Both commands worked on the assembled HW1 on December 3, 2026. Marlin answered t
 
 ### Prepare the Pi
 
-Use Raspberry Pi Imager to write **Raspberry Pi OS Lite (64-bit, Trixie)** to the new card for the 3B+. Set a hostname, user, and SSH access in Imager if you plan to run the test remotely. With the Pi powered down, fit the HQ camera ribbon. Connect the SKR Mini E3 V2.0 over USB and power the controller as usual. Install Docker Engine on the Pi using the Debian arm64 instructions. [Raspberry Pi OS images](https://www.raspberrypi.com/software/operating-systems/) · [Docker Engine installation](https://docs.docker.com/engine/install/debian/)
+Use Raspberry Pi Imager to write **Raspberry Pi OS Lite (64-bit, Trixie)** to the new card for the 3B+. Set a hostname, user, and SSH access in Imager if you plan to run the test remotely. With the Pi powered down, fit the HQ camera ribbon. Connect the SKR Mini E3 V2.0 over USB. Install Docker Engine on the Pi using the Debian arm64 instructions. [Raspberry Pi OS images](https://www.raspberrypi.com/software/operating-systems/) · [Docker Engine installation](https://docs.docker.com/engine/install/debian/)
+
+Before checking USB serial, run this command on the HW1 Pi host to turn on the motion controller. It drives BCM GPIO22 low to activate the mainboard power relay.
+
+```sh
+sudo pinctrl set 22 op dl
+```
 
 Check the host devices before running the container. Expect `arm64` and an `imx477` entry. Save a reference still with the stage at rest and the backlight on. If the camera tool is missing, install `rpicam-apps-lite` from Raspberry Pi OS. [Raspberry Pi camera software](https://www.raspberrypi.com/documentation/accessories/camera-software.html)
 

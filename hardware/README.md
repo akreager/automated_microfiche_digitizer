@@ -19,7 +19,7 @@ Covers digitizer motion system configuration, camera mount, fiche holder, and ba
 | Capture node | Pi 3B+ | Pi 3B+ |
 | Camera | IMX477 | IMX477 |
 | Firmware | Marlin as built, forward selection open | grblHAL, pending qualification |
-| Motion power | Select Mini 12 V DC brick, mainboard power switched by a relay on Pi GPIO22 (BCM) | 45 W USB-PD candidate, 20 V preferred / 15 V alternative; pending qualification |
+| Motion power | Select Mini 12 V DC brick. Run `sudo pinctrl set 22 op dl` on the Pi to turn on the mainboard via its active-low relay on BCM GPIO22. | 45 W USB-PD candidate, 20 V preferred / 15 V alternative; pending qualification |
 
 See [firmware selection](../docs/DN-MFDIG-11.md), [compatibility report](../docs/CR-MFDIG-02.md), and [firmware management](firmware/README.md).
 
