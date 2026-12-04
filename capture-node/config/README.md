@@ -1,6 +1,16 @@
 # Config
 
-Node configuration files are machine-specific and mounted into the capture container. Proposed configuration categories (schema and file format TBD):
+Node configuration files are machine-specific and mounted into the capture container.
+
+The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../agent/nodeconfig.py). The file has these sections: `node`, `server`, `controller` (dialect, serial port, baud, timeouts, output map), `limits`, `feeds`, `relay`, `focus`, `camera` and `staging`. Software settings such as timeouts and the port have defaults. Machine values have none: soft limits, feeds and locked camera exposure must be written in the file.
+
+| File | Status |
+|---|---|
+| [`hw1-marlin.yaml`](hw1-marlin.yaml) | HW1 proposal. Port, baud, relay polarity and backlight command come from the bench record. Limits, feeds, backlash, settle and boot delay are placeholders. Camera exposure is unset. |
+| [`hw2-grblhal.example.yaml`](hw2-grblhal.example.yaml) | Example only. It shows that the firmware switch is a config change. |
+| [`offline-sim.yaml`](offline-sim.yaml) | Simulators, fake relay and fake camera for offline work |
+
+Broader configuration categories still to be placed:
 
 | Category | Parameters |
 |---|---|

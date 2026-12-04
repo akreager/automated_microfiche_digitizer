@@ -23,3 +23,5 @@ The transferred archive was tagged `mfdig-capture:hw1`. Its SHA-256 was `2f81db1
 ## Next run
 
 Establish operator-controlled Z travel with known direction, limits and lens clearance. Record Z, exposure, gain and the capture command alongside a focused fiche tile containing readable fine text, clear base and a dense region. A native-host reference image for comparison with Docker output is also outstanding. [BL-01 procedure](TP-MFDIG-03.md)
+
+The same image now has a proposed `serve` mode: a TCP command socket for relay, homing, Z jogging, the backlight and settled ROI stills, built to give BL-01 its operator-controlled Z. It has been tested offline only. [Command socket](../capture-node/agent/server/README.md) · [Bench plan](TP-MFDIG-04.md)

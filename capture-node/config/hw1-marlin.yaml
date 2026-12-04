@@ -1,0 +1,75 @@
+# HW1 capture node: Raspberry Pi 3B+, IMX477 HQ camera, SKR Mini E3 V2.0 with
+# the operator's Marlin 2.1.2.1 build (DN-MFDIG-14).
+#
+# Status: PROPOSED, NOT QUALIFIED. Values marked PLACEHOLDER are not
+# measurements. Replace them with bench results before unattended use, and
+# record the source of each value in TL-MFDIG-04.
+
+node:
+  id: hw1
+
+server:
+  host: 0.0.0.0
+  port: 5555
+  auth_token: null            # set a shared secret to require it in session.claim
+
+controller:
+  dialect: marlin
+  port: /dev/serial/by-id/usb-LeafLabs_Maple-if00   # observed on HW1, 2026-12-03
+  baud: 250000                                      # HW1 Marlin SERIAL_PORT -1
+  connect_settle_s: 2.0
+  command_timeout_s: 10
+  motion_timeout_s: 120
+  home_timeout_s: 180
+  position_tolerance_mm: 0.02   # M114 prints 2 decimals; X/Y step is 1/93 mm
+  outputs:
+    backlight:
+      on: ["M355 S1 P10"]       # operator's HW1 setting, 2026-12-04 (TL-MFDIG-03)
+      off: ["M355 S0"]
+
+# Soft limits in machine mm, enforced on the node before anything is sent.
+# PLACEHOLDER: these are the firmware's configured travel (DN-MFDIG-14), not
+# measured usable camera travel or lens clearance. Narrow Z to the measured
+# safe focus window before running sweeps unattended.
+limits:
+  x: [0, 126]
+  y: [0, 176]
+  z: [0, 100]
+
+# mm/min. PLACEHOLDER: conservative values under the firmware maxima
+# (X/Y 200 mm/s, Z 3 mm/s = 180 mm/min). Qualify settling at these feeds.
+feeds:
+  jog_xy: 3000
+  jog_z: 180
+  move_xy: 3000
+  move_z: 180
+  max_xy: 6000
+  max_z: 180
+
+relay:
+  backend: gpiod
+  chip: gpiochip0
+  line: 22                 # BCM GPIO22
+  active_high: false       # HW1 relay is active-low (capture-node/README.md)
+  boot_delay_s: 3          # PLACEHOLDER: time for USB to enumerate after power-on
+
+focus:
+  backlash_mm: 0.2         # PLACEHOLDER: Z backlash not measured
+  settle_ms: 200           # PLACEHOLDER: settling not qualified
+  discard_frames: 2
+
+camera:
+  backend: auto            # picamera2 when importable, else rpicam-still
+  sensor_size: [4056, 3040]
+  # Locked controls for ROI stills. Required, no defaults. Take a starting
+  # point from an auto-exposed reference still of the backlit fiche:
+  #   rpicam-still -n --metadata - -o /dev/null
+  # and copy ExposureTime, AnalogueGain and ColourGains here.
+  exposure_us: null
+  analogue_gain: null
+  colour_gains: null       # [red, blue]
+  idle_timeout_s: 30
+  default_roi_size: [512, 512]
+
+staging:
+  dir: /captures

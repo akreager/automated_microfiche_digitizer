@@ -1,0 +1,53 @@
+# Offline development: simulated controller, fake relay and fake camera.
+#   python3 tests/fake_marlin.py            # prints a pty path
+#   python3 -m agent serve --config config/offline-sim.yaml --serial <that path>
+# Then point tools/mfdig-cli.py at 127.0.0.1. The fake camera is sharpest at
+# the configured planned Z = 10.0 mm.
+
+node:
+  id: sim
+
+server:
+  host: 127.0.0.1
+  port: 5555
+
+controller:
+  dialect: marlin           # or grblhal with tests/fake_grblhal.py
+  port: /dev/null           # replaced by --serial
+  baud: 115200
+  connect_settle_s: 0.2
+  outputs:
+    backlight:
+      on: ["M355 S1 P10"]
+      off: ["M355 S0"]
+
+limits:
+  x: [0, 100]
+  y: [0, 100]
+  z: [0, 20]
+
+feeds:
+  jog_xy: 3000
+  jog_z: 600
+  move_xy: 3000
+  move_z: 600
+  max_xy: 6000
+  max_z: 600
+
+relay:
+  backend: fake
+  boot_delay_s: 0
+
+camera:
+  backend: fake
+  exposure_us: 8000
+  analogue_gain: 1.0
+  colour_gains: [1.5, 1.5]
+  fake:
+    peak_z: 10.0
+    blur_per_mm: 25
+    frame_ms: 30
+    full_size: [4056, 3040]
+
+staging:
+  dir: ./captures
