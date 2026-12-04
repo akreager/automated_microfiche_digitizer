@@ -3,7 +3,7 @@
 **Document type:** Compatibility Report
 **Project:** MFDIG — Microfiche Digitizer
 **Status:** In Progress
-**Last updated:** 2026-03-16
+**Last updated:** 2026-11-30
 
 ---
 
@@ -103,12 +103,12 @@ This requires no camera service, no streaming shim, and no background process to
 
 ### 4.3 Raspberry Pi 3B+ + raspistill (CSI path)
 
-**Conclusion: Known working baseline. Recommended for capture nodes.**
+**Conclusion: Historical standalone CSI capture succeeded. First assembled HW1 fiche capture is pending.**
 
 The Raspberry Pi 3B+ using the CSI interface and the legacy `raspistill` tool is the confirmed working configuration from initial project development. Key characteristics:
 
 - `raspistill` outputs lossless PNG or uncompressed formats directly
-- No libcamera dependency — legacy stack works natively on Raspbian/Bookworm (32-bit) and earlier
+- The historical result used the legacy camera stack. Record the OS and available still-capture tool on the replacement Pi 3B+.
 - USB serial to printer controller works without issues
 - 100 Mbps Ethernet (shared USB 2.0 bus) is sufficient for tile file transfer at typical scan dwell times; a single 4056×3040 PNG is approximately 12–25 MB depending on content, taking ~3–10 seconds to transfer — well within acceptable limits at normal scan intervals
 
@@ -151,7 +151,7 @@ The processing server is the single point of operator interaction for all nodes.
 
 | # | Item | Priority |
 |---|---|---|
-| 1 | Verify `raspistill` availability and behaviour on current Bookworm (Pi 3B+) | High |
+| 1 | Verify full-resolution standalone CSI capture on assembled HW1 with the intended Pi 3B+ image. Log the command, decoded output and first tile under [TP-MFDIG-03](TP-MFDIG-03.md) | High |
 | 2 | Verify `rpicam-still` lossless PNG output on Pi 5 standalone app (no OctoPrint) | Medium |
 | 3 | Measure actual tile transfer time RPi 3B+ → Optiplex over LAN for a full-res PNG | Medium |
 | 4 | Confirm Arducam UVC adapter functions as expected for preview use on Linux (V4L2) | Low |

@@ -14,3 +14,9 @@ FastAPI + SQLite server running on the Dell Optiplex MFF. This is the single poi
 ## Hardware
 
 Dell Optiplex MFF, Intel Core i5 9th gen, 16 GB DDR4
+
+## Deployment
+
+Docker is the intended packaging strategy on the Dell Optiplex. Persist application configuration, SQLite database, incoming datasets, processing workspaces and completed outputs outside disposable containers.
+
+Capture node firmware and serial communication are node-local implementation details. The processing server communicates through the job, status and dataset interfaces. See [DN-MFDIG-12](../docs/DN-MFDIG-12.md).

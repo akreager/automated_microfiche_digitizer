@@ -1,0 +1,33 @@
+flowchart TD
+    subgraph HW1["HW1 Capture Station"]
+        MC1["SKR Mini E3 V2.0 — Firmware TBD"]
+        CAM1["IMX477"]
+        PI1["Pi 3B+ / Headless Linux"]
+        A1["Docker: Capture Agent"]
+        PI1 --- A1
+        A1 <-->|USB serial| MC1
+        PI1 <-->|CSI| CAM1
+    end
+    subgraph HW2["HW2 Capture Station"]
+        MC2["SKR Pico — grblHAL pending qualification"]
+        CAM2["IMX477"]
+        PI2["Pi 3B+ / Headless Linux"]
+        A2["Docker: Capture Agent"]
+        PI2 --- A2
+        A2 <-->|USB serial| MC2
+        PI2 <-->|CSI| CAM2
+    end
+    subgraph SERVER["Dell OptiPlex — Docker deployment"]
+        API["FastAPI / Job Management"]
+        DB["SQLite"]
+        PIPE["Image Processing Pipeline"]
+        UI["Web Dashboard"]
+        STORE["Persistent Storage"]
+        API --- DB
+        API --- PIPE
+        API --- UI
+        PIPE --- STORE
+    end
+    A1 <-->|Jobs / Status / Datasets| API
+    A2 <-->|Jobs / Status / Datasets| API
+    OP["Operator Browser"] <--> UI
