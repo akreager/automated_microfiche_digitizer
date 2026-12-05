@@ -1,0 +1,109 @@
+{
+  "schema": "mfdig.still/1",
+  "node_id": "hw1",
+  "file": "r3-bl01-x93.9-y150.0-z39.17-c.raw",
+  "bytes": 18580480,
+  "sha256": "1eb2302a2b50d2f1d9ff136eac17bccaef6e4d49233eaa49c13d55850131ec86",
+  "format": {
+    "kind": "raw",
+    "fourcc": "SBGGR12_CSI2P",
+    "width": 4056,
+    "height": 3040,
+    "stride": 6112,
+    "bytes": 18580480,
+    "bit_depth": 12,
+    "bayer": "BGGR",
+    "packing": "CSI2P"
+  },
+  "commanded": {
+    "x": 93.9,
+    "y": 150.0,
+    "z": 39.17
+  },
+  "confirmed": {
+    "x": 93.9,
+    "y": 150.0,
+    "z": 39.17
+  },
+  "timing": {
+    "t_motion_complete": {
+      "utc": "2026-12-05T21:29:25.668407Z",
+      "boottime_ns": 75671406999503
+    },
+    "t_settle_end": {
+      "utc": "2026-12-05T21:29:25.868410Z",
+      "boottime_ns": 75671606999503
+    },
+    "t_exposure_start": {
+      "utc": "2026-12-05T21:29:25.991388Z",
+      "boottime_ns": 75671729978000
+    },
+    "settle_ms": 200
+  },
+  "exposure": {
+    "exposure_us": 7986,
+    "analogue_gain": 1.0,
+    "digital_gain": 1.0004535913467407,
+    "colour_gains": [
+      2.5429999828338623,
+      2.1489999294281006
+    ],
+    "black_level": [
+      256.0,
+      256.0,
+      256.0,
+      256.0
+    ],
+    "frames_discarded": 3,
+    "timestamp_source": "SensorTimestamp",
+    "requested": {
+      "exposure_us": 7990,
+      "analogue_gain": 1.0,
+      "colour_gains": [
+        2.543,
+        2.149
+      ]
+    }
+  },
+  "metadata": {
+    "SensorTimestamp": 75671737964000,
+    "FrameWallClock": 1796506165999375360,
+    "ScalerCrop": [
+      8,
+      16,
+      4056,
+      3040
+    ],
+    "FocusFoM": 6814,
+    "ExposureTime": 7986,
+    "ControlListSequence": 7,
+    "ColourGains": [
+      2.5429999828338623,
+      2.1489999294281006
+    ],
+    "DigitalGain": 1.0004535913467407,
+    "FrameDuration": 85335,
+    "Lux": 1876.1468505859375,
+    "SensorTemperature": 20.0,
+    "AeState": 0,
+    "ColourTemperature": 3568,
+    "SensorBlackLevels": [
+      4096,
+      4096,
+      4096,
+      4096
+    ],
+    "AnalogueGain": 1.0,
+    "ColourCorrectionMatrix": [
+      2.036059856414795,
+      -0.8036110401153564,
+      -0.23244895040988922,
+      -0.39016005396842957,
+      1.9719396829605103,
+      -0.5817796587944031,
+      -0.0882464051246643,
+      -0.620975911617279,
+      1.709222435951233
+    ]
+  }
+}

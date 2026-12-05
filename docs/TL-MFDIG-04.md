@@ -1,6 +1,6 @@
 # TL-MFDIG-04 — Capture-node command socket bench log
 
-**Status:** R2 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. Finding 2 is still open. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on.
+**Status:** R3 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on. In run R3 on 2026-12-05, on the image from `577d388`, ten CS-10 stops ran with no stall, so finding 2 is fixed. `still.full` saved unencoded raw tiles with sidecars under the locked controls, with banding at the predicted 0.03 % level. CS-13 was recorded again.
 
 **Paired plan:** [TP-MFDIG-04](TP-MFDIG-04.md)
 
@@ -199,3 +199,102 @@ Findings 1 to 8 are from R1. Finding 1 is fixed in this image. Finding 2 reprodu
 - Make `still.full` and the one-shot `capture` use the locked controls (findings 6 and 9). Keep every locked exposure a whole number of PWM periods of the delivered value. The measured period is 998 µs, and the line step is 27.6 µs.
 - Run the blower whenever the light is on at 50 % (finding 10). Before going above 50 %, log the heat at the new level with the blower on, and check whether level 255 removes the banding.
 - The shipped `config/hw1-marlin.yaml` keeps null camera controls, with a pointer to the R2 values. The `temp_report` output stays in the R2 `node.yaml` files only.
+
+## HW1, 2026-12-05, run R3
+
+R3 tests the image built from `577d388`. That image fixes finding 2 (`af31259`, with the regression test `fae64cd`). Its `still.full` now takes the frame from the locked Picamera2 session and writes the raw Bayer buffer unencoded, with a JSON sidecar (`795c983`, `577d388`). This answers findings 6 and 9 and follows the draft DN-MFDIG-16 decision D1 that capture nodes do no encoding. R3 repeats CS-10 five times each way. It then takes `still.full` tiles at the R2 fine-text position and checks them on the workstation with `capture-node/tools/raw2png.py`. Allen built, copied and loaded the image and started `serve`. Claude drove the socket from the workstation and read the logs over SSH. Timestamps are UTC.
+
+Run evidence is in [HW1-2026-12-05-TL04-R3](../assets/images/HW1-2026-12-05-TL04-R3/SHA256SUMS). The three raw tiles and the PNG of tile a are over 1 MB. They are in `~/Documents/mfdig/evidence/HW1-2026-12-05-TL04-R3/` and listed in [SHA256SUMS.evidence](../assets/images/HW1-2026-12-05-TL04-R3/SHA256SUMS.evidence).
+
+| Log | Tests | `node.yaml` SHA-256 |
+|---|---|---|
+| [serve-R3-1.log](../assets/images/HW1-2026-12-05-TL04-R3/serve-R3-1.log) | CS-10, `still.full`, CS-13 | `6b9350e4…`, unchanged from R2: [node-R2-2.yaml](../assets/images/HW1-2026-12-05-TL04-R2/node-R2-2.yaml) |
+
+**Light.** The light was on twice at P128. It was on for 6.4 s from 21:26:12.670, for the focus step and tile a, and for 5.4 s from 21:29:22.489, for tiles b and c. Each time the node sent `M106 P0 S255` about 75 ms before `M355 S1 P128`, and `M107 P0` about 75 ms after `M355 S0`. Nobody checked the blower by eye during R3. The relay was turned off at the end of the run, at 21:35:08.
+
+**Homing.** All 11 homes printed the finding-5 Z home-phase warning. The trigger phases were 648, 488, 568, 552, 728, 744, 72, 56, 24, 56 and 184.
+
+**Stop timing.** Each CS-10 A stop killed the jogging client with SIGKILL 1.5 s into `motion.jog Z +5 F60` from Z 39.22, after a full home and a move. Each CS-10 B stop sent `motion.stop` from a second, read-only client 1.5 s into the same jog from Z 5, after `motion.home after_home=false`. Every home was a separate, explicit command. [cs10.sh](../assets/images/HW1-2026-12-05-TL04-R3/cs10.sh) ran each stop, and [cs10-stops.py](../assets/images/HW1-2026-12-05-TL04-R3/cs10-stops.py) took the figures from the log ([per stop](../assets/images/HW1-2026-12-05-TL04-R3/cs10-stops.csv)).
+
+| Stop | `M410` sent | Trigger to `M410` | Gap between the `ok`s | Next `motion.position` | Z after |
+|---|---|---:|---:|---:|---:|
+| A1 | 21:19:17.438 | 3 ms | 3 ms | 15.6 ms | 40.55 |
+| A2 | 21:20:09.301 | 3 ms | 3 ms | 16.1 ms | 40.54 |
+| A3 | 21:21:19.701 | 3 ms | 2 ms | 15.7 ms | 40.54 |
+| A4 | 21:22:10.229 | 3 ms | 2 ms | 15.2 ms | 40.55 |
+| A5 | 21:22:57.867 | 3 ms | 2 ms | 16.2 ms | 40.52 |
+| B1 | 21:23:30.338 | 0 ms | 4 ms | 20.8 ms | 6.40 |
+| B2 | 21:23:50.799 | 1 ms | 3 ms | 13.2 ms | 6.39 |
+| B3 | 21:24:04.922 | 1 ms | 2 ms | 14.0 ms | 6.38 |
+| B4 | 21:24:24.506 | 0 ms | 4 ms | 13.2 ms | 6.59 |
+| B5 | 21:24:38.804 | 2 ms | 3 ms | 13.1 ms | 6.38 |
+
+In every stop Marlin's two `ok`s came 1.0 s after `M410`, as in R1 and R2. Every jog returned `STOPPED`, and homed was cleared. Five stops had the `ok`s 2 ms apart. In R1 and R2, every stop with a gap of 2 ms or less stalled. In R3 none stalled: the next command took 13–21 ms, and `stop acknowledgement did not arrive` never appeared. A3 has the same log pattern as the stalled R2 stop: `RX ok`, the `STOPPED` reply, then the second `RX ok` 2 ms later. In B4 the stop request reached the node 213 ms after the node refused the second client's session claim. The delay was in the client, and Z ran 0.2 mm further. As in the other stops, the node sent `M410` within 2 ms of the request. Finding 2 is fixed.
+
+**`still.full`.** After a full home and `motion.move x=93.9 y=150.0`, the blower and then the light went on. `focus.step z=39.17` opened the camera session, and `still.full` took tile a 0.2 s after the step returned. The light went off, then the blower. About 3 minutes later, with no motion in between, tiles b and c were taken back to back with the blower and light on, for the banding check below.
+
+| Tile | Camera session | Exposure start after settle end | Frames discarded | Capture | Write | Total |
+|---|---|---:|---:|---:|---:|---:|
+| a | Open, from the focus step | 220.0 ms | 3 | 1007 ms | 1227 ms | 2257 ms |
+| b | Opened by this call | 1010.1 ms | 2 | 1790 ms | 1220 ms | 3027 ms |
+| c | Open | 123.0 ms | 3 | 876 ms | 1298 ms | 2196 ms |
+
+Each tile is `SBGGR12_CSI2P`, 4056 × 3040, with a stride of 6112 and 18 580 480 bytes. The sidecar takes these from the stream configuration. They match the configuration that Picamera2 logged when the session opened, and the R2 value. The sidecar gives BGGR order, `CSI2P` packing, a bit depth of 12, and a black level of 256 DN at every site, from `SensorBlackLevels` 4096 on the 16-bit scale. The delivered exposure was 7986 µs for a 7990 µs request, with analogue gain 1.0, digital gain 1.0005 and colour gains [2.543, 2.149]. In each tile `t_exposure_start` (`SensorTimestamp` − `ExposureTime`) is later than `t_settle_end`.
+
+`still.full` waits `settle_ms` (200 ms) after the completion barrier of its own stationary check. It therefore waits 200 ms even when the machine has been still for longer, as it had been for tile a. With two full-size streams, Picamera2 delivered frames about every 277 ms, as in R1 (finding 3). The write column covers the SHA-256 and the synced, exclusive publication of both files to the SD card.
+
+The session stayed open after each `still.full`: `camera.status` reported mode `still_session`. It closed about 30 s after the last capture, at 21:26:48.434 and 21:29:57.116. On the bench, `still.full` returned `FILE_EXISTS` for a name already used, and `INVALID_PARAMS` for `../escape.raw` and for `probe.png`, all before any capture. The `probe.png` call, made before `relay.on`, also showed that `serve` ran the new image.
+
+**Conversion and legibility.** On the workstation, `raw2png.py` matched each tile's SHA-256 to its sidecar ([report](../assets/images/HW1-2026-12-05-TL04-R3/raw2png-r3.txt)). No raw pixel is clipped. The highest value in any tile is 1607 DN, against a 4095 DN white level. Converting tile a to a 4056 × 3040 RGB PNG took 7.0 s, with an 832 MiB peak RSS, and clipped no value. At 1:1 the labels read as in R2, for example "Slide switch (POWER TYPE) (S31-2131-05)", "AC outlet\* (E03-)" and "AC power cord (E30-)". Edges show the same lateral colour fringes. The PNG has no colour matrix, denoise or tone curve, so it looks flatter than R2's ISP tile. [1:1 crop](../assets/images/HW1-2026-12-05-TL04-R3/r3-bl01-crop-labels-1to1.png) · [tile a sidecar](../assets/images/HW1-2026-12-05-TL04-R3/r3-bl01-x93.9-y150.0-z39.17.json) · PNG and raw tiles in the evidence folder
+
+**Banding.** [tile-banding.py](../assets/images/HW1-2026-12-05-TL04-R3/tile-banding.py) runs the R2 check ([output](../assets/images/HW1-2026-12-05-TL04-R3/tile-banding.txt)). On the R2 tile it reproduces R2's figures: 0.345 % at 36.145 rows, against a 0.436 % median at the neighbouring periods. On the raw green sites of tile a, the 36.145-row component is 0.569 %, against a 0.382 % neighbour median. That is above its neighbours, which the R2 tile was not. But in one tile, image content dominates every period. Over 28–46 rows, tile a's amplitude has a median of 0.448 %, a 90th percentile of 0.919 % and a maximum of 1.056 % at 40.05 rows, with no peak at 36.145. Tiles b and c give the same figures within 0.03 %. The gamma-encoded PNG of tile a gives 0.358 %, close to the R2 tile, which is also gamma-encoded.
+
+Banding and content can be separated with two frames of the same scene. The content is the same in both, but the PWM phase changes from frame to frame. Tiles b and c were 2.3 s apart and did not move against each other (−0.01 rows, +0.02 columns), so dividing one row profile by the other cancels the content. The ratio has 0.363 % rms. Its 36.145-row component is 0.041 %, against a median of 0.015 % over 20–60 rows. Its largest component over that range is 0.049 % at 36.30 rows. That residual is the difference between the two frames' PWM banding. The R2 fit predicts 0.033 % in each frame at 7986 µs, which is 8.002 periods, so the difference between two frames can be up to 0.07 %. The locked tile therefore bands at the level R2 predicts. That is about 1/70 of the auto-exposed R2 still (2.4 %), and far below the image content.
+
+**Tile shift.** Tile a and tile b are 3 minutes apart, with no commanded motion between them, but the image moved by −0.96 rows and −2.99 columns. The ratio of their profiles has 1.31 % rms, against 0.36 % between b and c (finding 11).
+
+**Memory (CS-13).** [mem-sample.sh](../assets/images/HW1-2026-12-05-TL04-R3/mem-sample.sh) logged host `free -m`, CmaFree and the agent's VmRSS every 0.3 s ([samples](../assets/images/HW1-2026-12-05-TL04-R3/cs13-mem-R3.txt), and a second sampler over the second session, [cs13-mem-R3b.txt](../assets/images/HW1-2026-12-05-TL04-R3/cs13-mem-R3b.txt)).
+
+| Phase (UTC) | Host used | Lowest available | CmaFree | Agent RSS |
+|---|---:|---:|---|---:|
+| Idle, 21:25:13–21:26:14 | 388–392 MiB | 512 MiB | 85.3–86.5 MB | 184 MiB |
+| Session open: focus step and tile a, 21:26:15–21:26:19 | up to 495 MiB | 409 MiB | down to 4.3 MB | up to 207 MiB |
+| Session idle, 21:26:19–21:26:48 | 467–494 MiB | 410 MiB | 4.8–19.6 MB | 189 MiB |
+| Closed, 21:26:48–21:29:22 | 394–417 MiB | 487 MiB | 77.6–91.0 MB | 189 MiB |
+| Session open: tiles b and c, 21:29:23–21:29:30 | 468–487 MiB | 417 MiB | 0 kB from 21:29:24.8 to 21:29:27.1, otherwise up to 29.6 MB | up to 207 MiB |
+| Session idle, 21:29:30–21:29:57 | 481–492 MiB | 412 MiB | 120–324 kB | 207 MiB |
+| Closed, to 21:32:12 | 405–412 MiB | 492 MiB | 71.7–74.9 MB | 207 MiB |
+
+In R1, `still.full` ran `rpicam-still`. It reached 563 MiB used, at least 341 MiB available, CmaFree down to 256 kB and the agent up to 234 MiB. In R3 the host stayed below 495 MiB used. But the open session left CmaFree at 0 kB for 2.3 s, then under 0.4 MB while idle. Nothing failed, and the log has no allocation error. After the second session the agent's RSS stayed at 207 MiB, against 189 MiB after the first.
+
+### Findings, R3
+
+Finding 2 is fixed. `still.full` now uses the locked controls, which answers findings 6 and 9 for `still.full`. The one-shot `capture` still auto-exposes by decision: it is the CS-02 regression. Finding 5's warning appeared on every home.
+
+11. **Tiles move between captures with no motion.** Over 3 minutes at X 93.9, Y 150.0, Z 39.17, the image moved 0.96 rows and 2.99 columns. Two tiles 2.3 s apart did not move. The light was off between the two sets of tiles, and the cause was not investigated. It could be the light bed, fiche or glass warming and cooling, or the mechanics settling after the move.
+
+### Run block, R3
+
+| Field | Entry |
+|---|---|
+| Run ID, date, operator and image tag/digest | R3, 2026-12-05. Allen at the controls for the build, load and `serve` start, and Claude over SSH and the socket. `mfdig-capture:node`, built by the operator from `577d388` with a clean tree, created 2026-12-05T21:09:21Z. Image config digest in the archive: `sha256:bb0c496dbe9ff859b6e9579845c0633724f6f8fccfcad7f3cee8a206ac6a186f`. `mfdig-node.tar` SHA-256 `4f154f23b6a60a8a3b7e1a3ab591444147070abdb557a1ed8e43289f6a04fabc`, the same on the workstation and on the Pi. The loaded image ID was not read, because `docker images` needs sudo. The new `still.full` path error showed that `serve` ran this image. |
+| Host OS release, kernel, Docker version | Unchanged: Debian 13 trixie, kernel `6.18.65+rpt-rpi-v8`, Docker 26.1.5+dfsg1, host `rpicam-apps` v1.15.0 |
+| `python3-picamera2` and `libcamera` versions | `system.info` reports Picamera2 0.3.39 and Python 3.13.5, and the log shows libcamera v0.8.0+rpt20261104, as in R2. The container's package list was not read again. |
+| `node.yaml` (attach), with the source of each machine value | Unchanged from R2: [node-R2-2.yaml](../assets/images/HW1-2026-12-05-TL04-R2/node-R2-2.yaml), `6b9350e4…`. The camera controls are R2's measured values, and the placeholders listed in R2 remain. |
+| Fiche ID and focus window used | The fiche and position of R2's tile: X 93.9, Y 150.0, Z 39.17. The focus was not swept again. |
+
+| Test | Status | Result, evidence or reason skipped |
+|---|---|---|
+| CS-10 Watchdog and stop | Pass, finding 2 fixed | Five A stops (SIGKILL of the jogging client) and five B stops (`motion.stop` from a second client), with explicit homes between them. `M410` went out 0–3 ms after the trigger. The `ok`s were 2–4 ms apart, five of them 2 ms apart. No stop stalled, and the next command took 13–21 ms. See the stop-timing table above. |
+| CS-12 Focus sweep and tile | Pass, tile only | No sweep: the R2 focus was used. Three `still.full` tiles at X 93.9, Y 150.0, Z 39.17, raw `SBGGR12_CSI2P` with `mfdig.still/1` sidecars, taken under the locked controls at 7986 µs. Nothing was clipped, and the labels are readable at 1:1. Banding at 36.15 rows is at the level the R2 model predicts. Each tile took 2.2 s with the session open and 3.0 s when the call opened it. `FILE_EXISTS` and the path checks held on the bench. |
+| CS-13 Memory | Recorded | See the memory table above. At most 495 MiB used and at least 409 MiB available. CmaFree reached 0 kB for 2.3 s with the session open. No OOM and no allocation failure. |
+| CS-01 to CS-09, CS-11, CS-14 | Not repeated | Not needed for these two changes. The image build is recorded in the run block. |
+
+**Disposition after R3:** HW1 is still qualified for bench use, with CS-11 waived by the operator. Finding 2 is fixed: in ten stops, five of them with the `ok`s 2 ms apart, the next command never stalled. `still.full` now saves the tile under the locked controls, as an unencoded raw frame with a sidecar, with banding at the predicted 0.03 % level. Before unattended sweeps:
+
+- Replace the placeholder X and Y limits, feeds, backlash, settle time and boot delay with measured values (finding 7).
+- Narrow `limits.z` to the measured focus window (finding 4).
+- Run the blower whenever the light is on at 50 % (finding 10). Giving the node control of both is a separate change under DN-MFDIG-16 section 9. Before going above 50 %, log the heat with the blower on, and check whether level 255 removes the banding.
+- Decide whether `still.full` should wait `settle_ms` after its own stationary check when the machine has not just moved. That wait costs 200 ms per tile.
+- Measure how far tiles move over time, with the light on and off, before stitching relies on commanded positions (finding 11).
+- Watch CmaFree and the agent's RSS through the first long run of tiles, because the open session leaves less than 0.4 MB of CMA free.
