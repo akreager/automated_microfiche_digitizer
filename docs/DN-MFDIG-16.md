@@ -372,4 +372,17 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 | Q7 | How the server learns the fiche's machine-frame region: fixture stops on HW1, overview camera on HW2. | Fixture measurement on HW1, recorded in the node calibration. |
 | Q8 | Server-side retention and backup of `datasets/`. | Decide with the processing-server design. |
 
+## 16. Answers from the operator
 
+Allen Kreager - 2026-12-05
+
+| ID | Answer |
+|---|---|
+| Q1 | Agree with proposal |
+| Q2 | Agree with proposal |
+| Q3 | Agree with proposal |
+| Q4 | Agree with proposal. Considering a bespoke aluminum PCB LED array. |
+| Q5 | initially `plane`. I have a hunch the motion system is rigid enough that a full `plane` focus won't be necessary. Maybe part of the initial homing sequence a fiche could be loaded and `plane` focus could be achieved once for all the fiche processed during that session. This is only a suggestion, not a requirement. |
+| Q6 | Agree with proposal |
+| Q7 | Agree with proposal. Considering adding a USB webcam to HW1 to test the overview camera prior to HW2 build. |
+| Q8 | Agree with proposal |
