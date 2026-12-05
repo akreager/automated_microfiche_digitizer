@@ -40,6 +40,7 @@ class _Tx:
         self.future = asyncio.get_running_loop().create_future()
         self.lines = []
         self.error = None
+        self.answered = False   # the controller sent this line's final reply
         self.deadline = None
         self.cap = None
 
@@ -214,8 +215,15 @@ class MotionController:
             return
         kind, detail = self.dialect.classify(line)
         tx = self._current
+        if tx is not None and tx.answered:
+            # The write loop clears _current only when it next runs. A line
+            # read in the same batch as the reply, such as the extra ok of a
+            # stop, is not part of the answered line (TL-MFDIG-04 finding 2).
+            # A line failed early (by a fault) still owes its ok and keeps it.
+            tx = None
         if kind is Kind.OK:
             if tx is not None:
+                tx.answered = True
                 if tx.error:
                     tx.fail(errors.CONTROLLER_ERROR, tx.error)
                 else:
@@ -232,6 +240,7 @@ class MotionController:
                 return
             tx.error = detail
             if self.dialect.error_terminates:
+                tx.answered = True
                 tx.fail(errors.CONTROLLER_ERROR, detail)
         elif kind is Kind.ALARM:
             self._latch(errors.FAULTED, f"controller alarm: {detail}")
