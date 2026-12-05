@@ -15,7 +15,7 @@ import numpy as np
 
 from .. import clock, errors
 from ..errors import CommandError
-from . import yuv
+from . import raw, yuv
 
 
 @dataclass
@@ -28,6 +28,17 @@ class Frame:
     exposure_us: float | None
     gain: float | None
     frames_discarded: int | None
+    timestamp_source: str
+
+
+@dataclass
+class RawFrame:
+    """A full raw Bayer buffer exactly as delivered, with its frame metadata."""
+    data: object               # supports the buffer protocol
+    format: dict               # raw.describe() of the stream
+    exposure_start_ns: int
+    metadata: dict
+    frames_discarded: int
     timestamp_source: str
 
 
@@ -73,6 +84,9 @@ class Picamera2Session:
             if sensor != size or tuple(actual["main"]["size"]) != size:
                 raise CommandError(errors.CAMERA_ERROR,
                                    f"camera configured {sensor} / {actual['main']['size']}, not the full {size} mode")
+            stream = actual["raw"]
+            self.raw_format = raw.describe(stream["format"], stream["size"], stream["stride"],
+                                           stream.get("framesize"), actual.get("sensor", {}).get("bit_depth"))
             self._cam.start()
         except BaseException:
             self._cam.close()
@@ -87,7 +101,10 @@ class Picamera2Session:
         want_gain = self._controls["AnalogueGain"]
         return abs(exposure - want_exposure) <= max(50, 0.02 * want_exposure) and abs(gain - want_gain) <= 0.05 * want_gain
 
-    def capture_roi(self, roi, fmt, not_before_ns, discard_frames):
+    def _capture(self, not_before_ns, discard_frames, take):
+        """Return take(request, metadata, exposure start, frames dropped) for the
+        first frame that began exposing at or after not_before_ns under the
+        locked controls, once discard_frames frames have been dropped."""
         dropped = 0
         for _ in range(self._config.max_frames_per_capture):
             request = self._cam.capture_request()
@@ -100,16 +117,30 @@ class Picamera2Session:
                 if dropped < discard_frames or start_ns < not_before_ns or not self._settled(metadata):
                     dropped += 1
                     continue
-                with self._mapped(request, "main") as mapped:
-                    y, u, v = yuv.planes_from_padded(mapped.array, self._config.sensor_size)
-                    data = yuv.roi_bytes(y, u, v, roi, fmt)
-                return Frame(data, roi[2], roi[3], fmt, start_ns, exposure_us,
-                             metadata.get("AnalogueGain"), dropped, "SensorTimestamp")
+                return take(request, metadata, start_ns, dropped)
             finally:
                 request.release()
         raise CommandError(errors.CAMERA_ERROR,
                            f"no frame with locked controls exposed after settling within "
                            f"{self._config.max_frames_per_capture} frames")
+
+    def capture_roi(self, roi, fmt, not_before_ns, discard_frames):
+        def take(request, metadata, start_ns, dropped):
+            with self._mapped(request, "main") as mapped:
+                y, u, v = yuv.planes_from_padded(mapped.array, self._config.sensor_size)
+                data = yuv.roi_bytes(y, u, v, roi, fmt)
+            return Frame(data, roi[2], roi[3], fmt, start_ns, metadata.get("ExposureTime"),
+                         metadata.get("AnalogueGain"), dropped, "SensorTimestamp")
+
+        return self._capture(not_before_ns, discard_frames, take)
+
+    def capture_raw(self, not_before_ns, discard_frames):
+        def take(request, metadata, start_ns, dropped):
+            # make_buffer copies, so the request can go back to the camera at once.
+            data = request.make_buffer("raw")
+            return RawFrame(data, dict(self.raw_format), start_ns, dict(metadata), dropped, "SensorTimestamp")
+
+        return self._capture(not_before_ns, discard_frames, take)
 
     def close(self):
         try:
@@ -158,6 +189,12 @@ class RpicamSession:
         return Frame(data, roi[2], roi[3], fmt, started, self._controls["ExposureTime"],
                      self._controls["AnalogueGain"], None, "process_start")
 
+    def capture_raw(self, not_before_ns, discard_frames):
+        raise CommandError(errors.CAMERA_ERROR,
+                           "still.full needs the Picamera2 backend, which is qualified on HW1. "
+                           "The rpicam fallback cannot deliver the raw buffer unencoded: "
+                           "rpicam-still --raw writes a DNG on the node (DN-MFDIG-16 D1).")
+
     def close(self):
         pass
 
@@ -201,32 +238,45 @@ class FakeSession:
         texture = texture[: h, : w] + self._rng.normal(0, 1.0, (h, w))
         return np.clip(np.rint(texture), 0, 255).astype(np.uint8)
 
-    def capture_roi(self, roi, fmt, not_before_ns, discard_frames):
+    def _next_frame(self, not_before_ns, discard_frames):
+        """Simulated frames until one qualifies: (exposure start, frames dropped)."""
         dropped = 0
         while True:
             time.sleep(self.frame_s)
             self.frames += 1
-            end = clock.now_ns()
-            start = end - int(self.exposure_us * 1000)
+            start = clock.now_ns() - int(self.exposure_us * 1000)
             if dropped < discard_frames or start < not_before_ns:
                 dropped += 1
                 continue
-            luma = self._render(roi, self._z_source())
-            if fmt == "y8":
-                data = luma.tobytes()
-            else:
-                data = np.repeat(luma[:, :, None], 3, axis=2).tobytes()
-            return Frame(data, roi[2], roi[3], fmt, start, self.exposure_us, self.gain, dropped, "fake")
+            return start, dropped
 
-    def capture_full(self, output):
-        size = tuple(self._config.fake.get("full_size", self._config.sensor_size))
-        from PIL import Image
+    def capture_roi(self, roi, fmt, not_before_ns, discard_frames):
+        start, dropped = self._next_frame(not_before_ns, discard_frames)
+        luma = self._render(roi, self._z_source())
+        if fmt == "y8":
+            data = luma.tobytes()
+        else:
+            data = np.repeat(luma[:, :, None], 3, axis=2).tobytes()
+        return Frame(data, roi[2], roi[3], fmt, start, self.exposure_us, self.gain, dropped, "fake")
 
-        output = Path(output)
-        if output.exists() or output.is_symlink():
-            raise FileExistsError(f"capture destination already exists: {output}")
-        Image.new("RGB", size, (128, 128, 128)).save(output, format="PNG")
-        return output
+    def capture_raw(self, not_before_ns, discard_frames):
+        """A 12-bit BGGR CSI-2 packed frame of fake.full_size, rows padded to
+        32 bytes as on HW1, with metadata shaped like Picamera2's."""
+        width, height = self._config.fake.get("full_size", self._config.sensor_size)
+        start, dropped = self._next_frame(not_before_ns, discard_frames)
+        pixels = self._render([0, 0, width, height], self._z_source()).astype(np.uint16) * 16
+        stride = -(-width * 3 // 2 // 32) * 32
+        data = raw.pack_csi2p12(pixels, stride)
+        metadata = {
+            "SensorTimestamp": start + int(self.exposure_us * 1000),
+            "ExposureTime": int(self.exposure_us),
+            "AnalogueGain": self.gain,
+            "DigitalGain": 1.0,
+            "ColourGains": list(self._config.colour_gains or (1.0, 1.0)),
+            "SensorBlackLevels": [4096, 4096, 4096, 4096],
+        }
+        frame_format = raw.describe("SBGGR12_CSI2P", (width, height), stride, data.size, 12)
+        return RawFrame(data, frame_format, start, metadata, dropped, "fake")
 
     def close(self):
         pass

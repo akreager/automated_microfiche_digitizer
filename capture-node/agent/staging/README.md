@@ -2,6 +2,8 @@
 
 Local tile staging, batch transfer, and lifecycle management.
 
+`publish.py` writes staged files atomically and exclusively: each to a temporary name, synced, then hard-linked into place, all or none. `still.full` uses it for a raw tile and its sidecar. The dataset layout and transfer for scan jobs are being defined in [DN-MFDIG-16](../../../docs/DN-MFDIG-16.md), a draft, which replaces the PNG layout below.
+
 ## Staging Directory Layout
 
 ```

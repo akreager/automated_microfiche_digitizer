@@ -2,9 +2,9 @@
 
 Modes:
 - idle: nothing holds the camera.
-- still_session: a persistent locked-exposure session for ROI stills. It
-  closes after camera.idle_timeout_s without requests.
-- full: a full-resolution tile capture through the existing HW1 procedure.
+- still_session: a persistent locked-exposure session for ROI stills and
+  raw full-resolution tiles. It closes after camera.idle_timeout_s without
+  requests.
 
 There is deliberately no streaming or preview mode on the node.
 """
@@ -61,10 +61,9 @@ class CameraManager:
     def normalize_roi(self, roi):
         return yuv.normalize_roi(roi, self.config.sensor_size, self.config.default_roi_size)
 
-    async def capture_roi(self, roi, fmt, not_before_ns, discard_frames):
-        if fmt not in yuv.FORMATS:
-            raise CommandError(errors.INVALID_PARAMS, f"format must be one of {', '.join(yuv.FORMATS)}")
-        roi = self.normalize_roi(roi)
+    async def _capture(self, what, method, *args):
+        """Run a session capture method, opening the session first if needed.
+        The session stays open and closes after camera.idle_timeout_s."""
         if self._session is None:
             try:
                 self._session = await self._run(self._new_session)
@@ -76,36 +75,33 @@ class CameraManager:
             log.info("camera session opened (%s)", self.backend)
         self._cancel_idle()
         try:
-            frame = await self._run(self._session.capture_roi, roi, fmt, not_before_ns, discard_frames)
+            return await self._run(getattr(self._session, method), *args)
         except CommandError:
             raise
         except subprocess.CalledProcessError as error:
             raise CommandError(errors.CAMERA_ERROR, f"rpicam-still failed: {error.stderr!r}") from error
         except Exception as error:
             await self.close()
-            raise CommandError(errors.CAMERA_ERROR, f"ROI capture failed: {error}") from error
+            raise CommandError(errors.CAMERA_ERROR, f"{what} failed: {error}") from error
         finally:
             self._arm_idle()
+
+    async def capture_roi(self, roi, fmt, not_before_ns, discard_frames):
+        if fmt not in yuv.FORMATS:
+            raise CommandError(errors.INVALID_PARAMS, f"format must be one of {', '.join(yuv.FORMATS)}")
+        roi = self.normalize_roi(roi)
+        frame = await self._capture("ROI capture", "capture_roi", roi, fmt, not_before_ns, discard_frames)
         self.last_capture = {"roi": roi, "format": fmt, "exposure_start_ns": frame.exposure_start_ns}
         return roi, frame
 
-    async def capture_full(self, output):
-        """Full-resolution PNG tile, saved node-side as the HW1 image does."""
-        await self.close()
-        self.mode = "full"
-        try:
-            if self.backend == "fake":
-                return await self._run(backends.FakeSession(self.config, self._z_source).capture_full, output)
-            from .. import hw1
-
-            await self._run(hw1.capture, output)
-            return output
-        except FileExistsError as error:
-            raise CommandError(errors.FILE_EXISTS, str(error)) from error
-        except (OSError, ValueError, SyntaxError, subprocess.SubprocessError) as error:
-            raise CommandError(errors.CAMERA_ERROR, f"full-resolution capture failed: {error}") from error
-        finally:
-            self.mode = "idle"
+    async def capture_raw(self, not_before_ns, discard_frames):
+        """The full raw Bayer frame from the locked session, unconverted."""
+        # Machine values have no defaults: no auto-exposure fallback, on any backend.
+        backends.locked_controls(self.config)
+        frame = await self._capture("raw capture", "capture_raw", not_before_ns, discard_frames)
+        size = [frame.format["width"], frame.format["height"]]
+        self.last_capture = {"roi": [0, 0, *size], "format": "raw", "exposure_start_ns": frame.exposure_start_ns}
+        return frame
 
     def _cancel_idle(self):
         if self._idle_handle is not None:

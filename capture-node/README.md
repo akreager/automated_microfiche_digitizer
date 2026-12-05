@@ -104,8 +104,11 @@ tools/mfdig-cli.py --host hw1.local call motion.home
 tools/mfdig-cli.py --host hw1.local call io.backlight state=on
 tools/mfdig-cli.py --host hw1.local step --z 12.30 --settle 200 --roi 1772,1264,512,512 --save out.png
 tools/mfdig-cli.py --host hw1.local sweep --z0 11.5 --z1 13.0 --dz 0.05 --save-dir sweep/
+tools/mfdig-cli.py --host hw1.local call still.full path=tile.raw
 tools/mfdig-cli.py --host hw1.local call relay.off
 ```
+
+`still.full` leaves `tile.raw` and `tile.json` in the Pi's staging directory. The node does no encoding, so copy both to the workstation and run `tools/raw2png.py tile.raw` for a viewable PNG.
 
 `sweep` prints Z against the variance-of-Laplacian score and a parabola-fit peak. It does not move to the peak. For the bench smoke test, run `tools/hw-smoke.py` inside the container with `docker exec -it mfdig-node python3 /opt/mfdig/tools/hw-smoke.py --z A B C --out /captures/smoke`.
 

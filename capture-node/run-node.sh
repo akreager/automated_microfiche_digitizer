@@ -13,7 +13,7 @@ Stop it with Ctrl-C or `docker stop mfdig-node`; the agent turns the relay
 off and closes the camera on SIGTERM.
 
 NODE_CONFIG     Host path of the node YAML (default: ./node.yaml).
-CAPTURE_DIR     Host staging directory for still.full PNGs (default: ./captures).
+CAPTURE_DIR     Host staging directory for still.full raw tiles (default: ./captures).
 CAPTURE_IMAGE   Image tag (default: mfdig-capture:node).
 LOG_LEVEL       INFO (default) or DEBUG to log every controller line.
 EOF

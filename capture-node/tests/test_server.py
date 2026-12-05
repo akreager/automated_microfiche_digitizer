@@ -1,6 +1,7 @@
 """Command socket: framing, errors, sessions, preconditions, payloads and the
 disconnect watchdog, against both controller simulators."""
 
+import hashlib
 import json
 import socket
 import struct
@@ -149,14 +150,53 @@ class ServerContract:
         result, _ = self.client.call("still.roi", roi=[4000, 3000, 512, 512])
         self.assertEqual(result["roi"], [4000, 3000, 56, 40])
 
-    def test_full_still_is_saved_on_the_node(self):
+    def test_full_still_is_raw_with_a_sidecar(self):
         self.client.claim()
-        result, payload = self.client.call("still.full", path="tile.png")
+        result, payload = self.client.call("still.full", path="tile.raw")  # relay off: nothing can move
         self.assertEqual(payload, b"")
-        self.assertTrue((self.staging / "tile.png").is_file())
-        self.assertCode("FILE_EXISTS", "still.full", path="tile.png")
-        self.assertCode("INVALID_PARAMS", "still.full", path="../escape.png")
-        self.assertCode("INVALID_PARAMS", "still.full", path="/etc/tile.png")
+        data = (self.staging / "tile.raw").read_bytes()
+        record = json.loads((self.staging / "tile.json").read_text())
+        fmt = result["format"]
+        self.assertEqual((fmt["fourcc"], fmt["width"], fmt["height"], fmt["bit_depth"], fmt["bayer"]),
+                         ("SBGGR12_CSI2P", 64, 48, 12, "BGGR"))
+        self.assertEqual(len(data), fmt["stride"] * fmt["height"])
+        self.assertEqual((result["bytes"], result["sha256"]), (len(data), hashlib.sha256(data).hexdigest()))
+        self.assertEqual((record["file"], record["bytes"], record["sha256"], record["format"]),
+                         ("tile.raw", len(data), result["sha256"], fmt))
+        # The locked controls from the config, as requested and as delivered.
+        self.assertEqual((result["exposure_us"], result["gain"]), (2000, 1.0))
+        self.assertEqual(record["exposure"]["requested"],
+                         {"exposure_us": 2000, "analogue_gain": 1.0, "colour_gains": [1.5, 1.5]})
+        self.assertEqual(record["exposure"]["black_level"], [256.0] * 4)
+        self.assertIsNone(result["timing"]["t_motion_complete"])
+        self.assertGreaterEqual(result["timing"]["t_exposure_start"], result["timing"]["t_settle_end"])
+        # Published whole, with no temporary files, and the session kept for the next tile.
+        self.assertEqual(sorted(path.name for path in self.staging.iterdir()), ["tile.json", "tile.raw"])
+        self.assertEqual(self.client.call("camera.status")[0]["mode"], "still_session")
+
+    def test_full_still_settles_after_the_completion_barrier(self):
+        self.power_and_home()
+        self.client.call("motion.move", z=2.0)
+        result, _ = self.client.call("still.full", path="tile.raw")
+        timing = json.loads((self.staging / "tile.json").read_text())["timing"]
+        completed, settled, exposed = (timing[key]["boottime_ns"]
+                                       for key in ("t_motion_complete", "t_settle_end", "t_exposure_start"))
+        self.assertEqual(timing["settle_ms"], 50)
+        self.assertGreaterEqual(settled, completed + 50_000_000)
+        self.assertGreaterEqual(exposed, settled)
+        self.assertAlmostEqual(result["position"]["z"], 2.0, places=2)
+
+    def test_full_still_never_overwrites_or_escapes(self):
+        self.client.claim()
+        result, _ = self.client.call("still.full")
+        self.assertRegex(Path(result["path"]).name, r"^full-\d{8}T\d{6}\.\d{6}Z\.raw$")
+        self.client.call("still.full", path="tile.raw")
+        self.assertCode("FILE_EXISTS", "still.full", path="tile.raw")
+        (self.staging / "other.json").write_text("{}")
+        self.assertCode("FILE_EXISTS", "still.full", path="other.raw")
+        self.assertFalse((self.staging / "other.raw").exists())
+        for path in ("../escape.raw", "/etc/tile.raw", "tile.png", "missing/tile.raw"):
+            self.assertCode("INVALID_PARAMS", "still.full", path=path)
 
     # -------------------------------------------------------------- watchdog
 
@@ -231,6 +271,24 @@ class GrblHalServerTests(ServerContract, unittest.TestCase):
         self.client.call("relay.on")
         error = self.assertCode("UNKNOWN_OUTPUT", "io.backlight", level=10)
         self.assertEqual(error.details["configured"], {"backlight": ["off", "on"]})
+
+
+class UnconfiguredCameraTests(unittest.TestCase):
+    def test_full_still_needs_the_locked_controls(self):
+        sim = support.simulator("marlin")
+        self.addCleanup(sim.close)
+        staging = tempfile.TemporaryDirectory()
+        self.addCleanup(staging.cleanup)
+        harness = support.ServerHarness(support.config("marlin", sim.path, staging_dir=staging.name,
+                                                       camera={"exposure_us": None}))
+        self.addCleanup(harness.close)
+        client = harness.client()
+        self.addCleanup(client.close)
+        client.claim()
+        with self.assertRaises(NodeError) as caught:
+            client.call("still.full", path="tile.raw")
+        self.assertEqual(caught.exception.code, "CAMERA_NOT_CONFIGURED")
+        self.assertEqual(list(Path(staging.name).iterdir()), [])
 
 
 class TokenTests(unittest.TestCase):

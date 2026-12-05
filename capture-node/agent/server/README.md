@@ -44,7 +44,7 @@ If the controlling client disconnects while motion is in progress, the node stop
 | `io.output` | `name`, `state?` or `level?` | Any configured output, the same way |
 | `camera.status` | none | Read-only. Backend, mode and locked exposure. |
 | `still.roi` | `roi?, format?=y8, discard_frames?` | Uncompressed crop taken now, with no motion |
-| `still.full` | `path?` | Full 4056 × 3040 PNG saved under the staging directory, with nothing sent over the socket |
+| `still.full` | `path?, settle_ms?, discard_frames?` | Full 4056 × 3040 raw Bayer tile and a JSON sidecar, saved under the staging directory with nothing sent over the socket. See [still.full](#stillfull). |
 | `focus.step` | `z, settle_ms?, discard_frames?, roi?, format?=y8, approach?=from_below` | Composite step described below |
 
 Moves wait for completion unless `wait` is false. When they wait, the controller's completion barrier must finish and a fresh position report must match the target within `controller.position_tolerance_mm`. Only then does the reply arrive.
@@ -58,9 +58,35 @@ Moves wait for completion unless `wait` is false. When they wait, the controller
 | `y8` | w × h bytes of luma |
 | `rgb888` | w × h × 3 bytes |
 
-No JPEG is used in this path. The Picamera2 session runs at full resolution with locked `camera.exposure_us`, `camera.analogue_gain` and `camera.colour_gains`. All three must be set in the config, or ROI commands return `CAMERA_NOT_CONFIGURED`. The session closes after `camera.idle_timeout_s`, or before `still.full` runs. Without Picamera2, each ROI request runs one `rpicam-still --immediate -e yuv420` and crops the result. That fallback is much slower.
+No JPEG is used in this path. The Picamera2 session runs at full resolution with locked `camera.exposure_us`, `camera.analogue_gain` and `camera.colour_gains`. All three must be set in the config, or ROI commands and `still.full` return `CAMERA_NOT_CONFIGURED`. The session closes after `camera.idle_timeout_s`. `still.full` takes its frame from the same session and leaves it open. Without Picamera2, each ROI request runs one `rpicam-still --immediate -e yuv420` and crops the result. That fallback is much slower.
 
 Before any exposure, the node refuses to capture if a fault is latched. When axes are homed, it also runs the completion barrier and position check.
+
+### still.full
+
+**Status:** offline-tested against a stub Picamera2 and the fake camera. The bench check is TL-MFDIG-04 R3.
+
+The node does no encoding (DN-MFDIG-16 D1). `still.full` writes the raw buffer of one frame from the locked session exactly as libcamera delivers it, as `<name>.raw`, and a `<name>.json` sidecar beside it. `path` is a relative `.raw` name inside the staging directory, and its parent must exist. The default is `full-<UTC timestamp>.raw`.
+
+1. The stationary check runs as for `still.roi`: no capture while a fault is latched, and with axes homed, the completion barrier and a fresh position report.
+2. The frame must begin exposing after the check, and at least `settle_ms` (default `focus.settle_ms`) after the barrier's completion. With no axis homed nothing can have moved, so only the first condition applies. At least `discard_frames` (default `focus.discard_frames`) frames are dropped, and the frame's metadata must show the locked exposure and gain.
+3. Both files are written to temporary names, synced, then hard-linked into place, so neither is overwritten and a reader never sees a partial file. If either name exists, the reply is `FILE_EXISTS` and nothing is written.
+
+On HW1 the raw stream is `SBGGR12_CSI2P`, 4056 × 3040, with rows 6112 bytes apart: 18 580 480 bytes per tile. The sidecar records the format from the stream configuration in use, not from constants:
+
+| Sidecar field | Content |
+|---|---|
+| `schema` | `mfdig.still/1`. The fields follow the DN-MFDIG-16 `mfdig.tile/1` record, without the job fields. |
+| `file`, `bytes`, `sha256` | The raw file |
+| `format` | `kind: raw`, `fourcc`, `width`, `height`, `stride`, `bytes`, `bit_depth`, `bayer` (for example `BGGR`) and `packing` (`CSI2P`: two 12-bit pixels in three bytes) |
+| `commanded`, `confirmed` | The last commanded target and the fresh reported position, in machine mm. Null with no axis homed. |
+| `timing` | `t_motion_complete`, `t_settle_end` and `t_exposure_start`, each as `utc` and `boottime_ns`, and `settle_ms` |
+| `exposure` | Delivered `exposure_us`, `analogue_gain`, `digital_gain` and `colour_gains`; `black_level` per Bayer site in raw DN, in libcamera's R, Gr, Gb, B order; `frames_discarded`; `timestamp_source`; and the `requested` locked controls |
+| `metadata` | The frame's Picamera2 metadata, unmodified |
+
+The reply carries `path`, `sidecar`, `bytes`, `sha256`, `format`, `position`, `exposure_us` and `gain` as delivered, `frames_discarded`, `t_start`, `t_saved`, and a `timing` block like `focus.step`'s, with `capture_ms` and `write_ms`. The rpicam fallback cannot deliver the raw buffer without encoding it, so with that backend `still.full` returns `CAMERA_ERROR`.
+
+To view a tile, copy both files to the workstation and run `tools/raw2png.py <name>.raw`. It checks the SHA-256, reports the exposure and the clipped pixels per Bayer site, and writes an 8-bit sRGB PNG at full resolution. For measurements, import it and use `load()`, which returns the linear raw values.
 
 ### focus.step
 
