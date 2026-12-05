@@ -70,7 +70,9 @@ With the motion controller powered on, run this command on the Pi from the direc
 sudo env MARLIN_DEVICE=/dev/serial/by-id/usb-LeafLabs_Maple-if00 ./run-hw1.sh gcode 'M355 S1 P10'
 ```
 
-`S1` switches the light on. Marlin takes brightness on a 0–255 scale, so `P10` requests about 3.9% of the command range. For a nominal 10% setting, use `P26`. [Marlin case light control](https://marlinfw.org/docs/gcode/M355.html)
+The case light defaults to off whenever the controller powers up, including after `relay.on` in the command socket. HW1's build has no EEPROM to keep a setting. The operator wants the light off except while capturing, because it heats the light bed, fiche and glass. Send this line, or `io.backlight on`, just before capturing, and `M355 S0` or `io.backlight off` afterwards. `S1` switches the light on. Marlin takes brightness on a 0–255 scale, so `P10` requests about 3.9% of the command range. For a nominal 10% setting, use `P26`. [Marlin case light control](https://marlinfw.org/docs/gcode/M355.html)
+
+The firmware's own default brightness is 128 (`CASE_LIGHT_DEFAULT_BRIGHTNESS`), which the TFT menu shows as 50 %. The command socket's HW1 config now uses the same value for `io.backlight on`, and `io.backlight level=N` sets any value from 0 to 255. At 50 % the light bed, the fiche and the glass cover become warm to the touch within minutes (operator, 2026-12-04). A blower on the board's FAN0 header cools the LEDs: `io.output name=led_fan state=on` (or `level=N`) runs it, and a thermistor on TH0 reports the light-bed temperature as `C:` in M105. [Pins](../docs/DN-MFDIG-14.md#3-hw1-as-built-motion-firmware-fills-a-repository-gap)
 
 ## Command socket
 
@@ -78,7 +80,9 @@ sudo env MARLIN_DEVICE=/dev/serial/by-id/usb-LeafLabs_Maple-if00 ./run-hw1.sh gc
 
 ### Configure
 
-Copy [`config/hw1-marlin.yaml`](config/hw1-marlin.yaml) to the Pi as `node.yaml`. Before the first ROI still, set the locked camera controls. The file explains how to read a starting point from `rpicam-still --metadata`. The soft limits, feeds, backlash and settle time in it are placeholders, not measurements. Switching to grblHAL is a config change: see [`config/hw2-grblhal.example.yaml`](config/hw2-grblhal.example.yaml).
+Copy [`config/hw1-marlin.yaml`](config/hw1-marlin.yaml) to the Pi as `node.yaml`. Before the first ROI still, set the locked camera controls. The file explains how to read a starting point from `rpicam-still --metadata`. The soft limits, feeds, backlash and settle time in it are placeholders, not measurements. Switching to grblHAL is a config change: see [`config/hw2-grblhal.example.yaml`](config/hw2-grblhal.example.yaml). `positions.after_home` is where a full `motion.home` ends. In the HW1 file it is the operator's point near the first image of the fiche. Remove it to stay where homing leaves the machine.
+
+`controller.outputs` maps each output name to command lines per state. An output may also give a `level` template, whose `{level}` is replaced by 1–255, and an `on_level` that defines `on`. Level 0 sends the `off` lines. In the HW1 file the backlight is `M355 S1 P{level}` with `on_level: 128` (50 %), so `io.backlight on` and `io.backlight level=128` send the same line. Quote state names such as `"on"` and `"off"`: unquoted, YAML reads them as booleans and the loader refuses them.
 
 ### Build and run
 

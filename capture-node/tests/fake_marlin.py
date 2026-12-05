@@ -30,7 +30,8 @@ class FakeMarlin(PtyDevice):
         self.relative = False
         self.feed = 1000.0
         self.homing = False
-        self.case_light = None
+        self.case_light_on = False         # CASE_LIGHT_DEFAULT_ON false
+        self.case_light_brightness = 128   # CASE_LIGHT_DEFAULT_BRIGHTNESS
         self.silent = set()       # lines that never get a reply (timeout tests)
         self.reject = set()       # lines answered with an error
         self._blocked_since = None
@@ -98,8 +99,12 @@ class FakeMarlin(PtyDevice):
                             "MarlinFirmware/Marlin PROTOCOL_VERSION:1.0 MACHINE_TYPE:Microfiche Digitizer")
             self.write_line("Cap:TOGGLE_LIGHTS:1")
         elif command == "M355":
-            self.case_light = line
-            self.write_line("echo:Case light: " + ("on" if "S1" in line else "off"))
+            words = {word[0]: word[1:] for word in line.split()[1:]}
+            if words.get("P", "").isdigit():
+                self.case_light_brightness = min(int(words["P"]), 255)
+            if "S" in words:
+                self.case_light_on = words["S"] not in ("", "0")
+            self.write_line("echo:Case light: " + (str(self.case_light_brightness) if self.case_light_on else "OFF"))
         elif command in ("G21", "M410"):
             pass
         else:

@@ -16,6 +16,11 @@ AXES = ("x", "y", "z")
 DIALECTS = ("marlin", "grblhal")
 CAMERA_BACKENDS = ("auto", "picamera2", "rpicam", "fake")
 RELAY_BACKENDS = ("gpiod", "fake")
+# Named machine positions. after_home: where a full motion.home ends.
+POSITION_NAMES = ("after_home",)
+# Output levels run 0-255, as Marlin's M355 P and M106 S do. 0 sends the off lines.
+OUTPUT_LEVEL_MAX = 255
+LEVEL_PLACEHOLDER = "{level}"
 
 
 class ConfigError(ValueError):
@@ -28,6 +33,27 @@ class ServerConfig:
     port: int = 5555
     auth_token: str | None = None
     max_header_bytes: int = 65536
+
+
+@dataclass(frozen=True)
+class Output:
+    """One controller output: command lines per named state and, optionally,
+    a template whose {level} is replaced by 1-255. With on_level set, the on
+    state is the template filled with on_level."""
+    states: dict
+    level: tuple | None = None
+    on_level: int | None = None
+
+    def lines_for_level(self, level):
+        if self.level is None:
+            return None
+        if level == 0:
+            return list(self.states["off"])
+        return _fill_level(self.level, level)
+
+
+def _fill_level(template, level):
+    return [line.replace(LEVEL_PLACEHOLDER, str(level)) for line in template]
 
 
 @dataclass(frozen=True)
@@ -84,6 +110,7 @@ class NodeConfig:
     focus: FocusConfig
     camera: CameraConfig
     staging_dir: Path
+    positions: dict = field(default_factory=dict)
     source: str = "<memory>"
 
 
@@ -123,30 +150,58 @@ def _build(cls, section, where, numbers=(), positive=()):
     return cls(**section)
 
 
+def _output_lines(lines, where):
+    if isinstance(lines, str):
+        lines = [lines]
+    if not isinstance(lines, list) or not all(isinstance(line, str) and line.strip() for line in lines):
+        raise ConfigError(f"{where} must be a list of command lines")
+    for line in lines:
+        if "\n" in line or "\r" in line or not line.isascii():
+            raise ConfigError(f"{where}: one printable ASCII line per entry")
+    return list(lines)
+
+
 def _outputs(raw):
     if not isinstance(raw, dict):
         raise ConfigError("controller.outputs must be a mapping")
     outputs = {}
-    for name, states in raw.items():
-        if not isinstance(states, dict) or not states:
-            raise ConfigError(f"controller.outputs.{name} must map states to command lists")
-        outputs[name] = {}
-        for state, lines in states.items():
-            if isinstance(lines, str):
-                lines = [lines]
-            if not isinstance(lines, list) or not all(isinstance(line, str) and line.strip() for line in lines):
-                raise ConfigError(f"controller.outputs.{name}.{state} must be a list of command lines")
-            for line in lines:
-                if "\n" in line or "\r" in line or not line.isascii():
-                    raise ConfigError(f"controller.outputs.{name}.{state}: one printable ASCII line per entry")
-            outputs[name][str(state)] = list(lines)
+    for name, entries in raw.items():
+        where = f"controller.outputs.{name}"
+        if not isinstance(entries, dict) or not entries:
+            raise ConfigError(f"{where} must map states to command lists")
+        entries = dict(entries)
+        template = entries.pop("level", None)
+        on_level = entries.pop("on_level", None)
+        states = {}
+        for state, lines in entries.items():
+            if isinstance(state, bool):
+                # YAML 1.1 reads bare on/off as booleans (TL-MFDIG-04 R1, finding 1).
+                raise ConfigError(f"{where}: state {state!r} must be a quoted string, such as \"on\" or \"off\"")
+            states[str(state)] = _output_lines(lines, f"{where}.{state}")
+        if template is not None:
+            template = _output_lines(template, f"{where}.level")
+            if not any(LEVEL_PLACEHOLDER in line for line in template):
+                raise ConfigError(f"{where}.level must contain {LEVEL_PLACEHOLDER}")
+            if "off" not in states:
+                raise ConfigError(f"{where}.level needs an \"off\" state, which level 0 sends")
+            template = tuple(template)
+        if on_level is not None:
+            if template is None:
+                raise ConfigError(f"{where}.on_level needs a level template")
+            if "on" in states:
+                raise ConfigError(f"{where}: give on_level or \"on\" lines, not both")
+            if isinstance(on_level, bool) or not isinstance(on_level, int) or not 1 <= on_level <= OUTPUT_LEVEL_MAX:
+                raise ConfigError(f"{where}.on_level must be an integer from 1 to {OUTPUT_LEVEL_MAX}")
+            states["on"] = _fill_level(template, on_level)
+        outputs[str(name)] = Output(states=states, level=template, on_level=on_level)
     return outputs
 
 
 def from_dict(data, source="<memory>"):
     if not isinstance(data, dict):
         raise ConfigError("configuration must be a mapping")
-    _unknown(data, ("node", "server", "controller", "limits", "feeds", "relay", "focus", "camera", "staging"), "top level")
+    _unknown(data, ("node", "server", "controller", "limits", "feeds", "relay", "focus", "camera", "staging",
+                    "positions"), "top level")
 
     node = _section(data, "node", required=False)
     node_id = str(node.get("id", "node"))
@@ -233,6 +288,21 @@ def from_dict(data, source="<memory>"):
     staging = _section(data, "staging", required=False)
     _unknown(staging, ("dir",), "staging")
 
+    positions_raw = _section(data, "positions", required=False)
+    _unknown(positions_raw, POSITION_NAMES, "positions")
+    positions = {}
+    for name, value in positions_raw.items():
+        if value is None:
+            continue
+        if not isinstance(value, list) or len(value) != 3:
+            raise ConfigError(f"positions.{name} must be [x, y, z] in mm")
+        point = {axis: float(_number(v, f"positions.{name}")) for axis, v in zip(AXES, value)}
+        for axis, v in point.items():
+            low, high = limits[axis]
+            if not low <= v <= high:
+                raise ConfigError(f"positions.{name}: {axis.upper()}{v:g} is outside limits.{axis} [{low:g}, {high:g}]")
+        positions[name] = point
+
     return NodeConfig(
         node_id=node_id,
         server=server,
@@ -243,6 +313,7 @@ def from_dict(data, source="<memory>"):
         focus=focus,
         camera=camera,
         staging_dir=Path(staging.get("dir", "/captures")),
+        positions=positions,
         source=source,
     )
 

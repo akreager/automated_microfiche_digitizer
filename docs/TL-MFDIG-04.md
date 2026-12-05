@@ -1,6 +1,6 @@
 # TL-MFDIG-04 — Capture-node command socket bench log
 
-**Status:** Not started. Offline checks only, listed below.
+**Status:** R1 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded. CS-09 missed its latency target, and CS-12 is partial. CS-14 was added after R1 and has not been run.
 
 **Paired plan:** [TP-MFDIG-04](TP-MFDIG-04.md)
 
@@ -10,42 +10,91 @@ On an amd64 workstation with Python 3.13, `python3 -m unittest discover -s captu
 
 The arm64 image was not built in this session, so CS-01 is still open.
 
+## HW1, 2026-12-04, run R1
+
+CS-01 and CS-02 were run over SSH from the workstation, with no motion. Earlier that day, `pinctrl` had driven GPIO22 low, so the controller was already powered. The backlight was still on at `M355 S1 P10` from that session. Timestamps are UTC, which was already 2026-12-05.
+
+**Auto-exposed reference.** At 00:56 UTC, `rpicam-still -n --width 4056 --height 3040 --metadata - -o /dev/null` on the host, with the backlit fiche at the unhomed Z, reported these values. They are the source for the locked camera controls in `node.yaml`:
+
+| ExposureTime | AnalogueGain | DigitalGain | ColourGains [R, B] | ColourTemperature | SensorTemperature |
+|---:|---:|---:|---|---:|---:|
+| 41 562 µs | 4.0 | 1.00 | [2.441, 2.298] | 3144 K | 21 °C |
+
+**Banding.** The CS-02 still shows horizontal bands with a 36-row period. Its row-mean residual is 0.8 DN RMS against a mean of 148 DN. Two earlier HW1 stills with the light on show the same period. Case-light PWM interacting with the rolling shutter could explain the bands. That cause has not been measured. The 36-row period is too coarse to bias a variance-of-Laplacian score much. Record whether it persists in the locked-exposure ROIs in CS-09, and refer it to DN-MFDIG-15. In the 42 000 µs locked ROI at Z 39.22, the strongest row component is at 86 rows, not 36. The auto-exposed full tile from CS-12 still peaks at 35.9 rows, with 0.59 DN RMS. Because the ROI contains text, this does not isolate the banding.
+
+**Command-socket runs.** `serve` ran with `LOG_LEVEL=DEBUG` in three sessions, with every controller line logged. Run evidence is in [HW1-2026-12-04-TL04-R1](../assets/images/HW1-2026-12-04-TL04-R1/SHA256SUMS).
+
+| Log | Tests | `node.yaml` SHA-256 |
+|---|---|---|
+| [serve-R1-1.log](../assets/images/HW1-2026-12-04-TL04-R1/serve-R1-1.log) | CS-03 | `ef30c3ea…`, with bare `on:`/`off:` output keys |
+| [serve-R1-2.log](../assets/images/HW1-2026-12-04-TL04-R1/serve-R1-2.log) | CS-04, CS-05, CS-07, first CS-06 attempt | `ef30c3ea…` |
+| [serve-R1-3.log](../assets/images/HW1-2026-12-04-TL04-R1/serve-R1-3.log) | CS-06 to CS-10, CS-12, CS-13 | `6f0919cc…`, [attached](../assets/images/HW1-2026-12-04-TL04-R1/node.yaml). It is `config/hw1-marlin.yaml` as it was during R1, with the locked camera controls set. The shipped template has since been returned to null controls, with a pointer to these values. The log runs until the heat probe stopped `serve` at 03:30 UTC. It also covers the 50 % checks made after R1. |
+
+**Fiche position.** Homing leaves the camera at X 0, Y 0, which is off the backlight, and every image there is black (0.3 DN at the locked exposure). The operator gave (93.9, 160.2, 42.7) mm as the fiche position. Every image from CS-06 on was taken at X 93.9, Y 160.2.
+
+**Backlight at power-up.** The operator confirmed that the HW1 case light defaults to off at power-up. M115 reports `Cap:EEPROM:0`, so no brightness or state is kept. After each `relay.on`, a client must send `io.backlight on` before imaging. In R1 this was done in CS-06 and in each later script. After R1 the operator set a rule: keep the light off except while capturing.
+
+**XY scale and frame layout.** These were measured after the formal tests. Small X and Y moves at Z 39.22 gave 548 px/mm in X and 570 px/mm in Y. That is about 1.8 µm per pixel and a field of view of about 7.4 × 5.5 mm. Image +x is machine +X, and image up is machine +Y. The camera is rotated about 1.2–1.3° to the machine axes. Returning to X 93.9 from the other side shifted the image by 19 px, so X lost motion is about 35 µm. The correlation peaks were weak, so the 4 % difference between the X and Y scales is unconfirmed. Check X and Y steps/mm before trusting it. A 3 × 3 full-view mosaic, placed with these scales, puts the first frame at about X 89.6–98.2, Y 154.1–160.9 mm. It is a clear frame on dark film, about 8.6 × 6.75 mm, with the next frame starting about 0.8 mm below. A frame is larger than one field of view. [Mosaic](../assets/images/HW1-2026-12-04-TL04-R1/mosaic-3x3-x93.9-y160.2.png) · [scale data](../assets/images/HW1-2026-12-04-TL04-R1/xy-scale.txt)
+
+**Backlight at 50 %, after R1.** After R1, the operator set the case light to 50 % on the TFT, which is about `P128` against the R1 value of `P10`. The node's `io.backlight on` line still sends `M355 S1 P10` and would undo the change. At 03:00 UTC, with the camera at X 93.9, Y 160.2 and Z 48 (defocused on purpose), these checks ran through the socket. The locked R1 controls (41 976 µs, gain 4.0) now saturate: every pixel of the centre 512 × 512 ROI read 254 or more, as did 62 % of a full-frame ROI. `still.full` at 50 % with auto-exposure has a 36-row component of 0.053 % of the mean, against 0.75 % in the CS-02 still at `P10`. That is 14 times smaller and only 2.5 times the noise floor between 20 and 60 rows. This fits case-light PWM at about 1 kHz. At P10 (4 % duty), the R1 exposure of 41.6 ms covered about 41.6 PWM periods, and a first-order model gives about 0.7 % banding in the gamma-encoded image. At 50 %, auto-exposure most likely held at its 10 000 µs stage, which would be a whole number of periods. `rpicam-still` did not record the exposure it chose, so that is an inference. The PWM period and the line time remain unmeasured. The controlled sweep in [pwm-sweep.py](../assets/images/HW1-2026-12-04-TL04-R1/pwm-sweep.py) has not run, because it needs root on the Pi. Afterwards the camera was returned to Z 39.22. [Numbers](../assets/images/HW1-2026-12-04-TL04-R1/pwm50-check.txt) · [row means](../assets/images/HW1-2026-12-04-TL04-R1/pwm50-rowmeans.csv)
+
+**Light-bed heat, blower and thermistor, after R1.** The operator reported that after a few minutes at 50 %, the light bed, the fiche and the glass cover are warm to the touch. A blower now cools the LEDs. The operator identified the wiring: the blower is on FAN0 (`PC6`), the motor-driver cooling fan in the case is on FAN1 (`PC7`), and a thermistor taped to the lights is on TH0 (`PA0`), configured in the firmware as the chamber sensor (DN-MFDIG-14 §3). [heat-probe.sh](../assets/images/HW1-2026-12-04-TL04-R1/heat-probe.sh) then ran on the Pi. It stopped `serve`, which dropped the relay at 03:30 UTC, and powered the controller with `pinctrl`. With no fan command the blower stayed off. The first attempt stopped at its first G-code line, because `run-hw1.sh` only auto-detects a controller whose by-id name contains `marlin`, and HW1 enumerates as `usb-LeafLabs_Maple-if00`. The second attempt passed `MARLIN_DEVICE`. Starting at 03:33:44 UTC, M105 returned `ok C:29.61 /0.00 @:0`, so the flashed build reads the thermistor. The blower started on `M106 P0 S255` and stopped on `M107 P0`. The operator stopped the probe at the FAN1 step and confirmed the FAN1 wiring instead. The light was on at 50 % for the checks at 03:00 UTC and was off by 03:30 UTC at the latest. Room temperature was not recorded, so the 29.6 °C reading does not yet show a temperature rise. No chamber heater is defined, so the firmware only reports this sensor, and `CHAMBER_MAXTEMP` stops nothing. [Probe logs](../assets/images/HW1-2026-12-04-TL04-R1/heat-probe-20261205T033344Z.log)
+
+### Findings
+
+1. **Output keys parsed as booleans.** PyYAML follows YAML 1.1, so it read the bare keys `on:` and `off:` under `controller.outputs.backlight` as `True` and `False`. The loader stored them as the strings `"True"` and `"False"`. `io.backlight on` then returned `UNKNOWN_OUTPUT`, and nothing was sent to the controller. `test_shipped_configs_load` loads each shipped config, but it does not check output keys, and the controller tests build configs from Python dicts. The keys are now quoted in all three config files. After that change, all 74 tests in `capture-node/tests` passed on the workstation (Python 3.14.4). The loader still accepts boolean keys without an error. It should normalize or reject them, and the shipped-config test should check the output states.
+2. **Stop acknowledgement race.** After `M410`, Marlin sends two `ok`s about 2 ms apart, one for the pending `M400` and one for the queued `M410`. In CS-10 part B, the second `ok` reached `_on_line` while `_current` still held the `M400` transaction that the first `ok` had resolved. The node discarded it, and `_extra_oks` stayed at 1. The next command, `motion.position`, waited the full `command_timeout_s` (10 s), then logged `stop acknowledgement did not arrive`. Part A happened not to hit the race. No reply was misattributed, but `_on_line` should treat a done transaction as no command in flight.
+3. **ROI latency.** Picamera2 delivered full-resolution frames about every 280–325 ms, not at the sensor's frame rate. With `buffer_count` 2, `still.roi` always dropped two frames that began before the request, even with `discard_frames=0`. The minimum is therefore three frames, about 0.9 s.
+4. **Two focal planes.** The coarse sweep has two peaks. The fiche emulsion is sharp at Z 39.2, and dust, probably on the glass, is sharp at Z 40.5–40.6. At 0.5 mm steps, variance-of-Laplacian scored them almost equally (19.92 and 19.98). Autofocus needs a window narrow enough to exclude the dust plane, or a way to tell the planes apart. [Coarse sweep ROIs at Z 36, 39, 40.5 and 44](../assets/images/HW1-2026-12-04-TL04-R1/coarse-z36-z39-z40.5-z44.png)
+5. **Z home phase.** Marlin printed `Selected home phase 896 too close to endstop trigger phase N. Pick a different phase for Z` on every home, with N = 984, 184, 968 and 440. The fine-sweep peak was Z 39.2245 after the second home and 39.2231 after the fourth, so no focus shift was seen across these homes. The warning still belongs in DN-MFDIG-14 as a firmware setting to review.
+6. **`still.full` is auto-exposed.** It reuses the HW1 one-shot `rpicam-still` command, which runs AE and AWB. It does not use the locked ROI controls. The CS-12 tile has a yellow-green cast and a different exposure from the ROIs.
+7. **Marlin boot.** USB enumerated 1.9 s after the relay energized. Marlin printed its TMC connection checks at 6.5 s. The agent sent `G21` at 5.0 s, after `boot_delay_s` and `connect_settle_s`, while Marlin was still in setup. The line was acknowledged after setup, and the handshake completed in 7.3 s on all three power-ups.
+8. **`hw-smoke.py` does not position X and Y.** It homes, then calls `focus.step` at X 0, Y 0, where HW1 images are black. CS-08 used a client script at the fiche position instead. With `positions.after_home` (added after R1) set, `hw-smoke.py` starts its steps at the fiche.
+
 ## Run block
 
 | Field | Entry |
 |---|---|
-| Run ID, date, operator and image tag/digest | |
-| Host OS release, kernel, Docker version | |
-| `python3-picamera2` and `libcamera` versions | |
-| `node.yaml` (attach), with the source of each machine value | |
-| Fiche ID and focus window used | |
+| Run ID, date, operator and image tag/digest | R1, 2026-12-04. Allen at the bench, and Claude over SSH. `mfdig-capture:node`, image ID `sha256:a7789ddb9977e3a7c06a20e649cea35c06edb157f483e386e7e3a86f3ff7b916`, built 2026-12-04T17:04:53Z from `c918311`. `mfdig-node.tar` SHA-256 `de7795056573f96d9f7571550f52031d216c31a68e96a938059d4969ba1da713`, checked on the Pi with `SHA256SUMS-node` |
+| Host OS release, kernel, Docker version | Raspberry Pi OS Lite 64-bit (Debian 13 trixie, pi-gen reference 2026-12-03). Kernel `6.18.65+rpt-rpi-v8`. Docker 26.1.5+dfsg1 (Debian package). 904 MiB RAM, CMA 256 MiB |
+| `python3-picamera2` and `libcamera` versions | In the container: `python3-picamera2` 0.3.39-1, `libcamera0.8`, `libcamera-ipa` and `python3-libcamera` 0.8.0+rpt20261104-1, `rpicam-apps-lite` 1.15.0-1, `python3-libgpiod` 2.2.1, NumPy 2.2.4, Python 3.13.5. The host's `libcamera0.8` and `rpicam-apps-lite` are the same versions. |
+| `node.yaml` (attach), with the source of each machine value | [node.yaml](../assets/images/HW1-2026-12-04-TL04-R1/node.yaml). `limits.z` [0, 100] is the full firmware range. The operator stated that the lens cannot reach the fiche anywhere in Z, that homed Z 0 is about 2 mm from the fiche surface, and that the firmware soft endstops are on. Camera controls come from the auto-exposed reference above. X and Y limits, feeds, backlash, settle time and boot delay remain placeholders. |
+| Fiche ID and focus window used | Fiche ID not recorded. Its header reads "KT-…" and "593S/…". At X 93.9, Y 160.2, the fiche-plane focus peak is Z 39.22 (fine-sweep parabola fit), about 0.4 mm wide at half height. Sweeps covered Z 36–50, 38–41 and 38.9–39.6. |
 
 | Test | Status | Result, evidence or reason skipped |
 |---|---|---|
-| CS-01 Image build | Not run | |
-| CS-02 One-shot regression | Not run | |
-| CS-03 Relay sequencing | Not run | |
-| CS-04 Preconditions | Not run | |
-| CS-05 Home, jog, limits | Not run | |
-| CS-06 Backlight | Not run | |
-| CS-07 Picamera2 in container | Not run | |
-| CS-08 focus.step timing | Not run | |
-| CS-09 ROI latency | Not run | |
-| CS-10 Watchdog and stop | Not run | |
-| CS-11 Fault inhibit | Not run | |
-| CS-12 Focus sweep and tile | Not run | |
-| CS-13 Memory | Not run | |
+| CS-01 Image build | Pass | The image loaded, and `python3 -m agent --help` ran. The image is 672 MB (671 953 324 B), against 202 MB for `mfdig-capture:hw1`, 3.3 times larger. The archive is 243 MB, against 61 MB. Versions are in the run block. |
+| CS-02 One-shot regression | Pass | Both commands used `CAPTURE_IMAGE=mfdig-capture:node`. `run-hw1.sh gcode M115` returned the same `FIRMWARE_NAME` line as TL-MFDIG-03, including the Marlin 2.1.2.1 build date, `MACHINE_TYPE` and UUID. The reply included `Cap:EMERGENCY_PARSER:1` and a final `ok`. `run-hw1.sh capture cs02_node.png` saved a 4056 × 3040 8-bit RGB PNG from the SRGGB12 4056×3040 mode, SHA-256 `957c9b641e0a1f433cf8d240fc5c2874e8e109fe08145e151af0b6b191db61a2`, kept on the Pi. The fiche is backlit and out of focus. |
+| CS-03 Relay sequencing | Pass | GPIO22 was low (relay on) before start. The agent requested it at the inactive level 0.6 s after container start, and USB dropped 0.28 s later. On `relay.on`, USB enumerated in 1.91 s, against `boot_delay_s` 3. The controller connected at 7.26 s, as in finding 7. `relay.off` dropped USB in 0.23 s. During `docker stop` with the relay on, the agent dropped the relay on SIGTERM, and USB was gone 0.24 s after the stop was issued. GPIO22 stayed an output driven high after the container exited. |
+| CS-04 Preconditions | Pass | With the relay off, `motion.home`, `motion.jog` and `focus.step` returned `RELAY_OFF`. After `relay.on`, before homing, `motion.jog` and `focus.step` returned `NOT_HOMED`. The DEBUG log shows only `G21`, `G90` and `M115` from initialization, plus `M114` from a `motion.position` query. |
+| CS-05 Home, jog, limits | Pass, displacement not measured | `G28` took 24.0 s from about Z 41, or about 9 s from Z 5–6. It homes Z first at about 3 mm/s, raises Z to 5.00, then homes X and Y. Z 5.00 corresponds to 5488 counts, or 1097.6 steps/mm. Jog Z +1 mm went to 6585 counts, and −1 mm returned to 5488. +Z moves away from the fiche, consistent with Z-min next to it and focus at Z 39. These requests were refused with `OUT_OF_LIMITS`, and nothing was sent: Z 101, a jog to Z −1, feed 500 mm/min, and X 127. No independent indicator was used. |
+| CS-06 Backlight | Pass on retry | The first attempt failed with `UNKNOWN_OUTPUT` (finding 1). After the keys were quoted, `on` sent `M355 S1 P10` and Marlin replied `echo:Case light: 10`. `off` sent `M355 S0`, and Marlin replied `echo:Case light: OFF`. Centre 512 × 512 ROI at the fiche: 176.5 and 178.9 DN with the light on, 2.3 DN with it off. |
+| CS-07 Picamera2 in container | Recorded, Picamera2 works | `camera.status` reports backend `picamera2`. The log shows the full-size raw mode, `4056x3040-SBGGR12_1X12`, with a `4056x3040-YUV420` main stream, `buffer_count` 2, AE and AWB off, and `ExposureTime` 42000, `AnalogueGain` 4.0, `ColourGains` (2.44, 2.3). Frames report 41 976 µs. The `rpicam` fallback was not needed. |
+| CS-08 focus.step timing | Pass, with a procedure change | Three `focus.step` calls at X 93.9, Y 160.2, 1024 × 1024 centre ROI: Z 39.5, then 39.0 (a downward target, approached via 38.8), then 39.22. Each call met `t_exposure_start ≥ t_settle_end = t_motion_complete + 200 ms`. Results are in the table below and in the node log as `CLOCK_BOOTTIME` ns. [Results](../assets/images/HW1-2026-12-04-TL04-R1/cs08_09.json) and images saved. Run from a client script, not `hw-smoke.py` (finding 8). |
+| CS-09 ROI latency | Recorded, target missed | 10 × `still.roi`, 512 × 512, y8, one connection, warm session: median `capture_ms` 890, against a target under 500 ms. See finding 3. |
+| CS-10 Watchdog and stop | Pass, with finding 2 | A: `motion.jog Z +5 F60` from Z 39.22. The client was killed with SIGKILL 1.5 s in. The node logged the disconnect at 01:16:30.402 and sent `M410` at 30.404. Z stopped at 40.61, which is 1.39 mm, consistent with an immediate stop. Homed was cleared. B: after re-homing, the same jog from Z 5 was stopped by `motion.stop` from a second, read-only client. The `M410` went out 2 ms after the request, client A got `STOPPED`, Z stopped at 6.36, and homed was cleared. The next command stalled 10 s (finding 2). |
+| CS-11 Fault inhibit | Waived by the operator | Operator decision, 2026-12-04: the controller USB cable is enclosed inside the machine body and cannot be reached for an unplug test, and it is unlikely to come loose. The `DISCONNECTED` latch and its inhibit are covered only by the offline tests and have not been exercised on HW1. |
+| CS-12 Focus sweep and tile | Partial | Sweeps at X 93.9, Y 160.2 with a 1024 × 1024 centre ROI: [coarse, Z 36–50, 0.5 mm](../assets/images/HW1-2026-12-04-TL04-R1/sweep-coarse-z36-50.csv), and [fine, Z 38–41, 0.1 mm](../assets/images/HW1-2026-12-04-TL04-R1/sweep-fine-z38-41.csv), with a parabola peak at 39.2245. A repeat at Z 38.9–39.6, 0.05 mm, after re-homing peaked at 39.2231. The [full tile at Z 39.22](../assets/images/HW1-2026-12-04-TL04-R1/cs12_full_z39.22.png) is 4056 × 3040, saved in 8.8 s, and its header text is sharp and readable (finding 6). This area has large header type, not fine text, so BL-01 still needs a frame with fine text. |
+| CS-13 Memory | Recorded | `docker stats` reports 0 B because this host's kernel does not enable memory cgroup accounting. The figures are host `free -m`, CmaFree and agent RSS instead. Idle `serve`: 381 MiB used, 523 MiB available, CmaFree 74 MB, agent 181 MiB. Picamera2 session open: 451 MiB used, CmaFree 25 MB, at one point 0.6 MB, agent 188 MiB. Through `focus.step` and `still.full` ([samples](../assets/images/HW1-2026-12-04-TL04-R1/cs13-mem.txt)): at most 563 MiB used, at least 341 MiB available, CmaFree down to 256 kB, agent up to 234 MiB. No OOM and no allocation failure. |
+| CS-14 Post-home travel | Not run | Added after R1. The R1 image predates `positions.after_home`. |
 
 ### focus.step timing
 
 | Z (mm) | t_motion_complete | t_settle_end | t_exposure_start | Margin (ms) | Frames discarded | Score |
 |---:|---:|---:|---:|---:|---:|---:|
-| | | | | | | |
+| 39.50 | 1796433346.419449 | 1796433346.619450 | 1796433347.579814 | 960.4 | 2 | 19.13 |
+| 39.00 | 1796433349.212091 | 1796433349.412091 | 1796433349.542459 | 130.4 | 3 | 20.09 |
+| 39.22 | 1796433350.746685 | 1796433350.946686 | 1796433351.163771 | 217.1 | 3 | 22.88 |
 
 ### still.roi latency
 
 | Backend | ROI | Samples | Median capture_ms | Min | Max |
 |---|---|---:|---:|---:|---:|
-| | | | | | |
+| Picamera2 | 1772, 1264, 512, 512 | 10 | 890 | 877 | 902 |
 
-**Disposition:** Pending.
+**Disposition:** The command socket is qualified for HW1 bench use, with CS-11 waived by the operator. CS-02 to CS-06, CS-08 and CS-10 passed, and CS-07, CS-09 and CS-13 were recorded. CS-09 missed its 500 ms target (finding 3). CS-12 is not a disposition criterion, and BL-01 still needs a fine-text tile. Before unattended sweeps:
+
+- Fix finding 2 and harden the loader for finding 1 in a new image. On that image, run CS-01, CS-02, CS-05, CS-06 and CS-10 again, and run CS-14.
+- Replace the placeholder X and Y limits, feeds, backlash, settle time and boot delay in `config/hw1-marlin.yaml` with measured values.
+- Narrow `limits.z` to the measured focus window so that sweeps exclude the dust plane (finding 4).
+- Measure new locked camera controls at the chosen backlight level, using an exposure that is a whole number of PWM periods once the sweep has measured the period. The R1 controls saturate at 50 %. After R1, `config/hw1-marlin.yaml` gained `io.backlight level`, `on_level: 128` (50 %, operator) and a `led_fan` output for the FAN0 blower. The image on the Pi predates these, so run CS-06 again on the next image. Keep the light off except while capturing (operator). Before going above 50 %, log the thermistor (M105 `C:`) with the light on, with and without the blower, against a recorded room temperature.

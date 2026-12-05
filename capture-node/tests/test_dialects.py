@@ -3,6 +3,7 @@
 import unittest
 
 import support  # noqa: F401  (sets up sys.path)
+from agent import nodeconfig
 from agent.motion.dialects import Kind, create
 
 
@@ -51,9 +52,13 @@ class MarlinDialectTests(unittest.TestCase):
     def test_identity_and_outputs(self):
         lines = ["FIRMWARE_NAME:Marlin 2.1.2.1 (Dec 16 2023 22:16:45) SOURCE_CODE_URL:github.com/x"]
         self.assertEqual(self.d.parse_identity(lines), "Marlin 2.1.2.1 (Dec 16 2023 22:16:45)")
-        outputs = {"backlight": {"on": ["M355 S1 P10"], "off": ["M355 S0"]}}
+        outputs = nodeconfig._outputs({"backlight": {"level": ["M355 S1 P{level}"], "on_level": 10,
+                                                      "off": ["M355 S0"]}})
         self.assertEqual(self.d.set_output("backlight", "on", outputs), ["M355 S1 P10"])
+        self.assertEqual(self.d.set_output_level("backlight", 255, outputs), ["M355 S1 P255"])
+        self.assertEqual(self.d.set_output_level("backlight", 0, outputs), ["M355 S0"])
         self.assertIsNone(self.d.set_output("fan", "on", outputs))
+        self.assertIsNone(self.d.set_output_level("fan", 1, outputs))
 
 
 class GrblHalDialectTests(unittest.TestCase):

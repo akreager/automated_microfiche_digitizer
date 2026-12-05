@@ -41,8 +41,9 @@ def main():
     args = parser.parse_args()
 
     if not args.yes:
-        print(f"This powers the controller, homes all axes, jogs Z by +/-{args.jog} mm and moves Z to "
-              f"{args.z}. Check the stage is clear and the lens cannot reach the fiche.")
+        print(f"This powers the controller, homes all axes (then moves to the node's positions.after_home, "
+              f"if set), jogs Z by +/-{args.jog} mm and moves Z to {args.z}. Check the stage is clear and the "
+              f"lens cannot reach the fiche.")
         if input("Type 'go' to continue: ").strip() != "go":
             return 1
 

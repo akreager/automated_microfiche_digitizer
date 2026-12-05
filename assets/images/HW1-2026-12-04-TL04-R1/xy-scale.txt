@@ -1,0 +1,14 @@
+XY scale at the fiche, 2026-12-05 ~01:25 UTC, after the R1 tests. Camera at X 93.9, Y 160.2, Z 39.22.
+1024 x 1024 centre ROI (1516,1008), y8, locked exposure. Shift by phase correlation, b relative to a.
+Each position reached by motion.move, then focus.step z=39.22 (approach from below).
+
+x+ (X 94.4) vs ref (X 93.9, approached +X):  image dx -274.05 px, dy +5.83 px, peak 0.059  -> 548 px/mm
+y+ (Y 160.7) vs ref2 (Y 160.2, approached +Y): image dx +6.68 px, dy +285.06 px, peak 0.018 -> 570 px/mm
+ref3 (X approached -X) vs ref (X approached +X): image dx -19.01 px, dy +5.08 px, peak 0.081 -> X lost motion ~35 um
+
+Image +x = machine +X. Image -y = machine +Y. Camera rotated about 1.2-1.3 deg to the machine axes.
+Low correlation peaks: treat the 4 % X/Y scale difference as unconfirmed.
+
+Mosaic: 3 x 3 full-FOV y8 frames at X 86.9/93.9/100.9, Y 155.2/160.2/165.2, Z 39.22, downscaled 8x and
+placed with the nominal scale. First frame (clear rectangle, title "KT-593/ 593S/1050L"):
+about X 89.6-98.2, Y 154.1-160.9 mm. Next frame starts about Y 153.3.

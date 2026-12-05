@@ -93,7 +93,7 @@ class ControllerContract:
 
     async def test_outputs_come_from_config(self):
         result = await self.motion.set_output("backlight", "on")
-        self.assertEqual(result["sent"], support.OUTPUTS[self.dialect]["backlight"]["on"])
+        self.assertEqual(result["sent"], support.BACKLIGHT_ON[self.dialect])
         with self.assertRaises(CommandError) as caught:
             await self.motion.set_output("laser", "on")
         self.assertEqual(caught.exception.code, errors.UNKNOWN_OUTPUT)
@@ -120,6 +120,33 @@ class ControllerContract:
         self.assertEqual(self.motion.fault["code"], errors.DISCONNECTED)
         with self.assertRaises(CommandError):
             await self.motion.move({"z": 1.0})
+
+
+    async def test_full_home_travels_to_after_home(self):
+        self.motion.positions = {"after_home": {"x": 30.0, "y": 40.0, "z": 3.0}}
+        position, completed = await self.motion.home()
+        self.assertEqual({axis: round(v, 2) for axis, v in position.items()}, {"x": 30.0, "y": 40.0, "z": 3.0})
+        self.assertAlmostEqual(self.sim.motion.current()["y"], 40.0, places=3)
+        self.assertEqual(self.motion.homed, {"x", "y", "z"})
+        self.assertIsNotNone(completed)
+        # A partial home, or travel=False, stays where homing left the machine.
+        position, _ = await self.motion.home(("z",))
+        self.assertAlmostEqual(position["y"], 40.0, places=2)
+        self.assertNotAlmostEqual(position["z"], 3.0, places=2)
+        position, _ = await self.motion.home(travel=False)
+        self.assertNotAlmostEqual(position["x"], 30.0, places=2)
+
+    async def test_stop_during_after_home_travel_aborts_it(self):
+        self.motion.positions = {"after_home": {"x": 80.0, "y": 90.0, "z": 15.0}}  # about 1.2 s
+        task = asyncio.create_task(self.motion.home())
+        while self.motion.homed != {"x", "y", "z"}:
+            await asyncio.sleep(0.01)
+        await asyncio.sleep(0.2)
+        await self.motion.stop()
+        with self.assertRaises(CommandError) as caught:
+            await task
+        self.assertEqual(caught.exception.code, errors.STOPPED)
+        self.assertLess(self.sim.motion.current()["x"], 80.0)
 
 
 class MarlinControllerTests(ControllerContract, unittest.IsolatedAsyncioTestCase):

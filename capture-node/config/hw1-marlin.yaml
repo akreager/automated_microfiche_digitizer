@@ -23,14 +23,33 @@ controller:
   home_timeout_s: 180
   position_tolerance_mm: 0.02   # M114 prints 2 decimals; X/Y step is 1/93 mm
   outputs:
+    # Keep the light off except while capturing (operator, 2026-12-04): at
+    # 50 % it warms the light bed, fiche and glass within minutes. Clients
+    # send io.backlight on just before capturing and off afterwards; the node
+    # does not enforce this. The case light is off at every controller
+    # power-up, and HW1's Marlin has no EEPROM (M115 Cap:EEPROM:0).
+    # Case light: PC9, the board's HB (bed heater) MOSFET, PWM 0-255 through
+    # M355 P (DN-MFDIG-14).
     backlight:
-      on: ["M355 S1 P10"]       # operator's HW1 setting, 2026-12-04 (TL-MFDIG-03)
-      off: ["M355 S0"]
+      level: ["M355 S1 P{level}"]  # io.backlight level=1..255; level 0 sends "off"
+      on_level: 128                # 50 %, operator 2026-12-04; also the firmware's
+                                   # CASE_LIGHT_DEFAULT_BRIGHTNESS. R1 used P10.
+      "off": ["M355 S0"]
+    # Blower cooling the LED light bed, on the FAN0 header (PC6). Operator,
+    # 2026-12-04; M106 P0 / M107 P0 started and stopped it on HW1.
+    led_fan:
+      level: ["M106 P0 S{level}"]  # io.output name=led_fan level=1..255
+      on_level: 255
+      "off": ["M107 P0"]
 
 # Soft limits in machine mm, enforced on the node before anything is sent.
-# PLACEHOLDER: these are the firmware's configured travel (DN-MFDIG-14), not
-# measured usable camera travel or lens clearance. Narrow Z to the measured
-# safe focus window before running sweeps unattended.
+# X, Y: PLACEHOLDER. These are the firmware's configured travel
+# (DN-MFDIG-14), not measured usable camera travel.
+# Z: according to the operator, the lens cannot reach the fiche anywhere in
+# Z travel. Homed Z=0 is about 2 mm from the fiche surface, and the firmware
+# soft endstops are on (operator, 2026-12-04, TL-MFDIG-04 R1). The full
+# firmware range is the safe window. Narrow it to the measured focus window
+# for unattended sweeps.
 limits:
   x: [0, 126]
   y: [0, 176]
@@ -45,6 +64,14 @@ feeds:
   move_z: 180
   max_xy: 6000
   max_z: 180
+
+# Named machine positions [x, y, z] in mm, checked against limits on load.
+# after_home: where a full motion.home ends (send after_home=false to stay).
+# The operator gave this point as near the first image of the fiche
+# (2026-12-04). TL-MFDIG-04 R1 measured that frame at about X 89.6-98.2,
+# Y 154.1-160.9, with the fiche in focus at Z 39.22.
+positions:
+  after_home: [93.9, 160.2, 42.7]
 
 relay:
   backend: gpiod
@@ -65,6 +92,9 @@ camera:
   # point from an auto-exposed reference still of the backlit fiche:
   #   rpicam-still -n --metadata - -o /dev/null
   # and copy ExposureTime, AnalogueGain and ColourGains here.
+  # Measure these on each node. For reference, TL-MFDIG-04 R1 ran HW1 with
+  # 42000 us, gain 4.0 and [2.44, 2.30], from an auto-exposed reference of
+  # the backlit fiche at M355 S1 P10.
   exposure_us: null
   analogue_gain: null
   colour_gains: null       # [red, blue]

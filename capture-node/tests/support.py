@@ -20,9 +20,11 @@ import mfdig_client  # noqa: E402
 
 
 OUTPUTS = {
-    "marlin": {"backlight": {"on": ["M355 S1 P10"], "off": ["M355 S0"]}},
+    "marlin": {"backlight": {"level": ["M355 S1 P{level}"], "on_level": 128, "off": ["M355 S0"]}},
     "grblhal": {"backlight": {"on": ["M64 P0"], "off": ["M65 P0"]}},
 }
+# What io.backlight on sends with OUTPUTS.
+BACKLIGHT_ON = {"marlin": ["M355 S1 P128"], "grblhal": ["M64 P0"]}
 PEAK_Z = 5.0
 
 

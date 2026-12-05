@@ -2,11 +2,11 @@
 
 Node configuration files are machine-specific and mounted into the capture container.
 
-The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../agent/nodeconfig.py). The file has these sections: `node`, `server`, `controller` (dialect, serial port, baud, timeouts, output map), `limits`, `feeds`, `relay`, `focus`, `camera` and `staging`. Software settings such as timeouts and the port have defaults. Machine values have none: soft limits, feeds and locked camera exposure must be written in the file.
+The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../agent/nodeconfig.py). The file has these sections: `node`, `server`, `controller` (dialect, serial port, baud, timeouts, output map with optional 0–255 level templates), `limits`, `feeds`, `relay`, `focus`, `camera`, `staging` and `positions` (named machine positions; so far only `after_home`, where a full `motion.home` ends). Software settings such as timeouts and the port have defaults. Machine values have none: soft limits, feeds and locked camera exposure must be written in the file.
 
 | File | Status |
 |---|---|
-| [`hw1-marlin.yaml`](hw1-marlin.yaml) | HW1 proposal. Port, baud, relay polarity and backlight command come from the bench record. Limits, feeds, backlash, settle and boot delay are placeholders. Camera exposure is unset. |
+| [`hw1-marlin.yaml`](hw1-marlin.yaml) | HW1 proposal. Port, baud, relay polarity and backlight command come from the bench record. The backlight `on_level` of 128 (50 %) and the LED blower on FAN0 (`led_fan`) are from the operator, 2026-12-04. The post-home position near the first image of the fiche is from the operator. Limits, feeds, backlash, settle and boot delay are placeholders. Camera exposure is unset. |
 | [`hw2-grblhal.example.yaml`](hw2-grblhal.example.yaml) | Example only. It shows that the firmware switch is a config change. |
 | [`offline-sim.yaml`](offline-sim.yaml) | Simulators, fake relay and fake camera for offline work |
 

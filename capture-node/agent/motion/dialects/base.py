@@ -109,8 +109,12 @@ class Dialect(ABC):
         return " ".join(lines) or None
 
     def set_output(self, name, state, outputs):
-        """Resolve a named output to lines through the config map."""
-        try:
-            return list(outputs[name][state])
-        except KeyError:
-            return None
+        """Resolve a named output state to lines through the config map."""
+        output = outputs.get(name)
+        lines = output.states.get(state) if output is not None else None
+        return list(lines) if lines is not None else None
+
+    def set_output_level(self, name, level, outputs):
+        """Resolve a named output level (0-255) through the config's level template."""
+        output = outputs.get(name)
+        return output.lines_for_level(level) if output is not None else None

@@ -18,8 +18,9 @@ controller:
   connect_settle_s: 0.2
   outputs:
     backlight:
-      on: ["M355 S1 P10"]
-      off: ["M355 S0"]
+      level: ["M355 S1 P{level}"]
+      on_level: 128
+      "off": ["M355 S0"]
 
 limits:
   x: [0, 100]

@@ -21,6 +21,7 @@ import serial
 
 from .. import clock, errors
 from ..errors import CommandError
+from ..nodeconfig import OUTPUT_LEVEL_MAX
 from . import dialects
 from .dialects import Kind
 from .link import SerialLink
@@ -56,6 +57,7 @@ class MotionController:
         self.config = config
         self.cfg = config.controller
         self.limits = config.limits
+        self.positions = config.positions
         self.feeds = config.feeds
         self.dialect = dialects.create(self.cfg.dialect)
         self._emit = emit
@@ -420,8 +422,13 @@ class MotionController:
         self._unconfirmed = False
         return dict(position), completed
 
-    async def home(self, axes=AXES):
-        """Home the given axes. This is the explicit recovery from a fault."""
+    async def home(self, axes=AXES, travel=True):
+        """Home the given axes. This is the explicit recovery from a fault.
+
+        After a full home, and when travel is true, the machine then moves to
+        the configured positions.after_home in the same stop epoch, so a stop
+        during homing or the travel aborts both. Returns the final position.
+        """
         self._require_connected()
         axes = tuple(axis for axis in AXES if axis in axes)
         async with self.operation():
@@ -437,7 +444,21 @@ class MotionController:
             position, completed = await self.wait_idle(epoch=epoch)
             self.last_z_dir = 0
             self._set_homed(self.homed | set(axes))
+            target = self.after_home_target(axes) if travel else None
+            if target is not None:
+                feed = self.feeds["move_xy"]
+                self._check_feed(feed, tuple(target))
+                self._check_limits(target)
+                log.info("homed; travelling to positions.after_home %s", target)
+                position, completed = await self._run(self.dialect.move_abs(target, feed), target, epoch, wait=True)
             return position, completed
+
+    def after_home_target(self, axes):
+        """The post-home position, or None for a partial home or none configured."""
+        if set(axes) != set(AXES):
+            return None
+        target = self.positions.get("after_home")
+        return dict(target) if target is not None else None
 
     async def _ensure_planned(self, epoch):
         if self.planned is None:
@@ -542,13 +563,29 @@ class MotionController:
         self._expect_reset = True
         self._write_now(self.dialect.hold_cancel_bytes())
 
-    async def set_output(self, name, state):
+    async def set_output(self, name, state=None, level=None):
+        """Send a configured output's lines for a named state, or for a level
+        from 0 (the off lines) to OUTPUT_LEVEL_MAX through its level template."""
+        if (state is None) == (level is None):
+            raise CommandError(errors.INVALID_PARAMS, "give exactly one of state or level")
+        if level is not None and not 0 <= level <= OUTPUT_LEVEL_MAX:
+            raise CommandError(errors.INVALID_PARAMS, f"level must be from 0 to {OUTPUT_LEVEL_MAX}", param="level")
         self._require_connected()
-        lines = self.dialect.set_output(name, state, self.cfg.outputs)
+        output = self.cfg.outputs.get(name)
+        if state is not None:
+            lines = self.dialect.set_output(name, state, self.cfg.outputs)
+            missing = f"output '{name}' has no '{state}' mapping in the config"
+            if output is not None and output.level is not None:
+                level = {"on": output.on_level, "off": 0}.get(state)
+        else:
+            lines = self.dialect.set_output_level(name, level, self.cfg.outputs)
+            missing = f"output '{name}' has no level template in the config"
+            state = "off" if level == 0 else "on"
         if lines is None:
-            raise CommandError(errors.UNKNOWN_OUTPUT, f"output '{name}' has no '{state}' mapping in the config",
-                               configured={key: sorted(value) for key, value in self.cfg.outputs.items()})
+            raise CommandError(errors.UNKNOWN_OUTPUT, missing,
+                               configured={key: sorted(value.states) + (["level"] if value.level else [])
+                                           for key, value in self.cfg.outputs.items()})
         replies = []
         for line in lines:
             replies.extend(await self._send(line))
-        return {"output": name, "state": state, "sent": lines, "reply": replies}
+        return {"output": name, "state": state, "level": level, "sent": lines, "reply": replies}

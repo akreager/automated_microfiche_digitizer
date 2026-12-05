@@ -21,16 +21,21 @@ def _result(ctx, position, completed_ns):
     return result
 
 
-@command("motion.home", params={"axes": Opt(ListOf(AXIS, 1, 3))},
+@command("motion.home", params={"axes": Opt(ListOf(AXIS, 1, 3)), "after_home": Opt(bool, True)},
          requires=["relay_on", "controller_ready"], lock="motion")
-async def home(ctx, axes=None):
+async def home(ctx, axes=None, after_home=True):
     """Home the given axes (default all) and confirm the reported position.
 
+    After a full home, the node then moves to positions.after_home when the
+    config sets it, unless after_home is false. A partial home never moves on.
     This is also the explicit recovery from a latched fault.
     """
     axes = tuple(axis.lower() for axis in (axes or ("X", "Y", "Z")))
-    position, completed = await ctx.motion.home(axes)
-    return _result(ctx, position, completed)
+    target = ctx.motion.after_home_target(axes) if after_home else None
+    position, completed = await ctx.motion.home(axes, travel=after_home)
+    result = _result(ctx, position, completed)
+    result["after_home"] = [target[axis] for axis in ("x", "y", "z")] if target else None
+    return result
 
 
 @command("motion.jog", params={"axis": AXIS, "distance": float, "feed": Opt(float), "wait": Opt(bool, True)},

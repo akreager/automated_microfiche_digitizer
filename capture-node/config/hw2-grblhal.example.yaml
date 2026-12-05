@@ -16,8 +16,8 @@ controller:
   connect_settle_s: 2.0
   outputs:
     backlight:              # PLACEHOLDER: depends on the HW2 board wiring
-      on: ["M64 P0"]
-      off: ["M65 P0"]
+      "on": ["M64 P0"]
+      "off": ["M65 P0"]
 
 limits:                     # PLACEHOLDER
   x: [0, 100]

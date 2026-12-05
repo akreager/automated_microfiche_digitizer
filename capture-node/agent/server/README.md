@@ -34,14 +34,14 @@ If the controlling client disconnects while motion is in progress, the node stop
 | `session.claim` / `session.release` | `token?` | |
 | `relay.on` / `relay.off` | none | `on` energizes the relay, waits `relay.boot_delay_s`, opens serial and initializes. It does not home. `off` closes serial first, then drops the relay. |
 | `relay.status` | none | Read-only |
-| `motion.home` | `axes?` (`["Z"]`, default all) | Also the explicit recovery from a latched fault |
+| `motion.home` | `axes?` (`["Z"]`, default all), `after_home?=true` | Also the explicit recovery from a latched fault. When all three axes home and the config sets `positions.after_home`, the node then moves there in the same stop epoch and reports the target as `after_home: [x, y, z]`. A partial home, or `after_home=false`, stays where homing left the machine, and `after_home` is null. |
 | `motion.jog` | `axis, distance, feed?, wait?=true` | Relative move. Soft limits are checked on the node. |
 | `motion.move` | `x?, y?, z?, feed?, wait?=true` | Absolute move of at least one axis |
 | `motion.wait_idle` | `timeout_s?` | Completion barrier, then a fresh position check |
 | `motion.position` | none | Confirmed position once homed. Before homing, the controller's report flagged `confirmed: false`. |
 | `motion.stop` | none | Bypasses every lock and the line queue |
-| `io.backlight` | `state: on/off` | Sends the lines from `controller.outputs.backlight` |
-| `io.output` | `name, state` | Any configured output |
+| `io.backlight` | `state?: on/off` or `level?: 0–255` | Exactly one. Sends the lines from `controller.outputs.backlight`. With a level template, `on` sends `on_level` and `level` 0 sends the `off` lines. The result reports `state`, `level` (null without a template), `sent` and the controller's `reply`. |
+| `io.output` | `name`, `state?` or `level?` | Any configured output, the same way |
 | `camera.status` | none | Read-only. Backend, mode and locked exposure. |
 | `still.roi` | `roi?, format?=y8, discard_frames?` | Uncompressed crop taken now, with no motion |
 | `still.full` | `path?` | Full 4056 × 3040 PNG saved under the staging directory, with nothing sent over the socket |
@@ -82,7 +82,7 @@ Before any exposure, the node refuses to capture if a fault is latched. When axe
 | `FAULTED` | A fault is latched. Motion and capture are inhibited until `motion.home` or a relay cycle. |
 | `TIMEOUT`, `CONTROLLER_ERROR`, `POSITION_MISMATCH`, `DISCONNECTED` | Controller failure. These latch a fault. |
 | `STOPPED` | `motion.stop` (or the watchdog) aborted this command |
-| `UNKNOWN_OUTPUT` | The output or state is not in `controller.outputs` |
+| `UNKNOWN_OUTPUT` | The output or state is not in `controller.outputs`, or a level was asked of an output with no level template |
 | `CAMERA_ERROR`, `CAMERA_NOT_CONFIGURED`, `FILE_EXISTS` | Camera and staging |
 | `INTERNAL` | A bug. The traceback is in the node log. |
 

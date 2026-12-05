@@ -47,6 +47,14 @@ class ServerContract:
 
     # ------------------------------------------------------------- framing
 
+    def test_home_reports_after_home(self):
+        self.client.claim()
+        self.client.call("relay.on")
+        result, _ = self.client.call("motion.home")
+        self.assertIsNone(result["after_home"], "the test config sets no positions.after_home")
+        result, _ = self.client.call("motion.home", axes=["Z"], after_home=False)
+        self.assertIsNone(result["after_home"])
+
     def test_bad_frames_are_rejected(self):
         raw = socket.create_connection(("127.0.0.1", self.harness.port), timeout=5)
         self.addCleanup(raw.close)
@@ -124,7 +132,7 @@ class ServerContract:
         result, _ = self.client.call("motion.position")
         self.assertTrue(result["confirmed"])
         result, _ = self.client.call("io.backlight", state="on")
-        self.assertEqual(result["sent"], support.OUTPUTS[self.dialect]["backlight"]["on"])
+        self.assertEqual(result["sent"], support.BACKLIGHT_ON[self.dialect])
 
     # ---------------------------------------------------------------- stills
 
@@ -193,9 +201,36 @@ class ServerContract:
 class MarlinServerTests(ServerContract, unittest.TestCase):
     dialect = "marlin"
 
+    def test_backlight_levels(self):
+        self.client.claim()
+        self.client.call("relay.on")
+        result, _ = self.client.call("io.backlight", level=200)
+        self.assertEqual((result["sent"], result["state"], result["level"]), (["M355 S1 P200"], "on", 200))
+        self.assertIn("echo:Case light: 200", result["reply"])
+        self.assertTrue(self.sim.case_light_on)
+        result, _ = self.client.call("io.backlight", level=0)
+        self.assertEqual((result["sent"], result["state"], result["level"]), (["M355 S0"], "off", 0))
+        self.assertFalse(self.sim.case_light_on)
+        result, _ = self.client.call("io.backlight", state="on")
+        self.assertEqual((result["sent"], result["level"]), (["M355 S1 P128"], 128))
+        result, _ = self.client.call("io.output", name="backlight", level=255)
+        self.assertEqual(result["sent"], ["M355 S1 P255"])
+        before = list(self.sim.received)
+        for params in ({"level": 256}, {"level": -1}, {"level": 12.5}, {"level": True},
+                       {"state": "on", "level": 5}, {}):
+            with self.subTest(params=params):
+                self.assertCode("INVALID_PARAMS", "io.backlight", **params)
+        self.assertEqual(self.sim.received, before, "a refused level reached the controller")
+
 
 class GrblHalServerTests(ServerContract, unittest.TestCase):
     dialect = "grblhal"
+
+    def test_level_needs_a_template(self):
+        self.client.claim()
+        self.client.call("relay.on")
+        error = self.assertCode("UNKNOWN_OUTPUT", "io.backlight", level=10)
+        self.assertEqual(error.details["configured"], {"backlight": ["off", "on"]})
 
 
 class TokenTests(unittest.TestCase):

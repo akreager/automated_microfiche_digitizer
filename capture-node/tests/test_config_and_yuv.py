@@ -21,6 +21,18 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(hw1.relay.active_high, "HW1's GPIO22 relay is active-low")
         self.assertEqual(hw1.controller.baud, 250000)
         self.assertIsNone(hw1.camera.exposure_us, "exposure must be measured, not defaulted")
+        self.assertIn("after_home", hw1.positions)
+        backlight = hw1.controller.outputs["backlight"]
+        self.assertEqual((backlight.on_level, backlight.states["on"]), (128, ["M355 S1 P128"]))
+        self.assertEqual(hw1.controller.outputs["led_fan"].lines_for_level(0), ["M107 P0"])
+
+    def test_shipped_output_states_are_strings(self):
+        # YAML 1.1 reads bare on/off keys as booleans (TL-MFDIG-04 R1).
+        for name in ("hw1-marlin.yaml", "hw2-grblhal.example.yaml", "offline-sim.yaml"):
+            config = nodeconfig.load(support.ROOT / "config" / name)
+            for output, value in config.controller.outputs.items():
+                with self.subTest(name=name, output=output):
+                    self.assertEqual(set(value.states), {"on", "off"})
 
     def base(self):
         return {
@@ -35,6 +47,44 @@ class ConfigTests(unittest.TestCase):
             data = self.base()
             del data[section]
             with self.subTest(section=section), self.assertRaises(nodeconfig.ConfigError):
+                nodeconfig.from_dict(data)
+
+    def test_output_levels(self):
+        def outputs(backlight):
+            data = self.base()
+            data["controller"]["outputs"] = {"backlight": backlight}
+            return nodeconfig.from_dict(data).controller.outputs
+        out = outputs({"level": "M355 S1 P{level}", "on_level": 40, "off": "M355 S0"})["backlight"]
+        self.assertEqual(out.states, {"on": ["M355 S1 P40"], "off": ["M355 S0"]})
+        self.assertEqual(out.lines_for_level(7), ["M355 S1 P7"])
+        out = outputs({"level": ["M355 S1 P{level}"], "off": ["M355 S0"]})["backlight"]
+        self.assertNotIn("on", out.states, "without on_level, on is not defined")
+        self.assertIsNone(outputs({"on": ["M64 P0"], "off": ["M65 P0"]})["backlight"].lines_for_level(5))
+        bad = [
+            {"level": ["M355 S1 P10"], "off": ["M355 S0"]},                       # no {level}
+            {"level": ["M355 S1 P{level}"], "on_level": 9},                        # no off state
+            {"on_level": 9, "on": ["M355 S1 P9"], "off": ["M355 S0"]},              # no template
+            {"level": ["M355 S1 P{level}"], "on_level": 9, "on": ["X"], "off": ["M355 S0"]},
+            {"level": ["M355 S1 P{level}"], "on_level": 256, "off": ["M355 S0"]},
+            {"level": ["M355 S1 P{level}"], "on_level": 0, "off": ["M355 S0"]},
+            {"level": ["M355 S1 P{level}"], "on_level": 12.5, "off": ["M355 S0"]},
+            {"level": ["M355 S1 P{level}"], "on_level": True, "off": ["M355 S0"]},
+            {True: ["M355 S1"], False: ["M355 S0"]},                                # bare YAML on/off
+        ]
+        for backlight in bad:
+            with self.subTest(backlight=backlight), self.assertRaises(nodeconfig.ConfigError):
+                outputs(backlight)
+
+    def test_positions(self):
+        data = self.base()
+        data["positions"] = {"after_home": [0.5, 1, 0.25]}
+        self.assertEqual(nodeconfig.from_dict(data).positions["after_home"], {"x": 0.5, "y": 1.0, "z": 0.25})
+        self.assertEqual(nodeconfig.from_dict(self.base()).positions, {})
+        for bad in ({"after_home": [0.5, 2, 0.25]}, {"after_home": [0.5, 1]}, {"after_home": "home"},
+                    {"after_home": [0.5, True, 0.2]}, {"load": [0, 0, 0]}):
+            data = self.base()
+            data["positions"] = bad
+            with self.subTest(positions=bad), self.assertRaises(nodeconfig.ConfigError):
                 nodeconfig.from_dict(data)
 
     def test_bad_values_are_rejected(self):

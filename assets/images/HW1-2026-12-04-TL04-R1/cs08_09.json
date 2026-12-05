@@ -1,0 +1,400 @@
+{
+  "steps": [
+    {
+      "z": 39.5,
+      "result": {
+        "roi": [
+          1516,
+          1008,
+          1024,
+          1024
+        ],
+        "width": 1024,
+        "height": 1024,
+        "format": "y8",
+        "t_capture": 1796433347.5798144,
+        "exposure_us": 41976,
+        "gain": 4.0,
+        "frames_discarded": 2,
+        "timestamp_source": "SensorTimestamp",
+        "position": {
+          "x": 93.9,
+          "y": 160.2,
+          "z": 39.5
+        },
+        "z": 39.5,
+        "z_reported": 39.5,
+        "timing": {
+          "t_motion_complete": 1796433346.4194493,
+          "t_settle_end": 1796433346.6194496,
+          "t_exposure_start": 1796433347.5798144,
+          "settle_ms": 200,
+          "move_ms": 320.343952,
+          "capture_after_settle_ms": 1523.018589,
+          "total_ms": 2043.362541
+        }
+      },
+      "score": 19.12932207508516
+    },
+    {
+      "z": 39.0,
+      "result": {
+        "roi": [
+          1516,
+          1008,
+          1024,
+          1024
+        ],
+        "width": 1024,
+        "height": 1024,
+        "format": "y8",
+        "t_capture": 1796433349.5424583,
+        "exposure_us": 41976,
+        "gain": 4.0,
+        "frames_discarded": 3,
+        "timestamp_source": "SensorTimestamp",
+        "position": {
+          "x": 93.9,
+          "y": 160.2,
+          "z": 39.0
+        },
+        "z": 39.0,
+        "z_reported": 39.0,
+        "timing": {
+          "t_motion_complete": 1796433349.212091,
+          "t_settle_end": 1796433349.4120913,
+          "t_exposure_start": 1796433349.5424588,
+          "settle_ms": 200,
+          "move_ms": 650.122627,
+          "capture_after_settle_ms": 668.630269,
+          "total_ms": 1518.752896
+        }
+      },
+      "score": 20.091267051063067
+    },
+    {
+      "z": 39.22,
+      "result": {
+        "roi": [
+          1516,
+          1008,
+          1024,
+          1024
+        ],
+        "width": 1024,
+        "height": 1024,
+        "format": "y8",
+        "t_capture": 1796433351.1637704,
+        "exposure_us": 41976,
+        "gain": 4.0,
+        "frames_discarded": 3,
+        "timestamp_source": "SensorTimestamp",
+        "position": {
+          "x": 93.9,
+          "y": 160.2,
+          "z": 39.22
+        },
+        "z": 39.22,
+        "z_reported": 39.22,
+        "timing": {
+          "t_motion_complete": 1796433350.7466848,
+          "t_settle_end": 1796433350.9466856,
+          "t_exposure_start": 1796433351.1637707,
+          "settle_ms": 200,
+          "move_ms": 292.549252,
+          "capture_after_settle_ms": 852.440462,
+          "total_ms": 1344.989714
+        }
+      },
+      "score": 22.879346822690042
+    }
+  ],
+  "roi": [
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433352.4437573,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 18.014088,
+        "capture_ms": 876.519107,
+        "total_ms": 894.533195
+      }
+    },
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433353.382413,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 17.756328,
+        "capture_ms": 883.896751,
+        "total_ms": 901.653079
+      }
+    },
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433354.406401,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 18.541847,
+        "capture_ms": 893.266579,
+        "total_ms": 911.808426
+      }
+    },
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433355.345057,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 20.550385,
+        "capture_ms": 884.528102,
+        "total_ms": 905.078487
+      }
+    },
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433356.3690455,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 18.222473,
+        "capture_ms": 894.585324,
+        "total_ms": 912.807797
+      }
+    },
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433357.3077006,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 18.558357,
+        "capture_ms": 886.143878,
+        "total_ms": 904.702235
+      }
+    },
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433358.2463536,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 18.804399,
+        "capture_ms": 901.570467,
+        "total_ms": 920.374866
+      }
+    },
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433359.2703426,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 17.826901,
+        "capture_ms": 895.643026,
+        "total_ms": 913.469927
+      }
+    },
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433360.208999,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 18.128202,
+        "capture_ms": 890.511418,
+        "total_ms": 908.63962
+      }
+    },
+    {
+      "roi": [
+        1772,
+        1264,
+        512,
+        512
+      ],
+      "width": 512,
+      "height": 512,
+      "format": "y8",
+      "t_capture": 1796433361.2329876,
+      "exposure_us": 41976,
+      "gain": 4.0,
+      "frames_discarded": 2,
+      "timestamp_source": "SensorTimestamp",
+      "position": {
+        "x": 93.9,
+        "y": 160.2,
+        "z": 39.22
+      },
+      "timing": {
+        "stationary_check_ms": 18.873982,
+        "capture_ms": 889.419387,
+        "total_ms": 908.293369
+      }
+    }
+  ],
+  "roi_discard0": {
+    "roi": [
+      1772,
+      1264,
+      512,
+      512
+    ],
+    "width": 512,
+    "height": 512,
+    "format": "y8",
+    "t_capture": 1796433362.1716418,
+    "exposure_us": 41976,
+    "gain": 4.0,
+    "frames_discarded": 2,
+    "timestamp_source": "SensorTimestamp",
+    "position": {
+      "x": 93.9,
+      "y": 160.2,
+      "z": 39.22
+    },
+    "timing": {
+      "stationary_check_ms": 18.167889,
+      "capture_ms": 900.066297,
+      "total_ms": 918.234186
+    }
+  }
+}
