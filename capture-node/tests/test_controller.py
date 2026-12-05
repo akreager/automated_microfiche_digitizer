@@ -213,6 +213,26 @@ class MarlinControllerTests(ControllerContract, unittest.IsolatedAsyncioTestCase
         self.assertLess(status["position"]["z"], 15.0)
         self.assertIsNone(self.motion.fault)
 
+    async def test_stop_oks_in_one_read_do_not_stall_the_next_command(self):
+        # TL-MFDIG-04 finding 2: on HW1 the oks for the pending M400 and for
+        # M410 can arrive within 2 ms. The second must count as the stop's.
+        self.sim.coalesce_replies = True
+        await self.motion.home()
+        task = asyncio.create_task(self.motion.move({"z": 15.0}))  # 1.5 s
+        await asyncio.sleep(0.3)
+        with self.assertLogs("mfdig.motion", "WARNING") as logs:
+            await self.motion.stop()
+            with self.assertRaises(CommandError) as caught:
+                await task
+            started = time.monotonic()
+            await self.motion.raw_status()
+            elapsed = time.monotonic() - started
+        self.assertEqual(caught.exception.code, errors.STOPPED)
+        self.assertIn(b"ok\nok\n", self.sim.writes, "the simulator did not send both oks in one write")
+        self.assertLess(elapsed, self.config.controller.command_timeout_s / 4)
+        self.assertEqual(self.motion._extra_oks, 0)
+        self.assertFalse([line for line in logs.output if "stop acknowledgement did not arrive" in line])
+
 
     async def test_stop_while_idle_keeps_homed(self):
         await self.motion.home()

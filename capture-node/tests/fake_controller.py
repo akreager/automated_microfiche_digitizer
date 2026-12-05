@@ -1,5 +1,6 @@
 """Shared pty plumbing and motion model for the controller simulators."""
 
+from contextlib import contextmanager
 import math
 import os
 import pty
@@ -77,15 +78,37 @@ class PtyDevice(threading.Thread):
         self.path = os.ttyname(self.slave)
         self.running = True
         self.received = []
+        self.writes = []          # every os.write to the agent, in order
         self._out_lock = threading.Lock()
         self._buffer = b""
+        self._held = None
 
     def write_line(self, text):
+        data = (text + "\n").encode("ascii")
+        if self._held is not None:
+            self._held.append(data)
+        else:
+            self._write(data)
+
+    def _write(self, data):
         with self._out_lock:
             try:
-                os.write(self.master, (text + "\n").encode("ascii"))
+                os.write(self.master, data)
+                self.writes.append(data)
             except OSError:
                 pass
+
+    @contextmanager
+    def coalesced(self):
+        """Send every line written inside the block in one os.write, so the
+        agent reads them together."""
+        self._held = []
+        try:
+            yield
+        finally:
+            held, self._held = self._held, None
+            if held:
+                self._write(b"".join(held))
 
     def run(self):
         while self.running:

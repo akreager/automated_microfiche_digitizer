@@ -3,11 +3,14 @@
 Moves are accepted at once and run in simulated time. M400 and G28 block the
 queue and send 'echo:busy: processing' keepalives. M410 acts immediately
 (EMERGENCY_PARSER) and is acknowledged again when the queue reaches it.
+With coalesce_replies set, the replies of one tick go out in one write, so a
+stop's two oks reach the agent in one read (TL-MFDIG-04 finding 2).
 
 Run standalone to drive an agent offline:  python3 tests/fake_marlin.py
 """
 
 from collections import deque
+from contextlib import nullcontext
 import re
 import sys
 import time
@@ -34,6 +37,7 @@ class FakeMarlin(PtyDevice):
         self.case_light_brightness = 128   # CASE_LIGHT_DEFAULT_BRIGHTNESS
         self.silent = set()       # lines that never get a reply (timeout tests)
         self.reject = set()       # lines answered with an error
+        self.coalesce_replies = False
         self._blocked_since = None
         self._last_busy = 0.0
 
@@ -44,6 +48,10 @@ class FakeMarlin(PtyDevice):
         self.queue.append(line)
 
     def tick(self):
+        with self.coalesced() if self.coalesce_replies else nullcontext():
+            self._run_queue()
+
+    def _run_queue(self):
         while self.queue:
             line = self.queue[0]
             if not self.execute(line):
