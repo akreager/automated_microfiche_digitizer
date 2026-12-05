@@ -1,6 +1,6 @@
 # TL-MFDIG-04 — Capture-node command socket bench log
 
-**Status:** R1 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded. CS-09 missed its latency target, and CS-12 is partial. CS-14 was added after R1 and has not been run.
+**Status:** R2 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. Finding 2 is still open. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on.
 
 **Paired plan:** [TP-MFDIG-04](TP-MFDIG-04.md)
 
@@ -92,9 +92,110 @@ CS-01 and CS-02 were run over SSH from the workstation, with no motion. Earlier 
 |---|---|---:|---:|---:|---:|
 | Picamera2 | 1772, 1264, 512, 512 | 10 | 890 | 877 | 902 |
 
-**Disposition:** The command socket is qualified for HW1 bench use, with CS-11 waived by the operator. CS-02 to CS-06, CS-08 and CS-10 passed, and CS-07, CS-09 and CS-13 were recorded. CS-09 missed its 500 ms target (finding 3). CS-12 is not a disposition criterion, and BL-01 still needs a fine-text tile. Before unattended sweeps:
+**Disposition after R1:** The command socket is qualified for HW1 bench use, with CS-11 waived by the operator. CS-02 to CS-06, CS-08 and CS-10 passed, and CS-07, CS-09 and CS-13 were recorded. CS-09 missed its 500 ms target (finding 3). CS-12 is not a disposition criterion, and BL-01 still needs a fine-text tile. Before unattended sweeps:
 
 - Fix finding 2 and harden the loader for finding 1 in a new image. On that image, run CS-01, CS-02, CS-05, CS-06 and CS-10 again, and run CS-14.
 - Replace the placeholder X and Y limits, feeds, backlash, settle time and boot delay in `config/hw1-marlin.yaml` with measured values.
 - Narrow `limits.z` to the measured focus window so that sweeps exclude the dust plane (finding 4).
 - Measure new locked camera controls at the chosen backlight level, using an exposure that is a whole number of PWM periods once the sweep has measured the period. The R1 controls saturate at 50 %. After R1, `config/hw1-marlin.yaml` gained `io.backlight level`, `on_level: 128` (50 %, operator) and a `led_fan` output for the FAN0 blower. The image on the Pi predates these, so run CS-06 again on the next image. Keep the light off except while capturing (operator). Before going above 50 %, log the thermistor (M105 `C:`) with the light on, with and without the blower, against a recorded room temperature.
+
+## HW1, 2026-12-05, run R2
+
+R2 runs the re-tests from the R1 disposition on the image built from `0cb0082`: CS-01, CS-02, CS-05, CS-06 with levels, CS-10, and the new CS-14. That image rejects bare `on:`/`off:` output keys (finding 1). It does not fix finding 2. R2 also measured the case-light PWM banding and logged the light-bed heat with the blower off and on. Then it set locked camera controls for 50 % and took a fine-text tile. Allen was at the bench, typed every sudo command and confirmed the blower by eye. Claude drove the socket from the workstation and read the logs over SSH. Timestamps are UTC.
+
+CS-01 and CS-02 ran with `serve` stopped. `serve` then ran with `LOG_LEVEL=DEBUG` in two sessions, with every controller line logged. Run evidence is in [HW1-2026-12-05-TL04-R2](../assets/images/HW1-2026-12-05-TL04-R2/SHA256SUMS).
+
+| Log | Tests | `node.yaml` SHA-256 |
+|---|---|---|
+| [cs02-r2.log](../assets/images/HW1-2026-12-05-TL04-R2/cs02-r2.log) | CS-02 | Not used. One-shot commands. |
+| [serve-R2-1.log](../assets/images/HW1-2026-12-05-TL04-R2/serve-R2-1.log) | CS-14, CS-05, CS-06, CS-10, PWM sweep, heat log | `ad2a245c…`, [node-R2-1.yaml](../assets/images/HW1-2026-12-05-TL04-R2/node-R2-1.yaml). This is `config/hw1-marlin.yaml` at `0cb0082` (`45208420…`), with null camera controls, plus a `temp_report` output (`M155 S30` / `M155 S0`) for the heat log. |
+| [serve-R2-2.log](../assets/images/HW1-2026-12-05-TL04-R2/serve-R2-2.log) | Locked controls, CS-12 at the second frame, fine-text tile | `6b9350e4…`, [node-R2-2.yaml](../assets/images/HW1-2026-12-05-TL04-R2/node-R2-2.yaml). This is `node-R2-1.yaml` plus the locked camera controls below. |
+
+**Light.** The operator's rule is to keep the light off except while capturing. During R2 the light was on for about 20 s in CS-02, inside the one-shot sequence from 14:08:46 to 14:09:18. It was on for under 0.5 s in CS-06 (14:13:31). It was on for the heat log, which included the PWM sweep and the camera-control checks (14:30:38–14:47:15). It was also on for 75 s for the fine-text tile (15:01:51–15:03:06). It was turned off after each step.
+
+**Homing and Z scale.** Every home printed the Z home-phase warning from finding 5. The trigger phases were 568, 504, 504, 824, 680, 568, 984 and 808. The Z counts match the configured 1097.5 steps/mm (DN-MFDIG-14): Z 42.70 reads 46863 counts and Z 43.70 reads 47961, which is z × 1097.5 rounded. R1's figure of 1097.6 came from dividing the 5488 counts at Z 5.00 by 5. Those counts are 5487.5 rounded. X 93.90 (8733 counts) and Y 160.20 (14899) match 93 steps/mm.
+
+**Stop timing.** In all three R2 stops the final position fits an immediate stop. In CS-10 A and B, the position Marlin auto-reported about 0.5 s after `M410` was already final. But Marlin's two `ok`s came 1.0 s after `M410`, as they also did in R1, so the `STOPPED` reply arrives about 1 s after the motion has stopped. The finding-2 stall depends on the gap between those two `ok`s:
+
+| Stop | Gap between the `ok`s | Stall |
+|---|---:|---|
+| R1 CS-10 B | 2 ms | yes |
+| R2 CS-10 A | 1 ms | yes, 10.0 s |
+| R1 CS-10 A | 4 ms | no |
+| R2 CS-10 B | 3 ms | no |
+| R2 CS-14 | 4 ms | no |
+
+The stall followed every stop with a gap of 2 ms or less, and none with 3 ms or more. Finding 2 is still open.
+
+**Thermistor auto-report.** M115 reports `Cap:AUTOREPORT_TEMP:1`. `io.output name=temp_report state=on` sent `M155 S30`. From 30 s later, Marlin printed `C:<temp> /0.00 @:0` every 30 s, and `serve` logged each line at DEBUG. Homes, moves and ROI captures ran while reports were on, with no warning, stall or position-parse error. The CS-10 stops came before reporting was turned on. The output is only in the R2 `node.yaml` files, not in the shipped config.
+
+**Case-light PWM sweep.** This ran at X 93.9, Y 160.2, Z 48 (defocused on purpose), with the light at P128 and the blower off. The R1 script, `pwm-sweep.py`, started at 14:30:50 and stopped at 5900 µs with `ExposureTime 5900 us never applied`. The sensor floors exposures to whole lines, and for that request it delivered 5858 µs. That is 42 µs short, outside the script's 40 µs acceptance. The script saves only at the end, so nothing was kept ([console](../assets/images/HW1-2026-12-05-TL04-R2/pwm50-sweep-attempt1-console.txt)). [pwm-sweep-r2.py](../assets/images/HW1-2026-12-05-TL04-R2/pwm-sweep-r2.py) accepts 60 µs, skips an exposure it cannot set, and always saves. It ran from 14:33:12 to 14:34:26, while the thermistor rose from 38.4 to 42.8 °C. It kept all 144 frames, 36 exposures × 4, with a peak of 1972 DN against the 4095 limit. [pwm-analyse.py](../assets/images/HW1-2026-12-05-TL04-R2/pwm-analyse.py) detrends each green row profile and finds the banding period from the exposures up to 2 ms. It takes each frame's lock-in amplitude at that period, then fits A(E) = k·|sin(πE/T)|/(πE/T), the attenuation of the PWM fundamental over an exposure E.
+
+| Quantity | Value |
+|---|---|
+| Banding period | 36.15 rows |
+| PWM period T | 998.0 µs (1.002 kHz) |
+| k | 1.317. An ideal 50 % square wave gives 4/π = 1.273. |
+| RMS residual of the fit | 0.075 % of the mean |
+| Line time, T ÷ period | 27.61 µs |
+| Exposure step, from the delivered exposures | 27.63 µs |
+
+The two line-time estimates agree within 0.1 %. The amplitude was 28.0 % at 1.49 ms, 9.3 % at 4.48 ms, and 3.1–4.0 % at the half-period exposures from 10.5 to 13.5 ms. At whole numbers of periods it fell to 0.07–0.43 %, against a noise floor of about 0.02 %. This confirms the R1 explanation: the bands are case-light PWM at about 1 kHz, sampled by the rolling shutter. A request for a whole number of milliseconds is delivered up to 45 µs short, so it is close to whole periods but not exact. Choose the delivered exposure: a request of 7990 µs, for example, gives 7986 µs, which is 8 periods. Level 255, where no PWM is expected, was not measured. [Analysis](../assets/images/HW1-2026-12-05-TL04-R2/pwm50-sweep-analysis.txt) · [per exposure](../assets/images/HW1-2026-12-05-TL04-R2/pwm50-sweep-exposures.csv) · [per frame](../assets/images/HW1-2026-12-05-TL04-R2/pwm50-sweep-frames.csv) · [profiles](../assets/images/HW1-2026-12-05-TL04-R2/pwm50-sweep.npz) · [log](../assets/images/HW1-2026-12-05-TL04-R2/pwm50-sweep-r2.log)
+
+**Light-bed heat.** The TH0 thermistor is taped to the LEDs (operator, R1), so it reads the light bed, not the fiche. The operator set 50 °C as the stop temperature and chose `M155` reporting through `serve` (option A). A watcher on the workstation would have turned the light off at 50 °C. The blower-off phase was still rising quickly at 48 °C, so the same watcher turned the blower on at 48 °C. That threshold was Claude's choice. It kept a light-on, blower-on phase below the operator's stop.
+
+| Phase (UTC) | Light | Blower | Thermistor |
+|---|---|---|---|
+| 14:16:12–14:30:12 | Off | Off | 22.90–23.13 °C. Room temperature is taken as 23.0 °C from this flat baseline. No thermometer was read. |
+| 14:30:38–14:37:13 | P128 | Off | 23.3 to 48.9 °C in 6.5 min, still rising 2.3 °C/min. No plateau below the stop temperature. |
+| 14:37:13–14:47:15 | P128 | On, `M106 P0 S255` | 48.9 to 37.7 °C, falling 0.1 °C/min at the end. That is about 14.7 °C above room temperature. |
+| 14:47:15–15:00:12 | Off | On | 37.7 to 24.0 °C in 13 min |
+
+At 50 %, then, the blower holds the light bed near 38 °C. Without it, the bed passes 48 °C in under 7 minutes. For the tile, the blower was off after the `serve` restart, and 75 s of light raised the thermistor from 24.0 to 34.2 °C. [Heat log](../assets/images/HW1-2026-12-05-TL04-R2/heat-log.csv), extracted from `serve-R2-1.log` by [heat-log-extract.py](../assets/images/HW1-2026-12-05-TL04-R2/heat-log-extract.py)
+
+**Locked camera controls at 50 %.** At 14:36, in heat phase 2 (P128, thermistor about 47 °C), with the camera at X 93.9, Y 160.2, Z 39.22, `rpicam-still -n --width 4056 --height 3040 --metadata - -o /dev/null` on the host reported:
+
+| ExposureTime | AnalogueGain | DigitalGain | ColourGains [R, B] | ColourTemperature | SensorTemperature |
+|---:|---:|---:|---|---:|---:|
+| 8373 µs | 1.0 | 1.00 | [2.543, 2.149] | 3340 K | 21 °C |
+
+That exposure is 8.39 PWM periods. Two fixed stills then used those colour gains at 8 and 9 periods (`--shutter 7990` and `--shutter 8990`, with `--gain 1 --awbgains 2.543,2.149`). They delivered 7986 and 8981 µs, and no pixel clipped in any channel. Their 36.15-row components were 0.13 % and 0.18 %, against 0.22 % at neighbouring periods, so there is no banding above the image content. The auto-exposed CS-02 still has 2.4 % at 36.15 rows, against 0.33 % ([row means](../assets/images/HW1-2026-12-05-TL04-R2/stills-50pc-rowmeans.csv)). `node-R2-2.yaml` sets 7990 µs, gain 1.0 and [2.543, 2.149]. `serve-R2-2.log` shows those controls and the full-size `SBGGR12_1X12` mode. The tile reported `exposure_us` 7986. These values are measured, but only for this setup: the light at P128, this fiche and this lens.
+
+**Fine-text tile.** At X 93.9, Y 150.0, below the title frame, the camera sees a parts drawing with small labels, the gap below it, and the top of the next frame. A sweep with `focus.step` over a 1024 × 1024 ROI on the labels peaked at Z 39.169, against 39.22 at Y 160.2 in R1. Every step met the settle condition, with margins of 33–326 ms. The tile was taken at Z 39.17 as a full-sensor `still.roi` in `rgb888`, under the locked controls. It was not taken with `still.full`, which auto-exposes and would band at 50 % (finding 9). At 1:1 the labels are sharp and readable, for example "Slide switch (POWER TYPE) (S31-2131-05)", "AC outlet\* (E03-)" and "CAUTION / RISK OF ELECTRIC SHOCK DO NOT OPEN". The finest print, the panel's compliance paragraph, is only marginally legible. Edges show blue and yellow lateral colour fringes. The tile includes clear base, which is the page, and a dense region, which is the gap between frames. No pixel is clipped, and its 36.15-row component is 0.35 %, against 0.44 % at neighbouring periods. [Tile](../assets/images/HW1-2026-12-05-TL04-R2/bl01-x93.9-y150.0-z39.17.png) · [metadata](../assets/images/HW1-2026-12-05-TL04-R2/bl01-x93.9-y150.0-z39.17.json) · [1:1 crop](../assets/images/HW1-2026-12-05-TL04-R2/bl01-crop-labels-1to1.png) · [sweep](../assets/images/HW1-2026-12-05-TL04-R2/cs12-sweep-x93.9-y150.0-z38.8-39.7.csv)
+
+### Findings, R2
+
+Findings 1 to 8 are from R1. Finding 1 is fixed in this image. Finding 2 reproduced in CS-10 A. Findings 3 to 8 were not re-tested, apart from the finding-5 warning, which appeared on every home.
+
+9. **Auto-exposed stills band at 50 %.** Finding 6 now affects image quality. Auto-exposure chose 8373 µs at Z 39.22, which is not a whole number of PWM periods, and the auto-exposed CS-02 still shows 2.4 % banding at 36.15 rows. `still.full` and the one-shot `capture` should use the locked controls, at an exposure that is a whole number of periods.
+10. **The blower must run while the light is on at 50 %.** Without the blower, the thermistor reached 48.9 °C after 6.5 min and was still rising 2.3 °C/min. With the blower it settled near 37.7 °C. The node does not switch the blower with the light. Whether it should is an open question for the operator.
+
+### Run block, R2
+
+| Field | Entry |
+|---|---|
+| Run ID, date, operator and image tag/digest | R2, 2026-12-05. Allen at the bench, and Claude over SSH and the socket. `mfdig-capture:node`, image ID `sha256:620790a330764914396f4321ade902c32a533950c189087fbfd74c0c2c4348e1`, created 2026-12-05T03:51:35Z. The operator built it from `0cb0082`. `mfdig-node.tar` SHA-256 `34db74e8f5cee8e2af2c0dee1df449090e6916f8f54468df134f4fe69116378e`, checked on the Pi with `sha256sum` |
+| Host OS release, kernel, Docker version | Unchanged from R1: Debian 13 trixie, kernel `6.18.65+rpt-rpi-v8`, Docker 26.1.5+dfsg1. Host `rpicam-apps` v1.15.0. |
+| `python3-picamera2` and `libcamera` versions | Unchanged from R1 (`dpkg-query -W` in the container): `python3-picamera2` 0.3.39-1; `libcamera0.8`, `libcamera-ipa` and `python3-libcamera` 0.8.0+rpt20261104-1; `rpicam-apps-lite` 1.15.0-1; `python3-libgpiod` 2.2.1-2+deb13u1; `python3-numpy` 2.2.4; Python 3.13.5 |
+| `node.yaml` (attach), with the source of each machine value | [node-R2-1.yaml](../assets/images/HW1-2026-12-05-TL04-R2/node-R2-1.yaml) and [node-R2-2.yaml](../assets/images/HW1-2026-12-05-TL04-R2/node-R2-2.yaml). The limits and `positions.after_home` have the same sources as in R1, from the operator. `on_level` 128 and `led_fan` are from the operator, 2026-12-04. The camera controls are the R2 measurement above. The X and Y limits, feeds, backlash, settle time and boot delay are still placeholders. |
+| Fiche ID and focus window used | Fiche ID not recorded. Its header reads "KT-593/ 593S/1050L". At X 93.9, Y 150.0, below the title frame, the fiche is in focus at Z 39.169 (fine sweep from 38.8 to 39.7 in 0.05 mm steps). |
+
+| Test | Status | Result, evidence or reason skipped |
+|---|---|---|
+| CS-01 Image build | Pass | The image ID matches the config digest of the built archive. It is 671 970 304 B, against 671 953 324 B in R1 and 201 813 178 B for `mfdig-capture:hw1`. `python3 -m agent --help` ran. Versions are in the run block and match R1. |
+| CS-02 One-shot regression | Pass | Run from 14:08:46 to 14:09:18 with `CAPTURE_IMAGE=mfdig-capture:node` and `MARLIN_DEVICE` set. The controller was powered with `pinctrl` inside the operator's sudo command. `run-hw1.sh gcode M115` returned a `FIRMWARE_NAME` line byte-identical to the 2026-12-03 bring-up log, then `ok`. `M355 S1 P128` replied `echo:Case light: 128`. `run-hw1.sh capture cs02_r2.png` saved a 4056 × 3040 8-bit RGB PNG, SHA-256 `3363ac6c0dab05c111ed51de7a19e5fdf4dc1eb0b63fe8ab14dece748f68f065`, kept on the Pi. `M355 S0` replied `OFF`, and the relay was then turned off. |
+| CS-05 Home, jog, limits | Pass, displacement not measured | The first `G28` took 23.1 s from about Z 39.2. Jogging Z +1 mm went from 46863 to 47961 counts, and −1 mm returned to 46863 (see the Z-scale paragraph). These requests were refused with `OUT_OF_LIMITS`, and nothing was sent: Z 101, a jog of −50 mm from Z 42.7, feed 500 mm/min, and X 127. No independent indicator was used. |
+| CS-06 Backlight and outputs | Pass | `state=on` sent `M355 S1 P128`, and Marlin replied `echo:Case light: 128`, with level 128. `level=64` sent `M355 S1 P64` and got `echo:Case light: 64`. `level=0` sent `M355 S0` and got `echo:Case light: OFF`, with state `off` and level 0. `level=256` returned `INVALID_PARAMS`, and nothing was sent. `io.output name=led_fan state=on` sent `M106 P0 S255`, and the operator confirmed that the blower ran. `state=off` sent `M107 P0`, and the operator confirmed that it stopped. The camera did not image the light during this sequence, because `node-R2-1.yaml` has no camera controls. Later captures imaged the lit fiche after each `io.backlight on`. |
+| CS-10 Watchdog and stop | Pass, with finding 2 | **A:** the same jog as R1, `motion.jog Z +5 F60` from Z 39.22. The client was killed with SIGKILL at 14:14:15.608. The node logged the disconnect at 15.609 and sent `M410` at 15.611. Z stopped at 40.55, after 1.33 mm. Homed was cleared, and the jog returned `STOPPED`. The next command waited 10.0 s and logged `stop acknowledgement did not arrive; continuing` (finding 2). **B:** after `motion.home after_home=false`, the same jog from Z 5 was stopped by `motion.stop` from a second, read-only client. `M410` went out 1 ms after the request. Z stopped at 6.36, as in R1. Client A got `STOPPED`, and homed was cleared. The next command took 12 ms. |
+| CS-12 Focus sweep and tile | Pass, with a procedure change | The sweep and the tile are described above. The peak is Z 39.169. The full tile is readable at the peak. It was a full-sensor `still.roi` under the locked controls, not `still.full` (finding 9). The tile is input for BL-01 in TL-MFDIG-03. It was taken through the socket's Picamera2 path, not with standalone `rpicam-still`. |
+| CS-14 Post-home travel | Pass | **Full home** from unhomed, at 14:10:27: `G28` took 23.1 s. The log then shows `homed; travelling to positions.after_home`, followed by one `G1 X93.9 Y160.2 Z42.7 F3000`, which took 12.9 s. The fresh `M114` read `X:93.90 Y:160.20 Z:42.70`, and the reply had `after_home: [93.9, 160.2, 42.7]`. **`axes=["Z"]`:** sent `G28 Z` (17.7 s) with no travel. X and Y stayed at 93.9 and 160.2, Z was 0.00, and `after_home` was null. **`after_home=false`:** `G28` (9.9 s) with no travel, ending at X 0, Y 0, Z 5.00, with `after_home` null. **Stop:** the travel started at 14:12:09.949. `motion.stop` came from a second client 4.3 s into the travel, and `M410` went out 1 ms later. The home returned `STOPPED`, `M114` read X 30.48, Y 52.00, Z 17.24, short of the target, and homed was cleared. The next command did not stall. |
+| CS-03, CS-04, CS-07 to CS-09, CS-11, CS-13 | Not repeated | Not required by the R1 disposition. `serve-R2-2.log` shows Picamera2 opening the full-size raw mode with the locked controls (CS-07). The CS-12 sweep steps met the CS-08 timing condition. |
+
+**Disposition after R2:** HW1 is still qualified for bench use, with CS-11 waived by the operator. On the image from `0cb0082`, every re-test from the R1 disposition passed: CS-01, CS-02, CS-05, CS-06 with levels, and CS-10. CS-14 passed. Before unattended sweeps:
+
+- Fix finding 2. R2 shows that the stall follows when Marlin's two `ok`s arrive 2 ms or less apart.
+- Replace the placeholder X and Y limits, feeds, backlash, settle time and boot delay (finding 7) with measured values.
+- Narrow `limits.z` to the measured focus window, which excludes the dust plane (finding 4). The fiche-plane peak was Z 39.22 at Y 160.2 and Z 39.169 at Y 150.0, so allow for variation across the fiche.
+- Make `still.full` and the one-shot `capture` use the locked controls (findings 6 and 9). Keep every locked exposure a whole number of PWM periods of the delivered value. The measured period is 998 µs, and the line step is 27.6 µs.
+- Run the blower whenever the light is on at 50 % (finding 10). Before going above 50 %, log the heat at the new level with the blower on, and check whether level 255 removes the banding.
+- The shipped `config/hw1-marlin.yaml` keeps null camera controls, with a pointer to the R2 values. The `temp_report` output stays in the R2 `node.yaml` files only.

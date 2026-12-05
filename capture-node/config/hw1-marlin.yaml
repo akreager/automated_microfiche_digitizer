@@ -92,9 +92,12 @@ camera:
   # point from an auto-exposed reference still of the backlit fiche:
   #   rpicam-still -n --metadata - -o /dev/null
   # and copy ExposureTime, AnalogueGain and ColourGains here.
-  # Measure these on each node. For reference, TL-MFDIG-04 R1 ran HW1 with
-  # 42000 us, gain 4.0 and [2.44, 2.30], from an auto-exposed reference of
-  # the backlit fiche at M355 S1 P10.
+  # Measure these on each node. Use an exposure that is a whole number of
+  # case-light PWM periods, or rows band: TL-MFDIG-04 R2 measured a period
+  # of 998 us (1.002 kHz) and a line time of 27.6 us, which the sensor floors
+  # exposures to. For reference, R2 ran HW1 at on_level 128 with 7990 us
+  # (7986 us delivered, 8 periods), gain 1.0 and [2.543, 2.149]. The R1
+  # values (42000 us, gain 4.0, [2.44, 2.30] at P10) saturate at 128.
   exposure_us: null
   analogue_gain: null
   colour_gains: null       # [red, blue]

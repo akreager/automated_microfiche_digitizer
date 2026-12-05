@@ -1,0 +1,942 @@
+2026-12-05T14:10:02.065 DEBUG asyncio: Using selector: EpollSelector
+2026-12-05T14:10:02.592 INFO mfdig.relay: relay on /dev/gpiochip0 line 22, active low, initially off
+2026-12-05T14:10:03.323 INFO mfdig.server: command server listening on ('0.0.0.0', 5555) (21 commands)
+2026-12-05T14:10:11.864 INFO mfdig.server: client ('192.168.0.229', 46366) connected
+2026-12-05T14:10:11.866 INFO mfdig.server: session claimed by ('192.168.0.229', 46366)
+2026-12-05T14:10:11.867 INFO mfdig.server: id=1 cmd=session.claim ok 0.9 ms
+2026-12-05T14:10:12.056 INFO mfdig.server: id=2 cmd=system.info ok 186.1 ms
+2026-12-05T14:10:12.066 INFO mfdig.server: client ('192.168.0.229', 46366) disconnected
+2026-12-05T14:10:12.067 INFO mfdig.server: session released by ('192.168.0.229', 46366)
+2026-12-05T14:10:12.131 INFO mfdig.server: client ('192.168.0.229', 46040) connected
+2026-12-05T14:10:12.132 INFO mfdig.server: session claimed by ('192.168.0.229', 46040)
+2026-12-05T14:10:12.132 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:10:12.143 INFO mfdig.node: relay energized; waiting 3.0 s for the controller to boot
+2026-12-05T14:10:17.152 DEBUG mfdig.motion: TX G21
+2026-12-05T14:10:18.678 DEBUG mfdig.motion: RX Testing X connection... OK
+2026-12-05T14:10:18.687 DEBUG mfdig.motion: RX Testing Y connection... OK
+2026-12-05T14:10:18.696 DEBUG mfdig.motion: RX Testing Z connection... OK
+2026-12-05T14:10:19.209 DEBUG mfdig.motion: RX ok
+2026-12-05T14:10:19.210 DEBUG mfdig.motion: TX G90
+2026-12-05T14:10:19.226 DEBUG mfdig.motion: RX ok
+2026-12-05T14:10:19.227 DEBUG mfdig.motion: TX M115
+2026-12-05T14:10:19.269 DEBUG mfdig.motion: RX FIRMWARE_NAME:Marlin 2.1.2.1 (Dec 16 2023 22:16:45) SOURCE_CODE_URL:github.com/MarlinFirmware/Marlin PROTOCOL_VERSION:1.0 MACHINE_TYPE:Microfiche Digitizer EXTRUDER_COUNT:0 UUID:1f275596-9a20-11ee-b9d1-0242ac120002
+2026-12-05T14:10:19.273 DEBUG mfdig.motion: RX Cap:SERIAL_XON_XOFF:0
+2026-12-05T14:10:19.278 DEBUG mfdig.motion: RX Cap:BINARY_FILE_TRANSFER:0
+2026-12-05T14:10:19.280 DEBUG mfdig.motion: RX Cap:EEPROM:0
+2026-12-05T14:10:19.283 DEBUG mfdig.motion: RX Cap:VOLUMETRIC:0
+2026-12-05T14:10:19.287 DEBUG mfdig.motion: RX Cap:AUTOREPORT_POS:1
+2026-12-05T14:10:19.291 DEBUG mfdig.motion: RX Cap:AUTOREPORT_TEMP:1
+2026-12-05T14:10:19.294 DEBUG mfdig.motion: RX Cap:PROGRESS:0
+2026-12-05T14:10:19.297 DEBUG mfdig.motion: RX Cap:PRINT_JOB:1
+2026-12-05T14:10:19.300 DEBUG mfdig.motion: RX Cap:AUTOLEVEL:0
+2026-12-05T14:10:19.303 DEBUG mfdig.motion: RX Cap:RUNOUT:0
+2026-12-05T14:10:19.305 DEBUG mfdig.motion: RX Cap:Z_PROBE:0
+2026-12-05T14:10:19.309 DEBUG mfdig.motion: RX Cap:LEVELING_DATA:0
+2026-12-05T14:10:19.313 DEBUG mfdig.motion: RX Cap:BUILD_PERCENT:1
+2026-12-05T14:10:19.317 DEBUG mfdig.motion: RX Cap:SOFTWARE_POWER:0
+2026-12-05T14:10:19.320 DEBUG mfdig.motion: RX Cap:TOGGLE_LIGHTS:1
+2026-12-05T14:10:19.326 DEBUG mfdig.motion: RX Cap:CASE_LIGHT_BRIGHTNESS:1
+2026-12-05T14:10:19.330 DEBUG mfdig.motion: RX Cap:EMERGENCY_PARSER:1
+2026-12-05T14:10:19.335 DEBUG mfdig.motion: RX Cap:HOST_ACTION_COMMANDS:1
+2026-12-05T14:10:19.339 DEBUG mfdig.motion: RX Cap:PROMPT_SUPPORT:0
+2026-12-05T14:10:19.341 DEBUG mfdig.motion: RX Cap:SDCARD:1
+2026-12-05T14:10:19.345 DEBUG mfdig.motion: RX Cap:MULTI_VOLUME:0
+2026-12-05T14:10:19.347 DEBUG mfdig.motion: RX Cap:REPEAT:0
+2026-12-05T14:10:19.350 DEBUG mfdig.motion: RX Cap:SD_WRITE:1
+2026-12-05T14:10:19.355 DEBUG mfdig.motion: RX Cap:AUTOREPORT_SD_STATUS:0
+2026-12-05T14:10:19.359 DEBUG mfdig.motion: RX Cap:LONG_FILENAME:0
+2026-12-05T14:10:19.362 DEBUG mfdig.motion: RX Cap:LFN_WRITE:0
+2026-12-05T14:10:19.368 DEBUG mfdig.motion: RX Cap:CUSTOM_FIRMWARE_UPLOAD:0
+2026-12-05T14:10:19.371 DEBUG mfdig.motion: RX Cap:EXTENDED_M20:0
+2026-12-05T14:10:19.376 DEBUG mfdig.motion: RX Cap:THERMAL_PROTECTION:1
+2026-12-05T14:10:19.379 DEBUG mfdig.motion: RX Cap:MOTION_MODES:0
+2026-12-05T14:10:19.381 DEBUG mfdig.motion: RX Cap:ARCS:0
+2026-12-05T14:10:19.385 DEBUG mfdig.motion: RX Cap:BABYSTEPPING:0
+2026-12-05T14:10:19.390 DEBUG mfdig.motion: RX Cap:CHAMBER_TEMPERATURE:0
+2026-12-05T14:10:19.395 DEBUG mfdig.motion: RX Cap:COOLER_TEMPERATURE:0
+2026-12-05T14:10:19.397 DEBUG mfdig.motion: RX Cap:MEATPACK:0
+2026-12-05T14:10:19.401 DEBUG mfdig.motion: RX Cap:CONFIG_EXPORT:0
+2026-12-05T14:10:19.402 DEBUG mfdig.motion: RX ok
+2026-12-05T14:10:19.403 INFO mfdig.motion: controller connected: Marlin 2.1.2.1 (Dec 16 2023 22:16:45) (marlin)
+2026-12-05T14:10:19.404 INFO mfdig.server: id=2 cmd=relay.on ok 7261.0 ms
+2026-12-05T14:10:19.421 INFO mfdig.server: client ('192.168.0.229', 46040) disconnected
+2026-12-05T14:10:19.421 INFO mfdig.server: session released by ('192.168.0.229', 46040)
+2026-12-05T14:10:21.903 INFO mfdig.server: client ('192.168.0.229', 46056) connected
+2026-12-05T14:10:21.906 INFO mfdig.server: session claimed by ('192.168.0.229', 46056)
+2026-12-05T14:10:21.907 INFO mfdig.server: id=1 cmd=session.claim ok 1.1 ms
+2026-12-05T14:10:21.913 DEBUG mfdig.motion: TX M114
+2026-12-05T14:10:21.922 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:0.00 Count X:0 Y:0 Z:0
+2026-12-05T14:10:21.923 DEBUG mfdig.motion: RX S_XYZ:0
+2026-12-05T14:10:21.924 DEBUG mfdig.motion: RX ok
+2026-12-05T14:10:21.926 INFO mfdig.server: id=2 cmd=motion.position ok 13.1 ms
+2026-12-05T14:10:21.933 INFO mfdig.server: client ('192.168.0.229', 46056) disconnected
+2026-12-05T14:10:21.933 INFO mfdig.server: session released by ('192.168.0.229', 46056)
+2026-12-05T14:10:21.999 INFO mfdig.server: client ('192.168.0.229', 42258) connected
+2026-12-05T14:10:22.001 INFO mfdig.server: session claimed by ('192.168.0.229', 42258)
+2026-12-05T14:10:22.002 INFO mfdig.server: id=1 cmd=session.claim ok 1.1 ms
+2026-12-05T14:10:22.007 INFO mfdig.server: id=2 cmd=system.status ok 0.3 ms
+2026-12-05T14:10:22.010 INFO mfdig.server: client ('192.168.0.229', 42258) disconnected
+2026-12-05T14:10:22.011 INFO mfdig.server: session released by ('192.168.0.229', 42258)
+2026-12-05T14:10:27.023 INFO mfdig.server: client ('192.168.0.229', 42266) connected
+2026-12-05T14:10:27.025 INFO mfdig.server: session claimed by ('192.168.0.229', 42266)
+2026-12-05T14:10:27.026 INFO mfdig.server: id=1 cmd=session.claim ok 1.2 ms
+2026-12-05T14:10:27.031 DEBUG mfdig.motion: TX G28
+2026-12-05T14:10:27.034 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:29.037 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:29.045 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-5.46 Count X:0 Y:0 Z:-6000
+2026-12-05T14:10:29.047 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:31.037 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:31.045 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-11.42 Count X:0 Y:0 Z:-12542
+2026-12-05T14:10:31.047 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:33.036 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:33.045 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-17.37 Count X:0 Y:0 Z:-19081
+2026-12-05T14:10:33.046 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:35.037 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:35.045 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-23.33 Count X:0 Y:0 Z:-25623
+2026-12-05T14:10:35.047 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:37.046 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:37.054 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-29.32 Count X:0 Y:0 Z:-32194
+2026-12-05T14:10:37.056 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:39.046 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:39.055 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-35.28 Count X:0 Y:0 Z:-38737
+2026-12-05T14:10:39.057 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:41.046 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:41.054 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:1.45 Count X:0 Y:0 Z:1600
+2026-12-05T14:10:41.055 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:43.045 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:43.054 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-1.63 Count X:0 Y:0 Z:-1794
+2026-12-05T14:10:43.055 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:43.424 DEBUG mfdig.motion: RX Selected home phase 896 too close to endstop trigger phase 568. Pick a different phase for Z
+2026-12-05T14:10:45.046 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:45.053 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:3.90 Count X:0 Y:0 Z:4292
+2026-12-05T14:10:45.055 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:47.047 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:47.057 DEBUG mfdig.motion: RX X:-58.65 Y:-81.91 Z:5.00 Count X:-5471 Y:-7642 Z:5488
+2026-12-05T14:10:47.058 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:49.046 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:49.055 DEBUG mfdig.motion: RX X:0.00 Y:-8.51 Z:5.00 Count X:0 Y:-809 Z:5488
+2026-12-05T14:10:49.056 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:10:50.164 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:10:50.166 DEBUG mfdig.motion: RX S_XYZ:0
+2026-12-05T14:10:50.167 DEBUG mfdig.motion: RX ok
+2026-12-05T14:10:50.168 DEBUG mfdig.motion: TX M400
+2026-12-05T14:10:50.178 DEBUG mfdig.motion: RX ok
+2026-12-05T14:10:50.179 DEBUG mfdig.motion: TX M114
+2026-12-05T14:10:50.192 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:10:50.194 DEBUG mfdig.motion: RX S_XYZ:0
+2026-12-05T14:10:50.195 DEBUG mfdig.motion: RX ok
+2026-12-05T14:10:50.196 INFO mfdig.motion: homed; travelling to positions.after_home {'x': 93.9, 'y': 160.2, 'z': 42.7}
+2026-12-05T14:10:50.198 DEBUG mfdig.motion: TX G90
+2026-12-05T14:10:50.200 DEBUG mfdig.motion: RX ok
+2026-12-05T14:10:50.201 DEBUG mfdig.motion: TX G1 X93.9 Y160.2 Z42.7 F3000
+2026-12-05T14:10:50.204 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:10:50.207 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:10:50.208 DEBUG mfdig.motion: RX ok
+2026-12-05T14:10:50.209 DEBUG mfdig.motion: TX M400
+2026-12-05T14:10:52.221 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:52.231 DEBUG mfdig.motion: RX X:13.71 Y:23.39 Z:10.50 Count X:1278 Y:2180 Z:11543
+2026-12-05T14:10:52.233 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:10:54.221 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:54.231 DEBUG mfdig.motion: RX X:28.55 Y:48.71 Z:16.46 Count X:2658 Y:4535 Z:18081
+2026-12-05T14:10:54.232 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:10:56.221 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:56.231 DEBUG mfdig.motion: RX X:43.40 Y:74.04 Z:22.42 Count X:4039 Y:6890 Z:24623
+2026-12-05T14:10:56.233 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:10:58.222 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:10:58.231 DEBUG mfdig.motion: RX X:58.25 Y:99.38 Z:28.38 Count X:5420 Y:9246 Z:31165
+2026-12-05T14:10:58.233 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:00.221 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:00.231 DEBUG mfdig.motion: RX X:73.09 Y:124.69 Z:34.34 Count X:6800 Y:11601 Z:37704
+2026-12-05T14:11:00.232 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:02.222 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:02.232 DEBUG mfdig.motion: RX X:87.94 Y:150.02 Z:40.30 Count X:8181 Y:13957 Z:44247
+2026-12-05T14:11:02.233 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:03.086 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:03.088 DEBUG mfdig.motion: TX M114
+2026-12-05T14:11:03.105 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:42.70 Count X:8733 Y:14899 Z:46863
+2026-12-05T14:11:03.107 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:03.108 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:03.110 INFO mfdig.server: id=2 cmd=motion.home ok 36078.8 ms
+2026-12-05T14:11:03.126 INFO mfdig.server: client ('192.168.0.229', 42266) disconnected
+2026-12-05T14:11:03.126 INFO mfdig.server: session released by ('192.168.0.229', 42266)
+2026-12-05T14:11:03.204 INFO mfdig.server: client ('192.168.0.229', 48624) connected
+2026-12-05T14:11:03.206 INFO mfdig.server: session claimed by ('192.168.0.229', 48624)
+2026-12-05T14:11:03.206 INFO mfdig.server: id=1 cmd=session.claim ok 1.0 ms
+2026-12-05T14:11:03.213 DEBUG mfdig.motion: TX M400
+2026-12-05T14:11:03.215 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:03.216 DEBUG mfdig.motion: TX M114
+2026-12-05T14:11:03.228 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:42.70 Count X:8733 Y:14899 Z:46863
+2026-12-05T14:11:03.229 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:03.230 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:03.231 INFO mfdig.server: id=2 cmd=motion.position ok 18.6 ms
+2026-12-05T14:11:03.235 INFO mfdig.server: client ('192.168.0.229', 48624) disconnected
+2026-12-05T14:11:03.235 INFO mfdig.server: session released by ('192.168.0.229', 48624)
+2026-12-05T14:11:17.598 INFO mfdig.server: client ('192.168.0.229', 55874) connected
+2026-12-05T14:11:17.599 INFO mfdig.server: session claimed by ('192.168.0.229', 55874)
+2026-12-05T14:11:17.599 INFO mfdig.server: id=1 cmd=session.claim ok 1.0 ms
+2026-12-05T14:11:17.605 DEBUG mfdig.motion: TX G28 Z
+2026-12-05T14:11:17.608 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:19.610 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:19.620 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-5.45 Count X:8733 Y:14899 Z:-6000
+2026-12-05T14:11:19.621 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:21.610 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:21.621 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-11.42 Count X:8733 Y:14899 Z:-12543
+2026-12-05T14:11:21.622 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:23.610 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:23.621 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-17.37 Count X:8733 Y:14899 Z:-19083
+2026-12-05T14:11:23.623 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:25.610 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:25.621 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-23.33 Count X:8733 Y:14899 Z:-25623
+2026-12-05T14:11:25.622 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:27.610 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:27.621 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-29.29 Count X:8733 Y:14899 Z:-32164
+2026-12-05T14:11:27.622 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:29.619 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:29.629 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-35.28 Count X:8733 Y:14899 Z:-38733
+2026-12-05T14:11:29.631 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:31.619 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:31.629 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-41.24 Count X:8733 Y:14899 Z:-45273
+2026-12-05T14:11:31.631 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:33.619 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:33.629 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-0.47 Count X:8733 Y:14899 Z:-526
+2026-12-05T14:11:33.630 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:35.155 DEBUG mfdig.motion: RX Selected home phase 896 too close to endstop trigger phase 504. Pick a different phase for Z
+2026-12-05T14:11:35.314 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:0.00 Count X:8733 Y:14899 Z:0
+2026-12-05T14:11:35.316 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:35.317 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:35.318 DEBUG mfdig.motion: TX M400
+2026-12-05T14:11:35.328 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:35.329 DEBUG mfdig.motion: TX M114
+2026-12-05T14:11:35.340 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:0.00 Count X:8733 Y:14899 Z:0
+2026-12-05T14:11:35.342 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:35.342 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:35.344 INFO mfdig.server: id=2 cmd=motion.home ok 17739.9 ms
+2026-12-05T14:11:35.354 INFO mfdig.server: client ('192.168.0.229', 55874) disconnected
+2026-12-05T14:11:35.354 INFO mfdig.server: session released by ('192.168.0.229', 55874)
+2026-12-05T14:11:35.414 INFO mfdig.server: client ('192.168.0.229', 38672) connected
+2026-12-05T14:11:35.416 INFO mfdig.server: session claimed by ('192.168.0.229', 38672)
+2026-12-05T14:11:35.417 INFO mfdig.server: id=1 cmd=session.claim ok 0.9 ms
+2026-12-05T14:11:35.421 DEBUG mfdig.motion: TX M400
+2026-12-05T14:11:35.438 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:35.439 DEBUG mfdig.motion: TX M114
+2026-12-05T14:11:35.449 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:0.00 Count X:8733 Y:14899 Z:0
+2026-12-05T14:11:35.451 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:35.452 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:35.453 INFO mfdig.server: id=2 cmd=motion.position ok 32.1 ms
+2026-12-05T14:11:35.460 INFO mfdig.server: client ('192.168.0.229', 38672) disconnected
+2026-12-05T14:11:35.460 INFO mfdig.server: session released by ('192.168.0.229', 38672)
+2026-12-05T14:11:42.211 INFO mfdig.server: client ('192.168.0.229', 50414) connected
+2026-12-05T14:11:42.212 INFO mfdig.server: session claimed by ('192.168.0.229', 50414)
+2026-12-05T14:11:42.213 INFO mfdig.server: id=1 cmd=session.claim ok 0.9 ms
+2026-12-05T14:11:42.218 DEBUG mfdig.motion: TX G28
+2026-12-05T14:11:42.220 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:44.223 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:44.233 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-0.87 Count X:8733 Y:14899 Z:-959
+2026-12-05T14:11:44.234 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:45.399 DEBUG mfdig.motion: RX Selected home phase 896 too close to endstop trigger phase 504. Pick a different phase for Z
+2026-12-05T14:11:46.222 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:46.232 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:1.50 Count X:8733 Y:14899 Z:1661
+2026-12-05T14:11:46.233 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:48.222 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:48.233 DEBUG mfdig.motion: RX X:-25.83 Y:-36.08 Z:5.00 Count X:-2418 Y:-3378 Z:5488
+2026-12-05T14:11:48.234 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:50.222 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:11:50.232 DEBUG mfdig.motion: RX X:3.96 Y:-131.74 Z:5.00 Count X:383 Y:-12252 Z:5488
+2026-12-05T14:11:50.233 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:11:52.139 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:11:52.140 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:52.141 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:52.143 DEBUG mfdig.motion: TX M400
+2026-12-05T14:11:52.150 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:52.151 DEBUG mfdig.motion: TX M114
+2026-12-05T14:11:52.160 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:11:52.162 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:11:52.163 DEBUG mfdig.motion: RX ok
+2026-12-05T14:11:52.165 INFO mfdig.server: id=2 cmd=motion.home ok 9948.0 ms
+2026-12-05T14:11:52.175 INFO mfdig.server: client ('192.168.0.229', 50414) disconnected
+2026-12-05T14:11:52.175 INFO mfdig.server: session released by ('192.168.0.229', 50414)
+2026-12-05T14:12:01.334 INFO mfdig.server: client ('192.168.0.229', 41674) connected
+2026-12-05T14:12:01.336 INFO mfdig.server: session claimed by ('192.168.0.229', 41674)
+2026-12-05T14:12:01.337 INFO mfdig.server: id=1 cmd=session.claim ok 1.2 ms
+2026-12-05T14:12:01.344 DEBUG mfdig.motion: TX G28
+2026-12-05T14:12:01.347 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:03.351 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:03.358 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:0.03 Count X:0 Y:0 Z:33
+2026-12-05T14:12:03.360 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:05.350 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:05.358 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-1.12 Count X:0 Y:0 Z:-1237
+2026-12-05T14:12:05.360 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:06.235 DEBUG mfdig.motion: RX Selected home phase 896 too close to endstop trigger phase 824. Pick a different phase for Z
+2026-12-05T14:12:07.350 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:07.358 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:2.82 Count X:0 Y:0 Z:3106
+2026-12-05T14:12:07.360 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:09.350 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:09.358 DEBUG mfdig.motion: RX X:0.00 Y:0.85 Z:5.00 Count X:0 Y:93 Z:5488
+2026-12-05T14:12:09.360 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:09.920 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:12:09.922 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:09.923 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:09.924 DEBUG mfdig.motion: TX M400
+2026-12-05T14:12:09.929 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:09.930 DEBUG mfdig.motion: TX M114
+2026-12-05T14:12:09.939 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:12:09.941 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:09.942 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:09.943 INFO mfdig.motion: homed; travelling to positions.after_home {'x': 93.9, 'y': 160.2, 'z': 42.7}
+2026-12-05T14:12:09.945 DEBUG mfdig.motion: TX G90
+2026-12-05T14:12:09.947 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:09.949 DEBUG mfdig.motion: TX G1 X93.9 Y160.2 Z42.7 F3000
+2026-12-05T14:12:09.953 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:09.955 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:09.956 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:09.958 DEBUG mfdig.motion: TX M400
+2026-12-05T14:12:11.969 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:11.979 DEBUG mfdig.motion: RX X:13.70 Y:23.38 Z:10.50 Count X:1277 Y:2179 Z:11539
+2026-12-05T14:12:11.980 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:13.969 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:13.979 DEBUG mfdig.motion: RX X:28.55 Y:48.71 Z:16.46 Count X:2658 Y:4535 Z:18081
+2026-12-05T14:12:13.980 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:14.133 INFO mfdig.server: client ('192.168.0.229', 41156) connected
+2026-12-05T14:12:14.135 INFO mfdig.server: id=1 cmd=session.claim SESSION_HELD 0.3 ms
+2026-12-05T14:12:14.228 WARNING mfdig.motion: stopping motion (moving): motion.stop from ('192.168.0.229', 41156)
+2026-12-05T14:12:14.229 DEBUG mfdig.motion: TX(rt) b'M410\n'
+2026-12-05T14:12:14.231 INFO mfdig.server: id=2 cmd=motion.stop ok 2.9 ms
+2026-12-05T14:12:14.235 INFO mfdig.server: client ('192.168.0.229', 41156) disconnected
+2026-12-05T14:12:15.231 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:15.232 INFO mfdig.server: id=2 cmd=motion.home STOPPED 13889.5 ms
+2026-12-05T14:12:15.235 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:15.259 INFO mfdig.server: client ('192.168.0.229', 41674) disconnected
+2026-12-05T14:12:15.260 INFO mfdig.server: session released by ('192.168.0.229', 41674)
+2026-12-05T14:12:27.142 INFO mfdig.server: client ('192.168.0.229', 55108) connected
+2026-12-05T14:12:27.143 INFO mfdig.server: session claimed by ('192.168.0.229', 55108)
+2026-12-05T14:12:27.143 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:12:27.147 DEBUG mfdig.motion: TX M114
+2026-12-05T14:12:27.157 DEBUG mfdig.motion: RX X:30.48 Y:52.00 Z:17.24 Count X:2835 Y:4836 Z:18918
+2026-12-05T14:12:27.159 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:27.160 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:27.161 INFO mfdig.server: id=2 cmd=motion.position ok 14.0 ms
+2026-12-05T14:12:27.164 INFO mfdig.server: client ('192.168.0.229', 55108) disconnected
+2026-12-05T14:12:27.164 INFO mfdig.server: session released by ('192.168.0.229', 55108)
+2026-12-05T14:12:41.781 INFO mfdig.server: client ('192.168.0.229', 59876) connected
+2026-12-05T14:12:41.782 INFO mfdig.server: session claimed by ('192.168.0.229', 59876)
+2026-12-05T14:12:41.783 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:12:41.786 DEBUG mfdig.motion: TX G28
+2026-12-05T14:12:41.789 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:43.790 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:43.800 DEBUG mfdig.motion: RX X:30.48 Y:52.00 Z:-5.45 Count X:2835 Y:4836 Z:-5997
+2026-12-05T14:12:43.802 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:45.791 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:45.801 DEBUG mfdig.motion: RX X:30.48 Y:52.00 Z:-11.41 Count X:2835 Y:4836 Z:-12540
+2026-12-05T14:12:45.802 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:47.792 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:47.801 DEBUG mfdig.motion: RX X:30.48 Y:52.00 Z:0.00 Count X:2835 Y:4836 Z:0
+2026-12-05T14:12:47.802 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:49.791 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:49.801 DEBUG mfdig.motion: RX X:30.48 Y:52.00 Z:-1.01 Count X:2835 Y:4836 Z:-1117
+2026-12-05T14:12:49.802 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:50.786 DEBUG mfdig.motion: RX Selected home phase 896 too close to endstop trigger phase 680. Pick a different phase for Z
+2026-12-05T14:12:51.792 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:51.801 DEBUG mfdig.motion: RX X:30.48 Y:52.00 Z:2.09 Count X:2835 Y:4836 Z:2310
+2026-12-05T14:12:51.802 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:53.791 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:53.801 DEBUG mfdig.motion: RX X:0.00 Y:-43.14 Z:5.00 Count X:0 Y:-4012 Z:5488
+2026-12-05T14:12:53.802 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:12:55.561 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:12:55.563 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:55.564 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:55.565 DEBUG mfdig.motion: TX M400
+2026-12-05T14:12:55.575 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:55.576 DEBUG mfdig.motion: TX M114
+2026-12-05T14:12:55.586 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:12:55.587 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:55.588 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:55.590 INFO mfdig.motion: homed; travelling to positions.after_home {'x': 93.9, 'y': 160.2, 'z': 42.7}
+2026-12-05T14:12:55.592 DEBUG mfdig.motion: TX G90
+2026-12-05T14:12:55.593 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:55.595 DEBUG mfdig.motion: TX G1 X93.9 Y160.2 Z42.7 F3000
+2026-12-05T14:12:55.597 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:55.600 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:55.601 DEBUG mfdig.motion: RX ok
+2026-12-05T14:12:55.602 DEBUG mfdig.motion: TX M400
+2026-12-05T14:12:57.607 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:57.617 DEBUG mfdig.motion: RX X:13.66 Y:23.29 Z:10.48 Count X:1273 Y:2171 Z:11518
+2026-12-05T14:12:57.619 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:12:59.608 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:12:59.617 DEBUG mfdig.motion: RX X:28.51 Y:48.62 Z:16.44 Count X:2654 Y:4527 Z:18060
+2026-12-05T14:12:59.619 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:01.607 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:13:01.617 DEBUG mfdig.motion: RX X:43.34 Y:73.94 Z:22.40 Count X:4034 Y:6881 Z:24598
+2026-12-05T14:13:01.618 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:03.607 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:13:03.617 DEBUG mfdig.motion: RX X:58.18 Y:99.27 Z:28.36 Count X:5414 Y:9237 Z:31140
+2026-12-05T14:13:03.619 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:05.608 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:13:05.618 DEBUG mfdig.motion: RX X:73.03 Y:124.60 Z:34.32 Count X:6795 Y:11593 Z:37683
+2026-12-05T14:13:05.619 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:07.607 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:13:07.617 DEBUG mfdig.motion: RX X:87.87 Y:149.92 Z:40.28 Count X:8176 Y:13948 Z:44222
+2026-12-05T14:13:07.619 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:08.479 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:08.481 DEBUG mfdig.motion: TX M114
+2026-12-05T14:13:08.498 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:42.70 Count X:8733 Y:14899 Z:46863
+2026-12-05T14:13:08.500 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:08.501 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:08.503 INFO mfdig.server: id=2 cmd=motion.home ok 26716.5 ms
+2026-12-05T14:13:08.513 INFO mfdig.server: client ('192.168.0.229', 59876) disconnected
+2026-12-05T14:13:08.514 INFO mfdig.server: session released by ('192.168.0.229', 59876)
+2026-12-05T14:13:08.582 INFO mfdig.server: client ('192.168.0.229', 53958) connected
+2026-12-05T14:13:08.583 INFO mfdig.server: session claimed by ('192.168.0.229', 53958)
+2026-12-05T14:13:08.584 INFO mfdig.server: id=1 cmd=session.claim ok 1.0 ms
+2026-12-05T14:13:08.589 DEBUG mfdig.motion: TX G91
+2026-12-05T14:13:08.591 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:08.592 DEBUG mfdig.motion: TX G1 Z1 F180
+2026-12-05T14:13:08.595 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:08.598 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:08.599 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:08.600 DEBUG mfdig.motion: TX G90
+2026-12-05T14:13:08.602 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:08.603 DEBUG mfdig.motion: TX M400
+2026-12-05T14:13:09.160 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:09.161 DEBUG mfdig.motion: TX M114
+2026-12-05T14:13:09.172 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:43.70 Count X:8733 Y:14899 Z:47961
+2026-12-05T14:13:09.174 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:09.175 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:09.176 INFO mfdig.server: id=2 cmd=motion.jog ok 587.6 ms
+2026-12-05T14:13:09.184 INFO mfdig.server: client ('192.168.0.229', 53958) disconnected
+2026-12-05T14:13:09.184 INFO mfdig.server: session released by ('192.168.0.229', 53958)
+2026-12-05T14:13:09.252 INFO mfdig.server: client ('192.168.0.229', 53970) connected
+2026-12-05T14:13:09.254 INFO mfdig.server: session claimed by ('192.168.0.229', 53970)
+2026-12-05T14:13:09.255 INFO mfdig.server: id=1 cmd=session.claim ok 1.1 ms
+2026-12-05T14:13:09.267 DEBUG mfdig.motion: TX G91
+2026-12-05T14:13:09.269 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:09.270 DEBUG mfdig.motion: TX G1 Z-1 F180
+2026-12-05T14:13:09.273 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:09.276 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:09.276 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:09.278 DEBUG mfdig.motion: TX G90
+2026-12-05T14:13:09.279 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:09.280 DEBUG mfdig.motion: TX M400
+2026-12-05T14:13:09.838 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:09.839 DEBUG mfdig.motion: TX M114
+2026-12-05T14:13:09.850 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:42.70 Count X:8733 Y:14899 Z:46863
+2026-12-05T14:13:09.852 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:13:09.853 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:09.854 INFO mfdig.server: id=2 cmd=motion.jog ok 588.0 ms
+2026-12-05T14:13:09.866 INFO mfdig.server: client ('192.168.0.229', 53970) disconnected
+2026-12-05T14:13:09.866 INFO mfdig.server: session released by ('192.168.0.229', 53970)
+2026-12-05T14:13:10.463 INFO mfdig.server: client ('192.168.0.229', 53982) connected
+2026-12-05T14:13:10.464 INFO mfdig.server: session claimed by ('192.168.0.229', 53982)
+2026-12-05T14:13:10.465 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:13:10.469 INFO mfdig.server: id=2 cmd=motion.move OUT_OF_LIMITS 0.4 ms
+2026-12-05T14:13:10.472 INFO mfdig.server: client ('192.168.0.229', 53982) disconnected
+2026-12-05T14:13:10.473 INFO mfdig.server: session released by ('192.168.0.229', 53982)
+2026-12-05T14:13:10.537 INFO mfdig.server: client ('192.168.0.229', 53992) connected
+2026-12-05T14:13:10.539 INFO mfdig.server: session claimed by ('192.168.0.229', 53992)
+2026-12-05T14:13:10.539 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:13:10.544 INFO mfdig.server: id=2 cmd=motion.jog OUT_OF_LIMITS 0.4 ms
+2026-12-05T14:13:10.550 INFO mfdig.server: client ('192.168.0.229', 53992) disconnected
+2026-12-05T14:13:10.550 INFO mfdig.server: session released by ('192.168.0.229', 53992)
+2026-12-05T14:13:10.612 INFO mfdig.server: client ('192.168.0.229', 53994) connected
+2026-12-05T14:13:10.613 INFO mfdig.server: session claimed by ('192.168.0.229', 53994)
+2026-12-05T14:13:10.614 INFO mfdig.server: id=1 cmd=session.claim ok 0.8 ms
+2026-12-05T14:13:10.617 INFO mfdig.server: id=2 cmd=motion.jog OUT_OF_LIMITS 0.3 ms
+2026-12-05T14:13:10.620 INFO mfdig.server: client ('192.168.0.229', 53994) disconnected
+2026-12-05T14:13:10.621 INFO mfdig.server: session released by ('192.168.0.229', 53994)
+2026-12-05T14:13:10.689 INFO mfdig.server: client ('192.168.0.229', 54010) connected
+2026-12-05T14:13:10.691 INFO mfdig.server: session claimed by ('192.168.0.229', 54010)
+2026-12-05T14:13:10.691 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:13:10.696 INFO mfdig.server: id=2 cmd=motion.move OUT_OF_LIMITS 0.3 ms
+2026-12-05T14:13:10.699 INFO mfdig.server: client ('192.168.0.229', 54010) disconnected
+2026-12-05T14:13:10.699 INFO mfdig.server: session released by ('192.168.0.229', 54010)
+2026-12-05T14:13:15.340 INFO mfdig.server: client ('192.168.0.229', 56034) connected
+2026-12-05T14:13:15.341 INFO mfdig.server: session claimed by ('192.168.0.229', 56034)
+2026-12-05T14:13:15.342 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:13:15.346 INFO mfdig.server: id=2 cmd=motion.move OUT_OF_LIMITS 0.3 ms
+2026-12-05T14:13:15.349 INFO mfdig.server: client ('192.168.0.229', 56034) disconnected
+2026-12-05T14:13:15.349 INFO mfdig.server: session released by ('192.168.0.229', 56034)
+2026-12-05T14:13:15.416 INFO mfdig.server: client ('192.168.0.229', 56044) connected
+2026-12-05T14:13:15.417 INFO mfdig.server: session claimed by ('192.168.0.229', 56044)
+2026-12-05T14:13:15.418 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:13:15.423 INFO mfdig.server: id=2 cmd=motion.jog OUT_OF_LIMITS 0.4 ms
+2026-12-05T14:13:15.426 INFO mfdig.server: client ('192.168.0.229', 56044) disconnected
+2026-12-05T14:13:15.426 INFO mfdig.server: session released by ('192.168.0.229', 56044)
+2026-12-05T14:13:15.486 INFO mfdig.server: client ('192.168.0.229', 56052) connected
+2026-12-05T14:13:15.487 INFO mfdig.server: session claimed by ('192.168.0.229', 56052)
+2026-12-05T14:13:15.488 INFO mfdig.server: id=1 cmd=session.claim ok 0.8 ms
+2026-12-05T14:13:15.492 INFO mfdig.server: id=2 cmd=motion.move OUT_OF_LIMITS 0.3 ms
+2026-12-05T14:13:15.495 INFO mfdig.server: client ('192.168.0.229', 56052) disconnected
+2026-12-05T14:13:15.495 INFO mfdig.server: session released by ('192.168.0.229', 56052)
+2026-12-05T14:13:31.524 INFO mfdig.server: client ('192.168.0.229', 49228) connected
+2026-12-05T14:13:31.526 INFO mfdig.server: session claimed by ('192.168.0.229', 49228)
+2026-12-05T14:13:31.526 INFO mfdig.server: id=1 cmd=session.claim ok 0.8 ms
+2026-12-05T14:13:31.530 DEBUG mfdig.motion: TX M355 S1 P128
+2026-12-05T14:13:31.535 DEBUG mfdig.motion: RX echo:Case light: 128
+2026-12-05T14:13:31.536 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:31.537 INFO mfdig.server: id=2 cmd=io.backlight ok 7.2 ms
+2026-12-05T14:13:31.545 INFO mfdig.server: client ('192.168.0.229', 49228) disconnected
+2026-12-05T14:13:31.545 INFO mfdig.server: session released by ('192.168.0.229', 49228)
+2026-12-05T14:13:31.610 INFO mfdig.server: client ('192.168.0.229', 49242) connected
+2026-12-05T14:13:31.611 INFO mfdig.server: session claimed by ('192.168.0.229', 49242)
+2026-12-05T14:13:31.612 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:13:31.616 DEBUG mfdig.motion: TX M355 S1 P64
+2026-12-05T14:13:31.621 DEBUG mfdig.motion: RX echo:Case light: 64
+2026-12-05T14:13:31.622 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:31.623 INFO mfdig.server: id=2 cmd=io.backlight ok 6.3 ms
+2026-12-05T14:13:31.626 INFO mfdig.server: client ('192.168.0.229', 49242) disconnected
+2026-12-05T14:13:31.626 INFO mfdig.server: session released by ('192.168.0.229', 49242)
+2026-12-05T14:13:31.690 INFO mfdig.server: client ('192.168.0.229', 49244) connected
+2026-12-05T14:13:31.691 INFO mfdig.server: session claimed by ('192.168.0.229', 49244)
+2026-12-05T14:13:31.691 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:13:31.695 DEBUG mfdig.motion: TX M355 S0
+2026-12-05T14:13:31.711 DEBUG mfdig.motion: RX echo:Case light: OFF
+2026-12-05T14:13:31.711 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:31.712 INFO mfdig.server: id=2 cmd=io.backlight ok 17.5 ms
+2026-12-05T14:13:31.715 INFO mfdig.server: client ('192.168.0.229', 49244) disconnected
+2026-12-05T14:13:31.716 INFO mfdig.server: session released by ('192.168.0.229', 49244)
+2026-12-05T14:13:31.775 INFO mfdig.server: client ('192.168.0.229', 49260) connected
+2026-12-05T14:13:31.779 INFO mfdig.server: session claimed by ('192.168.0.229', 49260)
+2026-12-05T14:13:31.780 INFO mfdig.server: id=1 cmd=session.claim ok 3.7 ms
+2026-12-05T14:13:31.787 INFO mfdig.server: id=2 cmd=io.backlight INVALID_PARAMS 0.2 ms
+2026-12-05T14:13:31.791 INFO mfdig.server: client ('192.168.0.229', 49260) disconnected
+2026-12-05T14:13:31.791 INFO mfdig.server: session released by ('192.168.0.229', 49260)
+2026-12-05T14:13:31.856 INFO mfdig.server: client ('192.168.0.229', 49266) connected
+2026-12-05T14:13:31.857 INFO mfdig.server: session claimed by ('192.168.0.229', 49266)
+2026-12-05T14:13:31.858 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:13:31.863 DEBUG mfdig.motion: TX M355 S1 P128
+2026-12-05T14:13:31.868 DEBUG mfdig.motion: RX echo:Case light: 128
+2026-12-05T14:13:31.869 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:31.869 INFO mfdig.server: id=2 cmd=io.backlight ok 7.0 ms
+2026-12-05T14:13:31.873 INFO mfdig.server: client ('192.168.0.229', 49266) disconnected
+2026-12-05T14:13:31.873 INFO mfdig.server: session released by ('192.168.0.229', 49266)
+2026-12-05T14:13:31.940 INFO mfdig.server: client ('192.168.0.229', 49268) connected
+2026-12-05T14:13:31.941 INFO mfdig.server: session claimed by ('192.168.0.229', 49268)
+2026-12-05T14:13:31.942 INFO mfdig.server: id=1 cmd=session.claim ok 0.8 ms
+2026-12-05T14:13:31.945 DEBUG mfdig.motion: TX M355 S0
+2026-12-05T14:13:31.950 DEBUG mfdig.motion: RX echo:Case light: OFF
+2026-12-05T14:13:31.951 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:31.951 INFO mfdig.server: id=2 cmd=io.backlight ok 6.5 ms
+2026-12-05T14:13:31.958 INFO mfdig.server: client ('192.168.0.229', 49268) disconnected
+2026-12-05T14:13:31.959 INFO mfdig.server: session released by ('192.168.0.229', 49268)
+2026-12-05T14:13:40.256 INFO mfdig.server: client ('192.168.0.229', 50736) connected
+2026-12-05T14:13:40.259 INFO mfdig.server: session claimed by ('192.168.0.229', 50736)
+2026-12-05T14:13:40.260 INFO mfdig.server: id=1 cmd=session.claim ok 1.2 ms
+2026-12-05T14:13:40.265 DEBUG mfdig.motion: TX M106 P0 S255
+2026-12-05T14:13:40.268 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:40.269 INFO mfdig.server: id=2 cmd=io.output ok 3.5 ms
+2026-12-05T14:13:40.274 INFO mfdig.server: client ('192.168.0.229', 50736) disconnected
+2026-12-05T14:13:40.275 INFO mfdig.server: session released by ('192.168.0.229', 50736)
+2026-12-05T14:13:53.977 INFO mfdig.server: client ('192.168.0.229', 57130) connected
+2026-12-05T14:13:53.979 INFO mfdig.server: session claimed by ('192.168.0.229', 57130)
+2026-12-05T14:13:53.980 INFO mfdig.server: id=1 cmd=session.claim ok 1.2 ms
+2026-12-05T14:13:53.985 DEBUG mfdig.motion: TX M107 P0
+2026-12-05T14:13:53.987 DEBUG mfdig.motion: RX ok
+2026-12-05T14:13:53.988 INFO mfdig.server: id=2 cmd=io.output ok 3.5 ms
+2026-12-05T14:13:53.995 INFO mfdig.server: client ('192.168.0.229', 57130) disconnected
+2026-12-05T14:13:53.996 INFO mfdig.server: session released by ('192.168.0.229', 57130)
+2026-12-05T14:14:12.312 INFO mfdig.server: client ('192.168.0.229', 46522) connected
+2026-12-05T14:14:12.314 INFO mfdig.server: session claimed by ('192.168.0.229', 46522)
+2026-12-05T14:14:12.315 INFO mfdig.server: id=1 cmd=session.claim ok 1.4 ms
+2026-12-05T14:14:12.323 DEBUG mfdig.motion: TX G90
+2026-12-05T14:14:12.326 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:12.327 DEBUG mfdig.motion: TX G1 Z39.22 F180
+2026-12-05T14:14:12.330 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:14:12.333 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:14:12.334 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:12.336 DEBUG mfdig.motion: TX M400
+2026-12-05T14:14:13.727 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:13.728 DEBUG mfdig.motion: TX M114
+2026-12-05T14:14:13.739 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:39.22 Count X:8733 Y:14899 Z:43044
+2026-12-05T14:14:13.741 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:14:13.742 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:13.744 INFO mfdig.server: id=2 cmd=motion.move ok 1420.8 ms
+2026-12-05T14:14:13.748 INFO mfdig.server: client ('192.168.0.229', 46522) disconnected
+2026-12-05T14:14:13.748 INFO mfdig.server: session released by ('192.168.0.229', 46522)
+2026-12-05T14:14:14.147 INFO mfdig.server: client ('192.168.0.229', 46524) connected
+2026-12-05T14:14:14.148 INFO mfdig.server: session claimed by ('192.168.0.229', 46524)
+2026-12-05T14:14:14.149 INFO mfdig.server: id=1 cmd=session.claim ok 0.9 ms
+2026-12-05T14:14:14.153 DEBUG mfdig.motion: TX G91
+2026-12-05T14:14:14.155 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:14.155 DEBUG mfdig.motion: TX G1 Z5 F60
+2026-12-05T14:14:14.157 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:14:14.160 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:14:14.161 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:14.162 DEBUG mfdig.motion: TX G90
+2026-12-05T14:14:14.164 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:14.165 DEBUG mfdig.motion: TX M400
+2026-12-05T14:14:15.609 INFO mfdig.server: client ('192.168.0.229', 46524) disconnected
+2026-12-05T14:14:15.609 INFO mfdig.server: session released by ('192.168.0.229', 46524)
+2026-12-05T14:14:15.609 WARNING mfdig.server: controlling client dropped during motion; stopping
+2026-12-05T14:14:15.610 WARNING mfdig.motion: stopping motion (moving): controlling client disconnected
+2026-12-05T14:14:15.611 DEBUG mfdig.motion: TX(rt) b'M410\n'
+2026-12-05T14:14:16.169 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:16.179 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:40.55 Count X:8733 Y:14899 Z:44504
+2026-12-05T14:14:16.181 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:14:16.614 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:16.615 INFO mfdig.server: id=2 cmd=motion.jog STOPPED 2462.5 ms
+2026-12-05T14:14:16.615 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:17.667 INFO mfdig.server: client ('192.168.0.229', 46526) connected
+2026-12-05T14:14:17.668 INFO mfdig.server: session claimed by ('192.168.0.229', 46526)
+2026-12-05T14:14:17.669 INFO mfdig.server: id=1 cmd=session.claim ok 0.9 ms
+2026-12-05T14:14:27.683 WARNING mfdig.motion: stop acknowledgement did not arrive; continuing
+2026-12-05T14:14:27.684 DEBUG mfdig.motion: TX M114
+2026-12-05T14:14:27.695 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:40.55 Count X:8733 Y:14899 Z:44504
+2026-12-05T14:14:27.696 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:14:27.697 DEBUG mfdig.motion: RX ok
+2026-12-05T14:14:27.699 INFO mfdig.server: id=2 cmd=motion.position ok 10026.3 ms
+2026-12-05T14:14:27.708 INFO mfdig.server: client ('192.168.0.229', 46526) disconnected
+2026-12-05T14:14:27.709 INFO mfdig.server: session released by ('192.168.0.229', 46526)
+2026-12-05T14:14:36.687 INFO mfdig.server: client ('192.168.0.229', 35620) connected
+2026-12-05T14:14:36.688 INFO mfdig.server: session claimed by ('192.168.0.229', 35620)
+2026-12-05T14:14:36.688 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:14:36.692 DEBUG mfdig.motion: TX G28
+2026-12-05T14:14:36.695 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:38.696 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:38.706 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-5.45 Count X:8733 Y:14899 Z:-5999
+2026-12-05T14:14:38.708 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:40.697 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:40.708 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-11.41 Count X:8733 Y:14899 Z:-12542
+2026-12-05T14:14:40.709 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:42.697 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:42.707 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-17.37 Count X:8733 Y:14899 Z:-19082
+2026-12-05T14:14:42.709 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:44.697 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:44.707 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-23.33 Count X:8733 Y:14899 Z:-25623
+2026-12-05T14:14:44.709 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:46.697 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:46.707 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-29.29 Count X:8733 Y:14899 Z:-32163
+2026-12-05T14:14:46.709 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:48.697 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:48.707 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-35.25 Count X:8733 Y:14899 Z:-38704
+2026-12-05T14:14:48.709 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:50.697 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:50.706 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:0.13 Count X:8733 Y:14899 Z:159
+2026-12-05T14:14:50.708 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:52.697 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:52.707 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:-1.19 Count X:8733 Y:14899 Z:-1309
+2026-12-05T14:14:52.709 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:53.522 DEBUG mfdig.motion: RX Selected home phase 896 too close to endstop trigger phase 568. Pick a different phase for Z
+2026-12-05T14:14:54.698 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:54.707 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:2.57 Count X:8733 Y:14899 Z:2832
+2026-12-05T14:14:54.709 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:56.698 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:56.708 DEBUG mfdig.motion: RX X:-40.42 Y:-56.45 Z:5.00 Count X:-3776 Y:-5274 Z:5488
+2026-12-05T14:14:56.710 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:14:58.697 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:14:58.708 DEBUG mfdig.motion: RX X:-4.91 Y:-131.73 Z:5.00 Count X:-457 Y:-12251 Z:5488
+2026-12-05T14:14:58.709 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:15:00.275 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:15:00.276 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:00.277 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:00.279 DEBUG mfdig.motion: TX M400
+2026-12-05T14:15:00.296 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:00.297 DEBUG mfdig.motion: TX M114
+2026-12-05T14:15:00.313 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:15:00.314 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:00.315 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:00.317 INFO mfdig.server: id=2 cmd=motion.home ok 23625.0 ms
+2026-12-05T14:15:00.329 INFO mfdig.server: client ('192.168.0.229', 35620) disconnected
+2026-12-05T14:15:00.329 INFO mfdig.server: session released by ('192.168.0.229', 35620)
+2026-12-05T14:15:00.768 INFO mfdig.server: client ('192.168.0.229', 48214) connected
+2026-12-05T14:15:00.782 INFO mfdig.server: session claimed by ('192.168.0.229', 48214)
+2026-12-05T14:15:00.782 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:15:00.789 DEBUG mfdig.motion: TX G91
+2026-12-05T14:15:00.790 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:00.791 DEBUG mfdig.motion: TX G1 Z5 F60
+2026-12-05T14:15:00.793 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:00.796 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:00.797 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:00.797 DEBUG mfdig.motion: TX G90
+2026-12-05T14:15:00.800 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:00.800 DEBUG mfdig.motion: TX M400
+2026-12-05T14:15:02.272 INFO mfdig.server: client ('192.168.0.229', 39604) connected
+2026-12-05T14:15:02.273 INFO mfdig.server: id=1 cmd=session.claim SESSION_HELD 0.3 ms
+2026-12-05T14:15:02.277 WARNING mfdig.motion: stopping motion (moving): motion.stop from ('192.168.0.229', 39604)
+2026-12-05T14:15:02.278 DEBUG mfdig.motion: TX(rt) b'M410\n'
+2026-12-05T14:15:02.278 INFO mfdig.server: id=2 cmd=motion.stop ok 1.7 ms
+2026-12-05T14:15:02.282 INFO mfdig.server: client ('192.168.0.229', 39604) disconnected
+2026-12-05T14:15:02.805 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:15:02.813 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:6.36 Count X:0 Y:0 Z:6982
+2026-12-05T14:15:02.814 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:03.280 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:03.281 INFO mfdig.server: id=2 cmd=motion.jog STOPPED 2492.5 ms
+2026-12-05T14:15:03.283 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:03.291 INFO mfdig.server: client ('192.168.0.229', 48214) disconnected
+2026-12-05T14:15:03.291 INFO mfdig.server: session released by ('192.168.0.229', 48214)
+2026-12-05T14:15:04.374 INFO mfdig.server: client ('192.168.0.229', 39616) connected
+2026-12-05T14:15:04.375 INFO mfdig.server: session claimed by ('192.168.0.229', 39616)
+2026-12-05T14:15:04.376 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T14:15:04.380 DEBUG mfdig.motion: TX M114
+2026-12-05T14:15:04.390 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:6.36 Count X:0 Y:0 Z:6982
+2026-12-05T14:15:04.391 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:04.392 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:04.393 INFO mfdig.server: id=2 cmd=motion.position ok 12.4 ms
+2026-12-05T14:15:04.397 INFO mfdig.server: client ('192.168.0.229', 39616) disconnected
+2026-12-05T14:15:04.397 INFO mfdig.server: session released by ('192.168.0.229', 39616)
+2026-12-05T14:15:42.524 INFO mfdig.server: client ('192.168.0.229', 35996) connected
+2026-12-05T14:15:42.525 INFO mfdig.server: session claimed by ('192.168.0.229', 35996)
+2026-12-05T14:15:42.526 INFO mfdig.server: id=1 cmd=session.claim ok 1.0 ms
+2026-12-05T14:15:42.537 DEBUG mfdig.motion: TX M155 S30
+2026-12-05T14:15:42.539 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:42.540 INFO mfdig.server: id=2 cmd=io.output ok 2.8 ms
+2026-12-05T14:15:42.543 INFO mfdig.server: client ('192.168.0.229', 35996) disconnected
+2026-12-05T14:15:42.544 INFO mfdig.server: session released by ('192.168.0.229', 35996)
+2026-12-05T14:15:42.603 INFO mfdig.server: client ('192.168.0.229', 36006) connected
+2026-12-05T14:15:42.604 INFO mfdig.server: session claimed by ('192.168.0.229', 36006)
+2026-12-05T14:15:42.605 INFO mfdig.server: id=1 cmd=session.claim ok 1.1 ms
+2026-12-05T14:15:42.610 DEBUG mfdig.motion: TX G28
+2026-12-05T14:15:42.613 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:15:44.616 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:15:44.624 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-5.46 Count X:0 Y:0 Z:-6000
+2026-12-05T14:15:44.625 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:15:46.616 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:15:46.624 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-0.67 Count X:0 Y:0 Z:-740
+2026-12-05T14:15:46.625 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:15:47.958 DEBUG mfdig.motion: RX Selected home phase 896 too close to endstop trigger phase 984. Pick a different phase for Z
+2026-12-05T14:15:48.616 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:15:48.624 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:0.90 Count X:0 Y:0 Z:1000
+2026-12-05T14:15:48.625 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:15:50.615 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:15:50.623 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:15:50.625 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T14:15:51.829 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:15:51.831 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:51.832 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:51.833 DEBUG mfdig.motion: TX M400
+2026-12-05T14:15:51.838 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:51.839 DEBUG mfdig.motion: TX M114
+2026-12-05T14:15:51.848 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T14:15:51.850 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:51.851 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:51.853 INFO mfdig.motion: homed; travelling to positions.after_home {'x': 93.9, 'y': 160.2, 'z': 42.7}
+2026-12-05T14:15:51.854 DEBUG mfdig.motion: TX G90
+2026-12-05T14:15:51.856 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:51.858 DEBUG mfdig.motion: TX G1 X93.9 Y160.2 Z42.7 F3000
+2026-12-05T14:15:51.860 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:51.863 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:51.864 DEBUG mfdig.motion: RX ok
+2026-12-05T14:15:51.865 DEBUG mfdig.motion: TX M400
+2026-12-05T14:15:53.870 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:15:53.880 DEBUG mfdig.motion: RX X:13.66 Y:23.29 Z:10.48 Count X:1273 Y:2171 Z:11517
+2026-12-05T14:15:53.882 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:55.869 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:15:55.879 DEBUG mfdig.motion: RX X:28.49 Y:48.61 Z:16.44 Count X:2653 Y:4526 Z:18056
+2026-12-05T14:15:55.881 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:57.870 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:15:57.880 DEBUG mfdig.motion: RX X:43.34 Y:73.94 Z:22.40 Count X:4034 Y:6881 Z:24598
+2026-12-05T14:15:57.881 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:15:59.870 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:15:59.880 DEBUG mfdig.motion: RX X:58.18 Y:99.27 Z:28.36 Count X:5414 Y:9237 Z:31139
+2026-12-05T14:15:59.882 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:16:01.871 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:16:01.881 DEBUG mfdig.motion: RX X:73.03 Y:124.60 Z:34.32 Count X:6795 Y:11593 Z:37683
+2026-12-05T14:16:01.882 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:16:03.870 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:16:03.880 DEBUG mfdig.motion: RX X:87.87 Y:149.92 Z:40.28 Count X:8176 Y:13948 Z:44222
+2026-12-05T14:16:03.882 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:16:04.743 DEBUG mfdig.motion: RX ok
+2026-12-05T14:16:04.744 DEBUG mfdig.motion: TX M114
+2026-12-05T14:16:04.764 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:42.70 Count X:8733 Y:14899 Z:46863
+2026-12-05T14:16:04.765 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:16:04.766 DEBUG mfdig.motion: RX ok
+2026-12-05T14:16:04.768 INFO mfdig.server: id=2 cmd=motion.home ok 22157.5 ms
+2026-12-05T14:16:04.780 INFO mfdig.server: client ('192.168.0.229', 36006) disconnected
+2026-12-05T14:16:04.780 INFO mfdig.server: session released by ('192.168.0.229', 36006)
+2026-12-05T14:16:04.849 INFO mfdig.server: client ('192.168.0.229', 53954) connected
+2026-12-05T14:16:04.851 INFO mfdig.server: session claimed by ('192.168.0.229', 53954)
+2026-12-05T14:16:04.852 INFO mfdig.server: id=1 cmd=session.claim ok 1.0 ms
+2026-12-05T14:16:04.856 DEBUG mfdig.motion: TX G90
+2026-12-05T14:16:04.858 DEBUG mfdig.motion: RX ok
+2026-12-05T14:16:04.859 DEBUG mfdig.motion: TX G1 Z48 F180
+2026-12-05T14:16:04.862 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:16:04.865 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:16:04.865 DEBUG mfdig.motion: RX ok
+2026-12-05T14:16:04.867 DEBUG mfdig.motion: TX M400
+2026-12-05T14:16:06.871 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:16:06.881 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:48.00 Count X:8733 Y:14899 Z:52680
+2026-12-05T14:16:06.883 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:16:06.884 DEBUG mfdig.motion: RX ok
+2026-12-05T14:16:06.885 DEBUG mfdig.motion: TX M114
+2026-12-05T14:16:06.897 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:48.00 Count X:8733 Y:14899 Z:52680
+2026-12-05T14:16:06.898 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:16:06.899 DEBUG mfdig.motion: RX ok
+2026-12-05T14:16:06.901 INFO mfdig.server: id=2 cmd=motion.move ok 2044.9 ms
+2026-12-05T14:16:06.908 INFO mfdig.server: client ('192.168.0.229', 53954) disconnected
+2026-12-05T14:16:06.908 INFO mfdig.server: session released by ('192.168.0.229', 53954)
+2026-12-05T14:16:07.000 INFO mfdig.server: client ('192.168.0.229', 53956) connected
+2026-12-05T14:16:07.002 INFO mfdig.server: session claimed by ('192.168.0.229', 53956)
+2026-12-05T14:16:07.002 INFO mfdig.server: id=1 cmd=session.claim ok 0.9 ms
+2026-12-05T14:16:07.008 DEBUG mfdig.motion: TX M400
+2026-12-05T14:16:07.010 DEBUG mfdig.motion: RX ok
+2026-12-05T14:16:07.011 DEBUG mfdig.motion: TX M114
+2026-12-05T14:16:07.022 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:48.00 Count X:8733 Y:14899 Z:52680
+2026-12-05T14:16:07.024 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:16:07.025 DEBUG mfdig.motion: RX ok
+2026-12-05T14:16:07.026 INFO mfdig.server: id=2 cmd=motion.position ok 18.6 ms
+2026-12-05T14:16:07.030 INFO mfdig.server: client ('192.168.0.229', 53956) disconnected
+2026-12-05T14:16:07.030 INFO mfdig.server: session released by ('192.168.0.229', 53956)
+2026-12-05T14:16:12.546 DEBUG mfdig.motion: RX C:23.07 /0.00 @:0
+2026-12-05T14:16:42.546 DEBUG mfdig.motion: RX C:23.08 /0.00 @:0
+2026-12-05T14:17:12.547 DEBUG mfdig.motion: RX C:23.04 /0.00 @:0
+2026-12-05T14:17:42.548 DEBUG mfdig.motion: RX C:23.02 /0.00 @:0
+2026-12-05T14:18:12.549 DEBUG mfdig.motion: RX C:23.07 /0.00 @:0
+2026-12-05T14:18:42.550 DEBUG mfdig.motion: RX C:22.96 /0.00 @:0
+2026-12-05T14:19:12.549 DEBUG mfdig.motion: RX C:23.06 /0.00 @:0
+2026-12-05T14:19:42.555 DEBUG mfdig.motion: RX C:23.04 /0.00 @:0
+2026-12-05T14:20:12.556 DEBUG mfdig.motion: RX C:23.00 /0.00 @:0
+2026-12-05T14:20:42.557 DEBUG mfdig.motion: RX C:22.97 /0.00 @:0
+2026-12-05T14:21:12.558 DEBUG mfdig.motion: RX C:22.93 /0.00 @:0
+2026-12-05T14:21:42.559 DEBUG mfdig.motion: RX C:22.94 /0.00 @:0
+2026-12-05T14:22:12.559 DEBUG mfdig.motion: RX C:22.97 /0.00 @:0
+2026-12-05T14:22:42.560 DEBUG mfdig.motion: RX C:22.92 /0.00 @:0
+2026-12-05T14:23:12.561 DEBUG mfdig.motion: RX C:22.99 /0.00 @:0
+2026-12-05T14:23:42.562 DEBUG mfdig.motion: RX C:22.95 /0.00 @:0
+2026-12-05T14:24:12.563 DEBUG mfdig.motion: RX C:22.98 /0.00 @:0
+2026-12-05T14:24:42.563 DEBUG mfdig.motion: RX C:22.99 /0.00 @:0
+2026-12-05T14:25:12.564 DEBUG mfdig.motion: RX C:22.95 /0.00 @:0
+2026-12-05T14:25:42.565 DEBUG mfdig.motion: RX C:22.93 /0.00 @:0
+2026-12-05T14:26:12.566 DEBUG mfdig.motion: RX C:23.09 /0.00 @:0
+2026-12-05T14:26:42.567 DEBUG mfdig.motion: RX C:23.10 /0.00 @:0
+2026-12-05T14:27:12.568 DEBUG mfdig.motion: RX C:22.96 /0.00 @:0
+2026-12-05T14:27:42.567 DEBUG mfdig.motion: RX C:23.02 /0.00 @:0
+2026-12-05T14:28:12.569 DEBUG mfdig.motion: RX C:23.13 /0.00 @:0
+2026-12-05T14:28:42.570 DEBUG mfdig.motion: RX C:23.06 /0.00 @:0
+2026-12-05T14:29:12.571 DEBUG mfdig.motion: RX C:22.90 /0.00 @:0
+2026-12-05T14:29:42.572 DEBUG mfdig.motion: RX C:23.00 /0.00 @:0
+2026-12-05T14:30:12.571 DEBUG mfdig.motion: RX C:23.11 /0.00 @:0
+2026-12-05T14:30:38.129 INFO mfdig.server: client ('192.168.0.229', 40686) connected
+2026-12-05T14:30:38.130 INFO mfdig.server: session claimed by ('192.168.0.229', 40686)
+2026-12-05T14:30:38.132 INFO mfdig.server: id=1 cmd=session.claim ok 1.3 ms
+2026-12-05T14:30:38.138 DEBUG mfdig.motion: TX M107 P0
+2026-12-05T14:30:38.139 DEBUG mfdig.motion: RX ok
+2026-12-05T14:30:38.140 INFO mfdig.server: id=2 cmd=io.output ok 3.2 ms
+2026-12-05T14:30:38.147 INFO mfdig.server: client ('192.168.0.229', 40686) disconnected
+2026-12-05T14:30:38.147 INFO mfdig.server: session released by ('192.168.0.229', 40686)
+2026-12-05T14:30:38.224 INFO mfdig.server: client ('192.168.0.229', 40694) connected
+2026-12-05T14:30:38.226 INFO mfdig.server: session claimed by ('192.168.0.229', 40694)
+2026-12-05T14:30:38.226 INFO mfdig.server: id=1 cmd=session.claim ok 1.1 ms
+2026-12-05T14:30:38.232 DEBUG mfdig.motion: TX M355 S1 P128
+2026-12-05T14:30:38.237 DEBUG mfdig.motion: RX echo:Case light: 128
+2026-12-05T14:30:38.238 DEBUG mfdig.motion: RX ok
+2026-12-05T14:30:38.239 INFO mfdig.server: id=2 cmd=io.backlight ok 8.1 ms
+2026-12-05T14:30:38.244 INFO mfdig.server: client ('192.168.0.229', 40694) disconnected
+2026-12-05T14:30:38.245 INFO mfdig.server: session released by ('192.168.0.229', 40694)
+2026-12-05T14:30:38.311 INFO mfdig.server: client ('192.168.0.229', 40704) connected
+2026-12-05T14:30:38.313 INFO mfdig.server: session claimed by ('192.168.0.229', 40704)
+2026-12-05T14:30:38.314 INFO mfdig.server: id=1 cmd=session.claim ok 1.3 ms
+2026-12-05T14:30:38.320 DEBUG mfdig.motion: TX M400
+2026-12-05T14:30:38.322 DEBUG mfdig.motion: RX ok
+2026-12-05T14:30:38.323 DEBUG mfdig.motion: TX M114
+2026-12-05T14:30:38.335 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:48.00 Count X:8733 Y:14899 Z:52680
+2026-12-05T14:30:38.337 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:30:38.338 DEBUG mfdig.motion: RX ok
+2026-12-05T14:30:38.339 INFO mfdig.server: id=2 cmd=motion.position ok 20.1 ms
+2026-12-05T14:30:38.345 INFO mfdig.server: client ('192.168.0.229', 40704) disconnected
+2026-12-05T14:30:38.345 INFO mfdig.server: session released by ('192.168.0.229', 40704)
+2026-12-05T14:30:42.582 DEBUG mfdig.motion: RX C:23.31 /0.00 @:0
+2026-12-05T14:31:12.582 DEBUG mfdig.motion: RX C:29.03 /0.00 @:0
+2026-12-05T14:31:42.582 DEBUG mfdig.motion: RX C:32.35 /0.00 @:0
+2026-12-05T14:32:12.583 DEBUG mfdig.motion: RX C:34.77 /0.00 @:0
+2026-12-05T14:32:42.584 DEBUG mfdig.motion: RX C:36.60 /0.00 @:0
+2026-12-05T14:33:12.584 DEBUG mfdig.motion: RX C:38.37 /0.00 @:0
+2026-12-05T14:33:42.588 DEBUG mfdig.motion: RX C:39.95 /0.00 @:0
+2026-12-05T14:34:12.589 DEBUG mfdig.motion: RX C:41.35 /0.00 @:0
+2026-12-05T14:34:42.589 DEBUG mfdig.motion: RX C:42.75 /0.00 @:0
+2026-12-05T14:35:12.590 DEBUG mfdig.motion: RX C:44.12 /0.00 @:0
+2026-12-05T14:35:42.591 DEBUG mfdig.motion: RX C:45.47 /0.00 @:0
+2026-12-05T14:36:03.156 INFO mfdig.server: client ('192.168.0.229', 53712) connected
+2026-12-05T14:36:03.157 INFO mfdig.server: session claimed by ('192.168.0.229', 53712)
+2026-12-05T14:36:03.158 INFO mfdig.server: id=1 cmd=session.claim ok 1.2 ms
+2026-12-05T14:36:03.164 DEBUG mfdig.motion: TX G90
+2026-12-05T14:36:03.175 DEBUG mfdig.motion: RX ok
+2026-12-05T14:36:03.175 DEBUG mfdig.motion: TX G1 Z39.22 F180
+2026-12-05T14:36:03.179 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:36:03.181 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:36:03.182 DEBUG mfdig.motion: RX ok
+2026-12-05T14:36:03.183 DEBUG mfdig.motion: TX M400
+2026-12-05T14:36:05.187 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T14:36:05.197 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:42.52 Count X:8733 Y:14899 Z:46647
+2026-12-05T14:36:05.199 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:36:06.352 DEBUG mfdig.motion: RX ok
+2026-12-05T14:36:06.354 DEBUG mfdig.motion: TX M114
+2026-12-05T14:36:06.365 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:39.22 Count X:8733 Y:14899 Z:43044
+2026-12-05T14:36:06.367 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T14:36:06.368 DEBUG mfdig.motion: RX ok
+2026-12-05T14:36:06.370 INFO mfdig.server: id=2 cmd=motion.move ok 3206.0 ms
+2026-12-05T14:36:06.416 INFO mfdig.server: client ('192.168.0.229', 53712) disconnected
+2026-12-05T14:36:06.416 INFO mfdig.server: session released by ('192.168.0.229', 53712)
+2026-12-05T14:36:12.592 DEBUG mfdig.motion: RX C:46.64 /0.00 @:0
+2026-12-05T14:36:42.593 DEBUG mfdig.motion: RX C:47.78 /0.00 @:0
+2026-12-05T14:37:12.594 DEBUG mfdig.motion: RX C:48.93 /0.00 @:0
+2026-12-05T14:37:12.664 INFO mfdig.server: client ('192.168.0.229', 48790) connected
+2026-12-05T14:37:12.665 INFO mfdig.server: session claimed by ('192.168.0.229', 48790)
+2026-12-05T14:37:12.665 INFO mfdig.server: id=1 cmd=session.claim ok 0.9 ms
+2026-12-05T14:37:12.674 DEBUG mfdig.motion: TX M106 P0 S255
+2026-12-05T14:37:12.691 DEBUG mfdig.motion: RX ok
+2026-12-05T14:37:12.691 INFO mfdig.server: id=2 cmd=io.output ok 18.1 ms
+2026-12-05T14:37:12.695 INFO mfdig.server: client ('192.168.0.229', 48790) disconnected
+2026-12-05T14:37:12.696 INFO mfdig.server: session released by ('192.168.0.229', 48790)
+2026-12-05T14:37:42.595 DEBUG mfdig.motion: RX C:43.87 /0.00 @:0
+2026-12-05T14:38:12.596 DEBUG mfdig.motion: RX C:41.91 /0.00 @:0
+2026-12-05T14:38:42.595 DEBUG mfdig.motion: RX C:41.10 /0.00 @:0
+2026-12-05T14:39:12.597 DEBUG mfdig.motion: RX C:40.65 /0.00 @:0
+2026-12-05T14:39:42.598 DEBUG mfdig.motion: RX C:40.16 /0.00 @:0
+2026-12-05T14:40:12.599 DEBUG mfdig.motion: RX C:39.85 /0.00 @:0
+2026-12-05T14:40:42.600 DEBUG mfdig.motion: RX C:39.51 /0.00 @:0
+2026-12-05T14:41:12.599 DEBUG mfdig.motion: RX C:39.20 /0.00 @:0
+2026-12-05T14:41:42.600 DEBUG mfdig.motion: RX C:38.96 /0.00 @:0
+2026-12-05T14:42:12.601 DEBUG mfdig.motion: RX C:38.77 /0.00 @:0
+2026-12-05T14:42:42.602 DEBUG mfdig.motion: RX C:38.58 /0.00 @:0
+2026-12-05T14:43:12.603 DEBUG mfdig.motion: RX C:38.45 /0.00 @:0
+2026-12-05T14:43:42.604 DEBUG mfdig.motion: RX C:38.31 /0.00 @:0
+2026-12-05T14:44:12.604 DEBUG mfdig.motion: RX C:38.17 /0.00 @:0
+2026-12-05T14:44:42.605 DEBUG mfdig.motion: RX C:38.07 /0.00 @:0
+2026-12-05T14:45:12.606 DEBUG mfdig.motion: RX C:37.91 /0.00 @:0
+2026-12-05T14:45:42.607 DEBUG mfdig.motion: RX C:37.87 /0.00 @:0
+2026-12-05T14:46:12.608 DEBUG mfdig.motion: RX C:37.80 /0.00 @:0
+2026-12-05T14:46:42.609 DEBUG mfdig.motion: RX C:37.70 /0.00 @:0
+2026-12-05T14:47:12.609 DEBUG mfdig.motion: RX C:37.70 /0.00 @:0
+2026-12-05T14:47:15.065 INFO mfdig.server: client ('192.168.0.229', 53598) connected
+2026-12-05T14:47:15.067 INFO mfdig.server: session claimed by ('192.168.0.229', 53598)
+2026-12-05T14:47:15.068 INFO mfdig.server: id=1 cmd=session.claim ok 1.3 ms
+2026-12-05T14:47:15.074 DEBUG mfdig.motion: TX M355 S0
+2026-12-05T14:47:15.079 DEBUG mfdig.motion: RX echo:Case light: OFF
+2026-12-05T14:47:15.080 DEBUG mfdig.motion: RX ok
+2026-12-05T14:47:15.081 INFO mfdig.server: id=2 cmd=io.backlight ok 7.4 ms
+2026-12-05T14:47:15.086 INFO mfdig.server: client ('192.168.0.229', 53598) disconnected
+2026-12-05T14:47:15.086 INFO mfdig.server: session released by ('192.168.0.229', 53598)
+2026-12-05T14:47:42.619 DEBUG mfdig.motion: RX C:33.51 /0.00 @:0
+2026-12-05T14:48:12.620 DEBUG mfdig.motion: RX C:31.25 /0.00 @:0
+2026-12-05T14:48:42.620 DEBUG mfdig.motion: RX C:30.22 /0.00 @:0
+2026-12-05T14:49:12.621 DEBUG mfdig.motion: RX C:29.32 /0.00 @:0
+2026-12-05T14:49:42.623 DEBUG mfdig.motion: RX C:28.61 /0.00 @:0
+2026-12-05T14:50:12.624 DEBUG mfdig.motion: RX C:28.00 /0.00 @:0
+2026-12-05T14:50:42.624 DEBUG mfdig.motion: RX C:27.47 /0.00 @:0
+2026-12-05T14:51:12.625 DEBUG mfdig.motion: RX C:27.01 /0.00 @:0
+2026-12-05T14:51:42.626 DEBUG mfdig.motion: RX C:26.51 /0.00 @:0
+2026-12-05T14:52:12.626 DEBUG mfdig.motion: RX C:26.29 /0.00 @:0
+2026-12-05T14:52:42.627 DEBUG mfdig.motion: RX C:25.99 /0.00 @:0
+2026-12-05T14:53:12.628 DEBUG mfdig.motion: RX C:25.80 /0.00 @:0
+2026-12-05T14:53:42.629 DEBUG mfdig.motion: RX C:25.53 /0.00 @:0
+2026-12-05T14:54:12.629 DEBUG mfdig.motion: RX C:25.34 /0.00 @:0
+2026-12-05T14:54:42.630 DEBUG mfdig.motion: RX C:25.23 /0.00 @:0
+2026-12-05T14:55:12.631 DEBUG mfdig.motion: RX C:25.08 /0.00 @:0
+2026-12-05T14:55:42.632 DEBUG mfdig.motion: RX C:24.87 /0.00 @:0
+2026-12-05T14:56:12.632 DEBUG mfdig.motion: RX C:24.73 /0.00 @:0
+2026-12-05T14:56:42.633 DEBUG mfdig.motion: RX C:24.63 /0.00 @:0
+2026-12-05T14:57:12.633 DEBUG mfdig.motion: RX C:24.44 /0.00 @:0
+2026-12-05T14:57:42.635 DEBUG mfdig.motion: RX C:24.34 /0.00 @:0
+2026-12-05T14:58:12.636 DEBUG mfdig.motion: RX C:24.27 /0.00 @:0
+2026-12-05T14:58:42.637 DEBUG mfdig.motion: RX C:24.27 /0.00 @:0
+2026-12-05T14:59:12.637 DEBUG mfdig.motion: RX C:24.15 /0.00 @:0
+2026-12-05T14:59:42.638 DEBUG mfdig.motion: RX C:24.05 /0.00 @:0
+2026-12-05T15:00:12.639 DEBUG mfdig.motion: RX C:23.96 /0.00 @:0
+2026-12-05T15:00:18.559 INFO mfdig.server: client ('192.168.0.229', 59354) connected
+2026-12-05T15:00:18.560 INFO mfdig.server: session claimed by ('192.168.0.229', 59354)
+2026-12-05T15:00:18.562 INFO mfdig.server: id=1 cmd=session.claim ok 1.4 ms
+2026-12-05T15:00:18.566 DEBUG mfdig.motion: TX M107 P0
+2026-12-05T15:00:18.568 DEBUG mfdig.motion: RX ok
+2026-12-05T15:00:18.568 INFO mfdig.server: id=2 cmd=io.output ok 2.5 ms
+2026-12-05T15:00:18.573 INFO mfdig.server: client ('192.168.0.229', 59354) disconnected
+2026-12-05T15:00:18.574 INFO mfdig.server: session released by ('192.168.0.229', 59354)
+2026-12-05T15:00:39.724 INFO mfdig: shutting down: relay off, camera closed
+2026-12-05T15:00:39.726 INFO mfdig.node: relay de-energized

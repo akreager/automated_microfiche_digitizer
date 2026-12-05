@@ -1,0 +1,32 @@
+{
+  "roi": [
+    0,
+    0,
+    4056,
+    3040
+  ],
+  "width": 4056,
+  "height": 3040,
+  "format": "rgb888",
+  "t_capture": 1796482968.6456387,
+  "exposure_us": 7986,
+  "gain": 1.0,
+  "frames_discarded": 2,
+  "timestamp_source": "SensorTimestamp",
+  "position": {
+    "x": 93.9,
+    "y": 150.0,
+    "z": 39.17
+  },
+  "z": 39.17,
+  "z_reported": 39.17,
+  "timing": {
+    "t_motion_complete": 1796482968.2586958,
+    "t_settle_end": 1796482968.4586997,
+    "t_exposure_start": 1796482968.6456416,
+    "settle_ms": 200,
+    "move_ms": 663.066238,
+    "capture_after_settle_ms": 8165.000507,
+    "total_ms": 9028.066745
+  }
+}

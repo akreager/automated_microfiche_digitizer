@@ -1,0 +1,117 @@
+# TL-MFDIG-04 R2, PWM sweep attempt 1 (pwm-sweep.py from R1), console output
+# copied from the operator's terminal. Light at M355 S1 P128 since 14:30:38 UTC,
+# blower off, X 93.9 Y 160.2 Z 48. Aborted at 5900 us; no NPZ was saved.
+$ ssh -t pi_3bplus_01 'cd ~/mfdig-hw1-transfer && date -u +%FT%TZ && cat pwm-sweep.py | sudo docker exec -i mfdig-node python3 - pwm50-sweep | tee logs/pwm50-sweep-r2.log; date -u +%FT%TZ'
+2026-12-05T14:30:50Z
+[sudo] password for allen:
+[14:02:48.791855282] [10]  INFO Camera camera_manager.cpp:340 libcamera v0.8.0+rpt20261104
+[14:02:48.832260689] [18]  INFO RPI pipeline_base.cpp:1144 Using configuration file '/usr/share/libcamera/pipeline/rpi/vc4/rpi_apps.yaml'
+[14:02:48.910491825] [18]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/vc4/imx477.json
+[14:02:48.924299789] [18]  INFO Camera camera_manager.cpp:223 Adding camera 'platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477' for pipeline handler rpi/vc4
+[14:02:48.924409320] [18]  INFO RPI vc4.cpp:445 Registered camera platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477 to Unicam device /dev/media0 and ISP device /dev/media1
+[14:02:48.938945927] [10]  INFO Camera camera.cpp:1216 configuring streams: (0) 1014x760-YUV420/sYCC (1) 4056x3040-SBGGR12_CSI2P/RAW
+[14:02:48.939707382] [18]  INFO RPI vc4.cpp:620 Sensor: platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477 - Selected sensor format: 4056x3040-SBGGR12_1X12/RAW - Selected unicam format: 4056x3040-pBCC/RAW
+E   1000 actual    994 frame  85335 mean    97.4 peak  399
+E   1000 actual    994 frame  85335 mean    97.3 peak  400
+E   1000 actual    994 frame 100562 mean    97.4 peak  402
+E   1000 actual    994 frame 100562 mean    97.4 peak  400
+E   1500 actual   1492 frame 101335 mean   146.3 peak  516
+E   1500 actual   1492 frame 101335 mean   146.4 peak  517
+E   1500 actual   1492 frame 101335 mean   146.4 peak  516
+E   1500 actual   1492 frame 101335 mean   146.4 peak  515
+E   2000 actual   1989 frame 102303 mean   195.3 peak  527
+E   2000 actual   1989 frame 102303 mean   195.3 peak  523
+E   2000 actual   1989 frame 102303 mean   195.3 peak  526
+E   2000 actual   1989 frame 102303 mean   195.4 peak  531
+E   2500 actual   2487 frame 100479 mean   244.2 peak  643
+E   2500 actual   2487 frame 100479 mean   244.3 peak  639
+E   2500 actual   2487 frame 100479 mean   244.3 peak  634
+E   2500 actual   2487 frame 100479 mean   244.2 peak  637
+E   3000 actual   2984 frame 102330 mean   293.4 peak  646
+E   3000 actual   2984 frame 102330 mean   292.9 peak  654
+E   3000 actual   2984 frame 102330 mean   293.1 peak  650
+E   3000 actual   2984 frame 102330 mean   293.2 peak  653
+E   3500 actual   3481 frame 103132 mean   342.1 peak  759
+E   3500 actual   3481 frame 103132 mean   342.1 peak  756
+E   3500 actual   3481 frame 103132 mean   342.2 peak  761
+E   3500 actual   3481 frame 103132 mean   342.1 peak  760
+E   4000 actual   3979 frame 101943 mean   390.9 peak  770
+E   4000 actual   3979 frame 101943 mean   391.1 peak  764
+E   4000 actual   3979 frame 101943 mean   391.0 peak  767
+E   4000 actual   3979 frame 101943 mean   391.1 peak  774
+E   4100 actual   4089 frame 101280 mean   402.3 peak  792
+E   4100 actual   4089 frame 101280 mean   401.5 peak  799
+E   4100 actual   4089 frame 101280 mean   402.0 peak  798
+E   4100 actual   4089 frame 101280 mean   402.0 peak  788
+E   4200 actual   4172 frame 102468 mean   410.0 peak  806
+E   4200 actual   4172 frame 102468 mean   410.2 peak  812
+E   4200 actual   4172 frame 102468 mean   410.2 peak  809
+E   4200 actual   4172 frame 102468 mean   410.1 peak  808
+E   4300 actual   4283 frame 102441 mean   421.0 peak  835
+E   4300 actual   4283 frame 102441 mean   421.1 peak  841
+E   4300 actual   4283 frame 102441 mean   421.0 peak  834
+E   4300 actual   4283 frame 102441 mean   421.1 peak  837
+E   4400 actual   4393 frame 102634 mean   432.3 peak  864
+E   4400 actual   4393 frame 102634 mean   431.4 peak  861
+E   4400 actual   4393 frame 102634 mean   432.0 peak  866
+E   4400 actual   4393 frame 102634 mean   431.9 peak  857
+E   4500 actual   4476 frame 102109 mean   440.0 peak  876
+E   4500 actual   4476 frame 102109 mean   440.2 peak  874
+E   4500 actual   4476 frame 102109 mean   440.0 peak  873
+E   4500 actual   4476 frame 102109 mean   440.2 peak  870
+E   4600 actual   4587 frame 102220 mean   450.9 peak  883
+E   4600 actual   4587 frame 102220 mean   451.0 peak  881
+E   4600 actual   4587 frame 102220 mean   451.1 peak  883
+E   4600 actual   4587 frame 102220 mean   451.0 peak  886
+E   4700 actual   4697 frame 102689 mean   462.2 peak  887
+E   4700 actual   4697 frame 102689 mean   461.5 peak  888
+E   4700 actual   4697 frame 102689 mean   461.8 peak  891
+E   4700 actual   4697 frame 102689 mean   461.9 peak  884
+E   4800 actual   4780 frame 100783 mean   469.9 peak  884
+E   4800 actual   4780 frame 100783 mean   470.0 peak  881
+E   4800 actual   4780 frame 100783 mean   470.0 peak  887
+E   4800 actual   4780 frame 100783 mean   470.1 peak  888
+E   4900 actual   4891 frame 103408 mean   480.7 peak  894
+E   4900 actual   4891 frame 103408 mean   480.9 peak  883
+E   4900 actual   4891 frame 103408 mean   481.0 peak  890
+E   4900 actual   4891 frame 103408 mean   480.9 peak  888
+E   5000 actual   4974 frame 101916 mean   488.8 peak  890
+E   5000 actual   4974 frame 101916 mean   488.5 peak  882
+E   5000 actual   4974 frame 101916 mean   489.0 peak  891
+E   5000 actual   4974 frame 101916 mean   489.1 peak  892
+E   5100 actual   5084 frame 101916 mean   499.8 peak  912
+E   5100 actual   5084 frame 101916 mean   500.0 peak  912
+E   5100 actual   5084 frame 101916 mean   500.0 peak  922
+E   5100 actual   5084 frame 101916 mean   499.9 peak  911
+E   5200 actual   5195 frame 102579 mean   510.6 peak  943
+E   5200 actual   5195 frame 102579 mean   510.9 peak  936
+E   5200 actual   5195 frame 102579 mean   510.8 peak  941
+E   5200 actual   5195 frame 102579 mean   511.0 peak  935
+E   5300 actual   5278 frame 101363 mean   518.9 peak  962
+E   5300 actual   5278 frame 101363 mean   518.8 peak  949
+E   5300 actual   5278 frame 101363 mean   519.1 peak  949
+E   5300 actual   5278 frame 101363 mean   519.0 peak  960
+E   5400 actual   5388 frame 101667 mean   529.7 peak  979
+E   5400 actual   5388 frame 101667 mean   529.5 peak  973
+E   5400 actual   5388 frame 101667 mean   529.8 peak  973
+E   5400 actual   5388 frame 101667 mean   529.9 peak  982
+E   5500 actual   5499 frame 100562 mean   539.8 peak  997
+E   5500 actual   5499 frame 100562 mean   540.4 peak 1006
+E   5500 actual   5499 frame 100562 mean   540.7 peak 1004
+E   5500 actual   5499 frame 100562 mean   540.8 peak  997
+E   5600 actual   5582 frame 100700 mean   548.7 peak 1005
+E   5600 actual   5582 frame 100700 mean   548.9 peak 1003
+E   5600 actual   5582 frame 100700 mean   549.0 peak 1001
+E   5600 actual   5582 frame 100700 mean   548.9 peak 1000
+E   5700 actual   5692 frame 102551 mean   559.7 peak 1005
+E   5700 actual   5692 frame 102551 mean   559.8 peak 1009
+E   5700 actual   5692 frame 102551 mean   559.8 peak 1006
+E   5700 actual   5692 frame 102551 mean   560.0 peak 1008
+E   5800 actual   5775 frame 102993 mean   568.5 peak 1001
+E   5800 actual   5775 frame 102993 mean   567.2 peak 1000
+E   5800 actual   5775 frame 102993 mean   568.0 peak 1006
+E   5800 actual   5775 frame 102993 mean   568.0 peak 1006
+Traceback (most recent call last):
+  File "<stdin>", line 59, in <module>
+RuntimeError: ExposureTime 5900 us never applied
+2026-12-05T14:31:56Z

@@ -1,0 +1,630 @@
+2026-12-05T15:00:45.037 DEBUG asyncio: Using selector: EpollSelector
+2026-12-05T15:00:45.718 INFO mfdig.relay: relay on /dev/gpiochip0 line 22, active low, initially off
+2026-12-05T15:00:46.372 INFO mfdig.server: command server listening on ('0.0.0.0', 5555) (21 commands)
+2026-12-05T15:00:59.240 INFO mfdig.server: client ('192.168.0.229', 57746) connected
+2026-12-05T15:00:59.242 INFO mfdig.server: session claimed by ('192.168.0.229', 57746)
+2026-12-05T15:00:59.243 INFO mfdig.server: id=1 cmd=session.claim ok 0.9 ms
+2026-12-05T15:00:59.247 INFO mfdig.node: relay energized; waiting 3.0 s for the controller to boot
+2026-12-05T15:01:04.257 DEBUG mfdig.motion: TX G21
+2026-12-05T15:01:05.782 DEBUG mfdig.motion: RX Testing X connection... OK
+2026-12-05T15:01:05.791 DEBUG mfdig.motion: RX Testing Y connection... OK
+2026-12-05T15:01:05.800 DEBUG mfdig.motion: RX Testing Z connection... OK
+2026-12-05T15:01:06.313 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:06.315 DEBUG mfdig.motion: TX G90
+2026-12-05T15:01:06.330 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:06.331 DEBUG mfdig.motion: TX M115
+2026-12-05T15:01:06.373 DEBUG mfdig.motion: RX FIRMWARE_NAME:Marlin 2.1.2.1 (Dec 16 2023 22:16:45) SOURCE_CODE_URL:github.com/MarlinFirmware/Marlin PROTOCOL_VERSION:1.0 MACHINE_TYPE:Microfiche Digitizer EXTRUDER_COUNT:0 UUID:1f275596-9a20-11ee-b9d1-0242ac120002
+2026-12-05T15:01:06.377 DEBUG mfdig.motion: RX Cap:SERIAL_XON_XOFF:0
+2026-12-05T15:01:06.382 DEBUG mfdig.motion: RX Cap:BINARY_FILE_TRANSFER:0
+2026-12-05T15:01:06.385 DEBUG mfdig.motion: RX Cap:EEPROM:0
+2026-12-05T15:01:06.388 DEBUG mfdig.motion: RX Cap:VOLUMETRIC:0
+2026-12-05T15:01:06.392 DEBUG mfdig.motion: RX Cap:AUTOREPORT_POS:1
+2026-12-05T15:01:06.396 DEBUG mfdig.motion: RX Cap:AUTOREPORT_TEMP:1
+2026-12-05T15:01:06.399 DEBUG mfdig.motion: RX Cap:PROGRESS:0
+2026-12-05T15:01:06.402 DEBUG mfdig.motion: RX Cap:PRINT_JOB:1
+2026-12-05T15:01:06.405 DEBUG mfdig.motion: RX Cap:AUTOLEVEL:0
+2026-12-05T15:01:06.407 DEBUG mfdig.motion: RX Cap:RUNOUT:0
+2026-12-05T15:01:06.410 DEBUG mfdig.motion: RX Cap:Z_PROBE:0
+2026-12-05T15:01:06.413 DEBUG mfdig.motion: RX Cap:LEVELING_DATA:0
+2026-12-05T15:01:06.417 DEBUG mfdig.motion: RX Cap:BUILD_PERCENT:1
+2026-12-05T15:01:06.421 DEBUG mfdig.motion: RX Cap:SOFTWARE_POWER:0
+2026-12-05T15:01:06.425 DEBUG mfdig.motion: RX Cap:TOGGLE_LIGHTS:1
+2026-12-05T15:01:06.430 DEBUG mfdig.motion: RX Cap:CASE_LIGHT_BRIGHTNESS:1
+2026-12-05T15:01:06.434 DEBUG mfdig.motion: RX Cap:EMERGENCY_PARSER:1
+2026-12-05T15:01:06.439 DEBUG mfdig.motion: RX Cap:HOST_ACTION_COMMANDS:1
+2026-12-05T15:01:06.443 DEBUG mfdig.motion: RX Cap:PROMPT_SUPPORT:0
+2026-12-05T15:01:06.446 DEBUG mfdig.motion: RX Cap:SDCARD:1
+2026-12-05T15:01:06.449 DEBUG mfdig.motion: RX Cap:MULTI_VOLUME:0
+2026-12-05T15:01:06.452 DEBUG mfdig.motion: RX Cap:REPEAT:0
+2026-12-05T15:01:06.455 DEBUG mfdig.motion: RX Cap:SD_WRITE:1
+2026-12-05T15:01:06.460 DEBUG mfdig.motion: RX Cap:AUTOREPORT_SD_STATUS:0
+2026-12-05T15:01:06.463 DEBUG mfdig.motion: RX Cap:LONG_FILENAME:0
+2026-12-05T15:01:06.466 DEBUG mfdig.motion: RX Cap:LFN_WRITE:0
+2026-12-05T15:01:06.472 DEBUG mfdig.motion: RX Cap:CUSTOM_FIRMWARE_UPLOAD:0
+2026-12-05T15:01:06.475 DEBUG mfdig.motion: RX Cap:EXTENDED_M20:0
+2026-12-05T15:01:06.480 DEBUG mfdig.motion: RX Cap:THERMAL_PROTECTION:1
+2026-12-05T15:01:06.484 DEBUG mfdig.motion: RX Cap:MOTION_MODES:0
+2026-12-05T15:01:06.486 DEBUG mfdig.motion: RX Cap:ARCS:0
+2026-12-05T15:01:06.489 DEBUG mfdig.motion: RX Cap:BABYSTEPPING:0
+2026-12-05T15:01:06.494 DEBUG mfdig.motion: RX Cap:CHAMBER_TEMPERATURE:0
+2026-12-05T15:01:06.499 DEBUG mfdig.motion: RX Cap:COOLER_TEMPERATURE:0
+2026-12-05T15:01:06.502 DEBUG mfdig.motion: RX Cap:MEATPACK:0
+2026-12-05T15:01:06.505 DEBUG mfdig.motion: RX Cap:CONFIG_EXPORT:0
+2026-12-05T15:01:06.506 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:06.507 INFO mfdig.motion: controller connected: Marlin 2.1.2.1 (Dec 16 2023 22:16:45) (marlin)
+2026-12-05T15:01:06.507 INFO mfdig.server: id=2 cmd=relay.on ok 7260.6 ms
+2026-12-05T15:01:06.519 INFO mfdig.server: client ('192.168.0.229', 57746) disconnected
+2026-12-05T15:01:06.519 INFO mfdig.server: session released by ('192.168.0.229', 57746)
+2026-12-05T15:01:06.594 INFO mfdig.server: client ('192.168.0.229', 58392) connected
+2026-12-05T15:01:06.595 INFO mfdig.server: session claimed by ('192.168.0.229', 58392)
+2026-12-05T15:01:06.595 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T15:01:06.599 DEBUG mfdig.motion: TX M155 S30
+2026-12-05T15:01:06.600 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:06.601 INFO mfdig.server: id=2 cmd=io.output ok 2.2 ms
+2026-12-05T15:01:06.605 INFO mfdig.server: client ('192.168.0.229', 58392) disconnected
+2026-12-05T15:01:06.605 INFO mfdig.server: session released by ('192.168.0.229', 58392)
+2026-12-05T15:01:06.674 INFO mfdig.server: client ('192.168.0.229', 58408) connected
+2026-12-05T15:01:06.676 INFO mfdig.server: session claimed by ('192.168.0.229', 58408)
+2026-12-05T15:01:06.676 INFO mfdig.server: id=1 cmd=session.claim ok 0.7 ms
+2026-12-05T15:01:06.680 DEBUG mfdig.motion: TX G28
+2026-12-05T15:01:06.683 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:08.685 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:08.693 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-5.45 Count X:0 Y:0 Z:-5996
+2026-12-05T15:01:08.694 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:10.685 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:10.693 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-11.41 Count X:0 Y:0 Z:-12538
+2026-12-05T15:01:10.695 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:12.686 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:12.694 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-17.37 Count X:0 Y:0 Z:-19081
+2026-12-05T15:01:12.696 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:14.685 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:14.694 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-23.33 Count X:0 Y:0 Z:-25620
+2026-12-05T15:01:14.695 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:16.686 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:16.694 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-29.29 Count X:0 Y:0 Z:-32163
+2026-12-05T15:01:16.696 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:18.685 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:18.694 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-35.25 Count X:0 Y:0 Z:-38701
+2026-12-05T15:01:18.695 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:20.685 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:20.693 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:1.43 Count X:0 Y:0 Z:1583
+2026-12-05T15:01:20.695 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:22.685 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:22.693 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:-1.63 Count X:0 Y:0 Z:-1788
+2026-12-05T15:01:22.695 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:23.071 DEBUG mfdig.motion: RX Selected home phase 896 too close to endstop trigger phase 808. Pick a different phase for Z
+2026-12-05T15:01:24.685 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:24.693 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:4.31 Count X:0 Y:0 Z:4739
+2026-12-05T15:01:24.695 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:26.685 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:26.695 DEBUG mfdig.motion: RX X:-64.16 Y:-89.62 Z:5.00 Count X:-5984 Y:-8359 Z:5488
+2026-12-05T15:01:26.697 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:28.686 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:28.695 DEBUG mfdig.motion: RX X:0.00 Y:-16.25 Z:5.00 Count X:0 Y:-1530 Z:5488
+2026-12-05T15:01:28.696 DEBUG mfdig.motion: RX S_XYZ:9
+2026-12-05T15:01:29.668 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T15:01:29.669 DEBUG mfdig.motion: RX S_XYZ:0
+2026-12-05T15:01:29.670 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:29.672 DEBUG mfdig.motion: TX M400
+2026-12-05T15:01:29.682 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:29.683 DEBUG mfdig.motion: TX M114
+2026-12-05T15:01:29.695 DEBUG mfdig.motion: RX X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488
+2026-12-05T15:01:29.696 DEBUG mfdig.motion: RX S_XYZ:0
+2026-12-05T15:01:29.697 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:29.699 INFO mfdig.motion: homed; travelling to positions.after_home {'x': 93.9, 'y': 160.2, 'z': 42.7}
+2026-12-05T15:01:29.700 DEBUG mfdig.motion: TX G90
+2026-12-05T15:01:29.703 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:29.704 DEBUG mfdig.motion: TX G1 X93.9 Y160.2 Z42.7 F3000
+2026-12-05T15:01:29.707 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:29.709 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:29.710 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:29.711 DEBUG mfdig.motion: TX M400
+2026-12-05T15:01:31.717 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:31.726 DEBUG mfdig.motion: RX X:13.66 Y:23.29 Z:10.48 Count X:1273 Y:2171 Z:11517
+2026-12-05T15:01:31.728 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:33.717 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:33.727 DEBUG mfdig.motion: RX X:28.51 Y:48.62 Z:16.44 Count X:2653 Y:4527 Z:18059
+2026-12-05T15:01:33.728 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:35.716 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:35.726 DEBUG mfdig.motion: RX X:43.34 Y:73.94 Z:22.40 Count X:4033 Y:6881 Z:24597
+2026-12-05T15:01:35.727 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:36.606 DEBUG mfdig.motion: RX C:23.98 /0.00 @:0
+2026-12-05T15:01:37.716 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:37.726 DEBUG mfdig.motion: RX X:58.18 Y:99.27 Z:28.36 Count X:5414 Y:9237 Z:31139
+2026-12-05T15:01:37.728 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:39.717 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:39.727 DEBUG mfdig.motion: RX X:73.03 Y:124.60 Z:34.32 Count X:6795 Y:11593 Z:37683
+2026-12-05T15:01:39.729 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:41.717 DEBUG mfdig.motion: RX echo:busy: processing
+2026-12-05T15:01:41.727 DEBUG mfdig.motion: RX X:87.87 Y:149.92 Z:40.28 Count X:8176 Y:13948 Z:44222
+2026-12-05T15:01:41.728 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:42.589 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:42.590 DEBUG mfdig.motion: TX M114
+2026-12-05T15:01:42.610 DEBUG mfdig.motion: RX X:93.90 Y:160.20 Z:42.70 Count X:8733 Y:14899 Z:46863
+2026-12-05T15:01:42.612 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:42.613 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:42.614 INFO mfdig.server: id=2 cmd=motion.home ok 35934.8 ms
+2026-12-05T15:01:42.623 INFO mfdig.server: client ('192.168.0.229', 58408) disconnected
+2026-12-05T15:01:42.623 INFO mfdig.server: session released by ('192.168.0.229', 58408)
+2026-12-05T15:01:42.684 INFO mfdig.server: client ('192.168.0.229', 59860) connected
+2026-12-05T15:01:42.686 INFO mfdig.server: session claimed by ('192.168.0.229', 59860)
+2026-12-05T15:01:42.687 INFO mfdig.server: id=1 cmd=session.claim ok 0.9 ms
+2026-12-05T15:01:42.691 DEBUG mfdig.motion: TX G90
+2026-12-05T15:01:42.693 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:42.694 DEBUG mfdig.motion: TX G1 X93.9 Y150 F3000
+2026-12-05T15:01:42.697 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:42.700 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:42.700 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:42.701 DEBUG mfdig.motion: TX M400
+2026-12-05T15:01:43.058 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:43.060 DEBUG mfdig.motion: TX M114
+2026-12-05T15:01:43.071 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:42.70 Count X:8733 Y:13950 Z:46863
+2026-12-05T15:01:43.072 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:43.073 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:43.075 INFO mfdig.server: id=2 cmd=motion.move ok 384.2 ms
+2026-12-05T15:01:43.082 INFO mfdig.server: client ('192.168.0.229', 59860) disconnected
+2026-12-05T15:01:43.082 INFO mfdig.server: session released by ('192.168.0.229', 59860)
+2026-12-05T15:01:43.147 INFO mfdig.server: client ('192.168.0.229', 59876) connected
+2026-12-05T15:01:43.149 INFO mfdig.server: session claimed by ('192.168.0.229', 59876)
+2026-12-05T15:01:43.150 INFO mfdig.server: id=1 cmd=session.claim ok 1.3 ms
+2026-12-05T15:01:43.156 INFO mfdig.server: id=2 cmd=camera.status ok 0.3 ms
+2026-12-05T15:01:43.163 INFO mfdig.server: client ('192.168.0.229', 59876) disconnected
+2026-12-05T15:01:43.163 INFO mfdig.server: session released by ('192.168.0.229', 59876)
+2026-12-05T15:01:51.473 INFO mfdig.server: client ('192.168.0.229', 59882) connected
+2026-12-05T15:01:51.475 INFO mfdig.server: session claimed by ('192.168.0.229', 59882)
+2026-12-05T15:01:51.476 INFO mfdig.server: id=1 cmd=session.claim ok 1.3 ms
+2026-12-05T15:01:51.480 DEBUG mfdig.motion: TX M355 S1 P128
+2026-12-05T15:01:51.486 DEBUG mfdig.motion: RX echo:Case light: 128
+2026-12-05T15:01:51.487 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:51.488 INFO mfdig.server: id=2 cmd=io.backlight ok 7.8 ms
+2026-12-05T15:01:51.493 INFO mfdig.server: client ('192.168.0.229', 59882) disconnected
+2026-12-05T15:01:51.493 INFO mfdig.server: session released by ('192.168.0.229', 59882)
+2026-12-05T15:01:51.605 INFO mfdig.server: client ('192.168.0.229', 59884) connected
+2026-12-05T15:01:51.607 INFO mfdig.server: session claimed by ('192.168.0.229', 59884)
+2026-12-05T15:01:51.608 INFO mfdig.server: id=1 cmd=session.claim ok 1.0 ms
+2026-12-05T15:01:51.613 DEBUG mfdig.motion: TX G90
+2026-12-05T15:01:51.616 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:51.617 DEBUG mfdig.motion: TX G1 Z39.02 F180
+2026-12-05T15:01:51.620 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:51.623 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:51.623 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:51.625 DEBUG mfdig.motion: TX G90
+2026-12-05T15:01:51.626 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:51.627 DEBUG mfdig.motion: TX G1 Z39.22 F180
+2026-12-05T15:01:51.630 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:51.633 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:51.634 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:51.635 DEBUG mfdig.motion: TX M400
+2026-12-05T15:01:53.263 DEBUG mfdig.motion: RX ok
+2026-12-05T15:01:53.264 DEBUG mfdig.motion: TX M114
+2026-12-05T15:01:53.276 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.22 Count X:8733 Y:13950 Z:43044
+2026-12-05T15:01:53.277 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:01:53.278 DEBUG mfdig.motion: RX ok
+[14:33:39.026570679] [10]  INFO Camera camera_manager.cpp:340 libcamera v0.8.0+rpt20261104
+[14:33:39.110430043] [11]  INFO RPI pipeline_base.cpp:1144 Using configuration file '/usr/share/libcamera/pipeline/rpi/vc4/rpi_apps.yaml'
+[14:33:39.156562469] [11]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/vc4/imx477.json
+[14:33:39.172321315] [11]  INFO Camera camera_manager.cpp:223 Adding camera 'platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477' for pipeline handler rpi/vc4
+[14:33:39.172402148] [11]  INFO RPI vc4.cpp:445 Registered camera platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477 to Unicam device /dev/media0 and ISP device /dev/media1
+2026-12-05T15:01:53.437 INFO picamera2.picamera2: Initialization successful.
+2026-12-05T15:01:53.437 INFO picamera2.picamera2: Camera now open.
+2026-12-05T15:01:53.438 DEBUG picamera2.picamera2: <libcamera._libcamera.CameraManager object at 0x7f9c53c8f0>
+2026-12-05T15:01:53.448 DEBUG picamera2.picamera2: Requesting configuration: {'use_case': 'still', 'transform': <libcamera.Transform 'identity'>, 'colour_space': <libcamera.ColorSpace 'sYCC'>, 'buffer_count': 2, 'queue': False, 'main': {'format': 'YUV420', 'size': (4056, 3040), 'preserve_ar': True, 'stride': 4096, 'framesize': 18677760}, 'lores': None, 'raw': {'format': 'SBGGR12_CSI2P', 'size': (4056, 3040), 'stride': 6112, 'framesize': 18580480}, 'controls': {'NoiseReductionMode': <NoiseReductionModeEnum.HighQuality: 2>, 'FrameDurationLimits': (100, 1000000000), 'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 7990, 'AnalogueGain': 1.0, 'ColourGains': (2.543, 2.149)}, 'sensor': {'bit_depth': 12, 'output_size': (4056, 3040)}, 'display': None, 'encode': None}
+2026-12-05T15:01:53.449 INFO picamera2.picamera2: Camera configuration has been adjusted!
+[14:33:39.188535888] [10]  INFO Camera camera.cpp:1216 configuring streams: (0) 4056x3040-YUV420/sYCC (1) 4056x3040-SBGGR12_CSI2P/RAW
+[14:33:39.189303697] [11]  INFO RPI vc4.cpp:620 Sensor: platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477 - Selected sensor format: 4056x3040-SBGGR12_1X12/RAW - Selected unicam format: 4056x3040-pBCC/RAW
+2026-12-05T15:01:53.453 INFO picamera2.picamera2: Configuration successful!
+2026-12-05T15:01:53.454 DEBUG picamera2.picamera2: Final configuration: {'use_case': 'still', 'transform': <libcamera.Transform 'identity'>, 'colour_space': <libcamera.ColorSpace 'sYCC'>, 'buffer_count': 2, 'queue': False, 'main': {'format': 'YUV420', 'size': (4056, 3040), 'preserve_ar': True, 'stride': 4096, 'framesize': 18677760}, 'lores': None, 'raw': {'format': 'SBGGR12_CSI2P', 'size': (4056, 3040), 'stride': 6112, 'framesize': 18580480}, 'controls': {'NoiseReductionMode': <NoiseReductionModeEnum.HighQuality: 2>, 'FrameDurationLimits': (100, 1000000000), 'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 7990, 'AnalogueGain': 1.0, 'ColourGains': (2.543, 2.149)}, 'sensor': {'bit_depth': 12, 'output_size': (4056, 3040)}, 'display': None, 'encode': None}
+2026-12-05T15:01:53.455 DEBUG picamera2.picamera2: Streams: {'main': <libcamera._libcamera.Stream object at 0x7f914b4ef0>, 'lores': None, 'raw': <libcamera._libcamera.Stream object at 0x7f914b40b0>}
+2026-12-05T15:01:53.479 DEBUG picamera2: Allocated 2 buffers for stream 0 with fds [33, 36]
+2026-12-05T15:01:53.504 DEBUG picamera2: Allocated 2 buffers for stream 1 with fds [39, 42]
+2026-12-05T15:01:53.525 INFO picamera2.picamera2: Camera started
+2026-12-05T15:01:53.526 INFO mfdig.camera: camera session opened (picamera2)
+2026-12-05T15:01:54.413 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f9199f8c0>
+2026-12-05T15:01:54.692 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914ec910>
+2026-12-05T15:01:54.968 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914eca50>
+2026-12-05T15:01:55.055 INFO mfdig.focus: focus.step id=2 z=39.2200 move=1651.2 ms motion_complete=52419003042124 settle_end=52419203042124 exposure_start=52420198308000 (+995.3 ms after settle) discarded=2 capture_after_settle=1591.3 ms
+2026-12-05T15:01:55.056 INFO mfdig.server: id=2 cmd=focus.step ok 3443.4 ms
+2026-12-05T15:01:59.105 INFO mfdig.server: client ('192.168.0.229', 59884) disconnected
+2026-12-05T15:01:59.105 INFO mfdig.server: session released by ('192.168.0.229', 59884)
+2026-12-05T15:02:06.608 DEBUG mfdig.motion: RX C:26.44 /0.00 @:0
+2026-12-05T15:02:09.591 INFO mfdig.server: client ('192.168.0.229', 57728) connected
+2026-12-05T15:02:09.593 INFO mfdig.server: session claimed by ('192.168.0.229', 57728)
+2026-12-05T15:02:09.594 INFO mfdig.server: id=1 cmd=session.claim ok 1.2 ms
+2026-12-05T15:02:09.600 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:09.602 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:09.603 DEBUG mfdig.motion: TX G1 Z38.6 F180
+2026-12-05T15:02:09.607 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:09.609 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:09.610 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:09.612 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:09.614 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:09.616 DEBUG mfdig.motion: TX G1 Z38.8 F180
+2026-12-05T15:02:09.618 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:09.621 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:09.622 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:09.624 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:10.221 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:10.222 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:10.250 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:38.80 Count X:8733 Y:13950 Z:42583
+2026-12-05T15:02:10.252 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:10.253 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:10.304 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f9202f5c0>
+2026-12-05T15:02:10.630 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f9202f5c0>
+2026-12-05T15:02:10.955 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f9c589130>
+2026-12-05T15:02:11.281 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f92032140>
+2026-12-05T15:02:11.319 INFO mfdig.focus: focus.step id=2 z=38.8000 move=622.8 ms motion_complete=52435961097905 settle_end=52436161097905 exposure_start=52436411420000 (+250.3 ms after settle) discarded=3 capture_after_settle=897.3 ms
+2026-12-05T15:02:11.320 INFO mfdig.server: id=2 cmd=focus.step ok 1721.3 ms
+2026-12-05T15:02:11.807 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:11.809 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:11.811 DEBUG mfdig.motion: TX G1 Z38.85 F180
+2026-12-05T15:02:11.813 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:11.816 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:11.817 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:11.819 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:11.993 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:11.995 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:12.006 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:38.85 Count X:8733 Y:13950 Z:42638
+2026-12-05T15:02:12.008 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:12.009 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:12.255 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f92032140>
+2026-12-05T15:02:12.579 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f92036350>
+2026-12-05T15:02:12.904 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f92036350>
+2026-12-05T15:02:12.941 INFO mfdig.focus: focus.step id=3 z=38.8500 move=187.6 ms motion_complete=52437733204972 settle_end=52437933204972 exposure_start=52438032731000 (+99.5 ms after settle) discarded=2 capture_after_settle=747.0 ms
+2026-12-05T15:02:12.942 INFO mfdig.server: id=3 cmd=focus.step ok 1135.7 ms
+2026-12-05T15:02:13.344 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:13.369 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:13.370 DEBUG mfdig.motion: TX G1 Z38.9 F180
+2026-12-05T15:02:13.373 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:13.376 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:13.376 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:13.378 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:13.554 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:13.556 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:13.567 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:38.90 Count X:8733 Y:13950 Z:42693
+2026-12-05T15:02:13.569 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:13.570 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:13.877 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914ddb80>
+2026-12-05T15:02:14.202 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914ddb80>
+2026-12-05T15:02:14.527 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f9198fbd0>
+2026-12-05T15:02:14.560 INFO mfdig.focus: focus.step id=4 z=38.9000 move=211.2 ms motion_complete=52439294180978 settle_end=52439494180978 exposure_start=52439654043000 (+159.9 ms after settle) discarded=2 capture_after_settle=804.2 ms
+2026-12-05T15:02:14.560 INFO mfdig.server: id=4 cmd=focus.step ok 1216.4 ms
+2026-12-05T15:02:14.989 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:14.991 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:14.992 DEBUG mfdig.motion: TX G1 Z38.95 F180
+2026-12-05T15:02:14.995 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:14.998 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:14.998 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:15.000 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:15.176 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:15.178 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:15.189 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:38.95 Count X:8733 Y:13950 Z:42748
+2026-12-05T15:02:15.191 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:15.192 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:15.501 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f9198f930>
+2026-12-05T15:02:15.826 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f91a02c30>
+2026-12-05T15:02:16.149 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f9c5aba10>
+2026-12-05T15:02:16.183 INFO mfdig.focus: focus.step id=5 z=38.9500 move=189.3 ms motion_complete=52440916401591 settle_end=52441116401591 exposure_start=52441275353000 (+159.0 ms after settle) discarded=2 capture_after_settle=805.1 ms
+2026-12-05T15:02:16.183 INFO mfdig.server: id=5 cmd=focus.step ok 1195.3 ms
+2026-12-05T15:02:16.652 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:16.654 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:16.655 DEBUG mfdig.motion: TX G1 Z39 F180
+2026-12-05T15:02:16.658 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:16.661 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:16.662 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:16.663 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:16.838 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:16.839 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:16.851 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.00 Count X:8733 Y:13950 Z:42803
+2026-12-05T15:02:16.853 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:16.853 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:16.987 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f9c5abb90>
+2026-12-05T15:02:17.263 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f919c9de0>
+2026-12-05T15:02:17.540 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f919c9de0>
+2026-12-05T15:02:17.556 INFO mfdig.focus: focus.step id=6 z=39.0000 move=187.0 ms motion_complete=52442578054394 settle_end=52442778054394 exposure_start=52442811330000 (+33.3 ms after settle) discarded=2 capture_after_settle=517.4 ms
+2026-12-05T15:02:17.557 INFO mfdig.server: id=6 cmd=focus.step ok 905.0 ms
+2026-12-05T15:02:18.052 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:18.054 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:18.055 DEBUG mfdig.motion: TX G1 Z39.05 F180
+2026-12-05T15:02:18.058 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:18.061 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:18.061 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:18.062 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:18.239 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:18.240 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:18.252 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.05 Count X:8733 Y:13950 Z:42857
+2026-12-05T15:02:18.253 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:18.254 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:18.370 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914d4c30>
+2026-12-05T15:02:18.646 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914d5630>
+2026-12-05T15:02:18.923 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f91a097f0>
+2026-12-05T15:02:19.200 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e30d0>
+2026-12-05T15:02:19.217 INFO mfdig.focus: focus.step id=7 z=39.0500 move=188.4 ms motion_complete=52443978929611 settle_end=52444178929611 exposure_start=52444432643000 (+253.7 ms after settle) discarded=3 capture_after_settle=777.3 ms
+2026-12-05T15:02:19.218 INFO mfdig.server: id=7 cmd=focus.step ok 1166.4 ms
+2026-12-05T15:02:19.622 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:19.623 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:19.624 DEBUG mfdig.motion: TX G1 Z39.1 F180
+2026-12-05T15:02:19.628 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:19.630 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:19.631 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:19.632 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:19.808 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:19.809 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:19.820 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.10 Count X:8733 Y:13950 Z:42912
+2026-12-05T15:02:19.822 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:19.823 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:20.029 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3550>
+2026-12-05T15:02:20.306 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3150>
+2026-12-05T15:02:20.583 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e1b50>
+2026-12-05T15:02:20.600 INFO mfdig.focus: focus.step id=8 z=39.1000 move=186.9 ms motion_complete=52445547398815 settle_end=52445747398815 exposure_start=52445797955000 (+50.6 ms after settle) discarded=2 capture_after_settle=591.4 ms
+2026-12-05T15:02:20.600 INFO mfdig.server: id=8 cmd=focus.step ok 978.9 ms
+2026-12-05T15:02:21.138 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:21.139 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:21.140 DEBUG mfdig.motion: TX G1 Z39.15 F180
+2026-12-05T15:02:21.143 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:21.146 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:21.147 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:21.148 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:21.324 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:21.325 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:21.336 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.15 Count X:8733 Y:13950 Z:42967
+2026-12-05T15:02:21.338 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:21.339 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:21.440 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3250>
+2026-12-05T15:02:21.767 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e34d0>
+2026-12-05T15:02:22.092 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e1750>
+2026-12-05T15:02:22.417 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3550>
+2026-12-05T15:02:22.450 INFO mfdig.focus: focus.step id=9 z=39.1500 move=187.3 ms motion_complete=52447063721553 settle_end=52447263721553 exposure_start=52447589933000 (+326.2 ms after settle) discarded=3 capture_after_settle=925.6 ms
+2026-12-05T15:02:22.451 INFO mfdig.server: id=9 cmd=focus.step ok 1313.8 ms
+2026-12-05T15:02:22.827 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:22.829 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:22.830 DEBUG mfdig.motion: TX G1 Z39.2 F180
+2026-12-05T15:02:22.833 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:22.836 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:22.837 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:22.838 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:23.015 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:23.016 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:23.027 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.20 Count X:8733 Y:13950 Z:43022
+2026-12-05T15:02:23.029 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:23.030 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:23.066 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3550>
+2026-12-05T15:02:23.391 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e34d0>
+2026-12-05T15:02:23.715 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3050>
+2026-12-05T15:02:24.039 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e1b50>
+2026-12-05T15:02:24.073 INFO mfdig.focus: focus.step id=10 z=39.2000 move=189.0 ms motion_complete=52448754450753 settle_end=52448954450753 exposure_start=52449211246000 (+256.8 ms after settle) discarded=3 capture_after_settle=857.2 ms
+2026-12-05T15:02:24.074 INFO mfdig.server: id=10 cmd=focus.step ok 1247.4 ms
+2026-12-05T15:02:24.474 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:24.475 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:24.476 DEBUG mfdig.motion: TX G1 Z39.25 F180
+2026-12-05T15:02:24.479 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:24.482 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:24.483 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:24.484 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:24.661 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:24.662 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:24.673 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.25 Count X:8733 Y:13950 Z:43077
+2026-12-05T15:02:24.677 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:24.678 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:24.690 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3750>
+2026-12-05T15:02:25.013 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e35d0>
+2026-12-05T15:02:25.338 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3350>
+2026-12-05T15:02:25.663 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e1750>
+2026-12-05T15:02:25.696 INFO mfdig.focus: focus.step id=11 z=39.2500 move=188.2 ms motion_complete=52450400408666 settle_end=52450600408666 exposure_start=52450832555000 (+232.1 ms after settle) discarded=3 capture_after_settle=834.6 ms
+2026-12-05T15:02:25.697 INFO mfdig.server: id=11 cmd=focus.step ok 1223.9 ms
+2026-12-05T15:02:26.167 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:26.169 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:26.170 DEBUG mfdig.motion: TX G1 Z39.3 F180
+2026-12-05T15:02:26.172 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:26.175 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:26.176 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:26.177 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:26.354 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:26.355 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:26.376 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.30 Count X:8733 Y:13950 Z:43132
+2026-12-05T15:02:26.378 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:26.379 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:26.636 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3750>
+2026-12-05T15:02:26.961 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e33d0>
+2026-12-05T15:02:27.287 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e36d0>
+2026-12-05T15:02:27.321 INFO mfdig.focus: focus.step id=12 z=39.3000 move=188.4 ms motion_complete=52452093770094 settle_end=52452293770094 exposure_start=52452453868000 (+160.1 ms after settle) discarded=2 capture_after_settle=766.0 ms
+2026-12-05T15:02:27.322 INFO mfdig.server: id=12 cmd=focus.step ok 1155.6 ms
+2026-12-05T15:02:27.716 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:27.718 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:27.719 DEBUG mfdig.motion: TX G1 Z39.35 F180
+2026-12-05T15:02:27.722 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:27.725 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:27.726 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:27.727 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:27.904 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:27.905 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:27.916 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.35 Count X:8733 Y:13950 Z:43187
+2026-12-05T15:02:27.918 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:27.919 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:27.936 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e36d0>
+2026-12-05T15:02:28.260 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3750>
+2026-12-05T15:02:28.584 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e30d0>
+2026-12-05T15:02:28.909 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e35d0>
+2026-12-05T15:02:28.942 INFO mfdig.focus: focus.step id=13 z=39.3500 move=188.6 ms motion_complete=52453643432754 settle_end=52453843432754 exposure_start=52454075176000 (+231.7 ms after settle) discarded=3 capture_after_settle=837.8 ms
+2026-12-05T15:02:28.943 INFO mfdig.server: id=13 cmd=focus.step ok 1227.4 ms
+2026-12-05T15:02:29.337 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:29.339 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:29.340 DEBUG mfdig.motion: TX G1 Z39.4 F180
+2026-12-05T15:02:29.343 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:29.346 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:29.346 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:29.347 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:29.523 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:29.524 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:29.536 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.40 Count X:8733 Y:13950 Z:43242
+2026-12-05T15:02:29.537 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:29.538 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:29.737 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e36d0>
+2026-12-05T15:02:30.014 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e1750>
+2026-12-05T15:02:30.290 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3650>
+2026-12-05T15:02:30.307 INFO mfdig.focus: focus.step id=14 z=39.4000 move=187.2 ms motion_complete=52455262603321 settle_end=52455462603321 exposure_start=52455525821000 (+63.2 ms after settle) discarded=2 capture_after_settle=583.3 ms
+2026-12-05T15:02:30.307 INFO mfdig.server: id=14 cmd=focus.step ok 971.1 ms
+2026-12-05T15:02:30.684 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:30.686 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:30.687 DEBUG mfdig.motion: TX G1 Z39.45 F180
+2026-12-05T15:02:30.690 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:30.693 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:30.693 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:30.694 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:30.871 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:30.872 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:30.884 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.45 Count X:8733 Y:13950 Z:43296
+2026-12-05T15:02:30.886 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:30.887 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:31.119 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e33d0>
+2026-12-05T15:02:31.395 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3350>
+2026-12-05T15:02:31.672 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e1bd0>
+2026-12-05T15:02:31.688 INFO mfdig.focus: focus.step id=15 z=39.4500 move=188.2 ms motion_complete=52456611007174 settle_end=52456811007174 exposure_start=52456891136000 (+80.1 ms after settle) discarded=2 capture_after_settle=616.4 ms
+2026-12-05T15:02:31.689 INFO mfdig.server: id=15 cmd=focus.step ok 1005.2 ms
+2026-12-05T15:02:32.086 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:32.088 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:32.089 DEBUG mfdig.motion: TX G1 Z39.5 F180
+2026-12-05T15:02:32.092 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:32.095 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:32.096 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:32.097 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:32.274 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:32.274 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:32.286 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.50 Count X:8733 Y:13950 Z:43351
+2026-12-05T15:02:32.288 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:32.288 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:32.501 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3750>
+2026-12-05T15:02:32.777 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e35d0>
+2026-12-05T15:02:33.053 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3250>
+2026-12-05T15:02:33.071 INFO mfdig.focus: focus.step id=16 z=39.5000 move=188.1 ms motion_complete=52458013132954 settle_end=52458213132954 exposure_start=52458256451000 (+43.3 ms after settle) discarded=2 capture_after_settle=596.4 ms
+2026-12-05T15:02:33.071 INFO mfdig.server: id=16 cmd=focus.step ok 985.2 ms
+2026-12-05T15:02:33.450 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:33.469 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:33.470 DEBUG mfdig.motion: TX G1 Z39.55 F180
+2026-12-05T15:02:33.490 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:33.493 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:33.494 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:33.495 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:33.672 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:33.673 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:33.685 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.55 Count X:8733 Y:13950 Z:43406
+2026-12-05T15:02:33.686 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:33.687 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:33.883 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e36d0>
+2026-12-05T15:02:34.188 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3650>
+2026-12-05T15:02:34.513 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3450>
+2026-12-05T15:02:34.546 INFO mfdig.focus: focus.step id=17 z=39.5500 move=222.8 ms motion_complete=52459411498852 settle_end=52459611498852 exposure_start=52459707098000 (+95.6 ms after settle) discarded=2 capture_after_settle=673.5 ms
+2026-12-05T15:02:34.547 INFO mfdig.server: id=17 cmd=focus.step ok 1097.4 ms
+2026-12-05T15:02:35.012 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:35.014 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:35.015 DEBUG mfdig.motion: TX G1 Z39.6 F180
+2026-12-05T15:02:35.018 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:35.020 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:35.021 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:35.023 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:35.198 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:35.199 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:35.210 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.60 Count X:8733 Y:13950 Z:43461
+2026-12-05T15:02:35.212 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:35.213 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:35.490 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e33d0>
+2026-12-05T15:02:35.813 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e1bd0>
+2026-12-05T15:02:36.140 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3550>
+2026-12-05T15:02:36.173 INFO mfdig.focus: focus.step id=18 z=39.6000 move=186.9 ms motion_complete=52460937645663 settle_end=52461137645663 exposure_start=52461328411000 (+190.8 ms after settle) discarded=2 capture_after_settle=774.6 ms
+2026-12-05T15:02:36.174 INFO mfdig.server: id=18 cmd=focus.step ok 1162.6 ms
+2026-12-05T15:02:36.506 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:36.507 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:36.508 DEBUG mfdig.motion: TX G1 Z39.65 F180
+2026-12-05T15:02:36.511 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:36.514 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:36.515 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:36.516 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:36.608 DEBUG mfdig.motion: RX C:31.24 /0.00 @:0
+2026-12-05T15:02:36.692 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:36.693 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:36.705 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.65 Count X:8733 Y:13950 Z:43516
+2026-12-05T15:02:36.707 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:36.707 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:36.969 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e1bd0>
+2026-12-05T15:02:37.244 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3250>
+2026-12-05T15:02:37.521 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3150>
+2026-12-05T15:02:37.539 INFO mfdig.focus: focus.step id=19 z=39.6500 move=187.4 ms motion_complete=52462432061502 settle_end=52462632061502 exposure_start=52462779055000 (+147.0 ms after settle) discarded=2 capture_after_settle=646.0 ms
+2026-12-05T15:02:37.540 INFO mfdig.server: id=19 cmd=focus.step ok 1034.1 ms
+2026-12-05T15:02:38.062 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:38.064 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:38.065 DEBUG mfdig.motion: TX G1 Z39.7 F180
+2026-12-05T15:02:38.068 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:38.071 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:38.071 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:38.072 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:38.250 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:38.250 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:38.262 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.70 Count X:8733 Y:13950 Z:43571
+2026-12-05T15:02:38.264 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:38.265 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:38.351 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e36d0>
+2026-12-05T15:02:38.627 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3450>
+2026-12-05T15:02:38.903 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e3050>
+2026-12-05T15:02:39.180 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e33d0>
+2026-12-05T15:02:39.197 INFO mfdig.focus: focus.step id=20 z=39.7000 move=188.2 ms motion_complete=52463989103973 settle_end=52464189103973 exposure_start=52464400366000 (+211.3 ms after settle) discarded=3 capture_after_settle=747.0 ms
+2026-12-05T15:02:39.198 INFO mfdig.server: id=20 cmd=focus.step ok 1135.9 ms
+2026-12-05T15:02:39.593 INFO mfdig.server: client ('192.168.0.229', 57728) disconnected
+2026-12-05T15:02:39.593 INFO mfdig.server: session released by ('192.168.0.229', 57728)
+2026-12-05T15:02:47.581 INFO mfdig.server: client ('192.168.0.229', 51766) connected
+2026-12-05T15:02:47.583 INFO mfdig.server: session claimed by ('192.168.0.229', 51766)
+2026-12-05T15:02:47.584 INFO mfdig.server: id=1 cmd=session.claim ok 1.8 ms
+2026-12-05T15:02:47.596 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:47.601 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:47.603 DEBUG mfdig.motion: TX G1 Z38.97 F180
+2026-12-05T15:02:47.607 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:47.609 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:47.610 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:47.612 DEBUG mfdig.motion: TX G90
+2026-12-05T15:02:47.614 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:47.616 DEBUG mfdig.motion: TX G1 Z39.17 F180
+2026-12-05T15:02:47.618 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:47.621 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:47.622 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:47.623 DEBUG mfdig.motion: TX M400
+2026-12-05T15:02:48.257 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:48.259 DEBUG mfdig.motion: TX M114
+2026-12-05T15:02:48.270 DEBUG mfdig.motion: RX X:93.90 Y:150.00 Z:39.17 Count X:8733 Y:13950 Z:42989
+2026-12-05T15:02:48.272 DEBUG mfdig.motion: RX S_XYZ:5
+2026-12-05T15:02:48.273 DEBUG mfdig.motion: RX ok
+2026-12-05T15:02:48.579 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e37d0>
+2026-12-05T15:02:48.903 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e33d0>
+2026-12-05T15:02:49.229 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e30d0>
+2026-12-05T15:02:56.656 INFO mfdig.focus: focus.step id=2 z=39.1700 move=663.1 ms motion_complete=52473997289445 settle_end=52474197289445 exposure_start=52474384231000 (+186.9 ms after settle) discarded=2 capture_after_settle=8165.0 ms
+2026-12-05T15:02:56.700 INFO mfdig.server: id=2 cmd=focus.step ok 9104.9 ms
+2026-12-05T15:03:06.610 DEBUG mfdig.motion: RX C:34.22 /0.00 @:0
+2026-12-05T15:03:06.629 INFO mfdig.server: client ('192.168.0.229', 51766) disconnected
+2026-12-05T15:03:06.630 INFO mfdig.server: session released by ('192.168.0.229', 51766)
+2026-12-05T15:03:06.752 INFO mfdig.server: client ('192.168.0.229', 50888) connected
+2026-12-05T15:03:06.764 INFO mfdig.server: session claimed by ('192.168.0.229', 50888)
+2026-12-05T15:03:06.765 INFO mfdig.server: id=1 cmd=session.claim ok 4.5 ms
+2026-12-05T15:03:06.780 DEBUG mfdig.motion: TX M355 S0
+2026-12-05T15:03:06.789 DEBUG mfdig.motion: RX echo:Case light: OFF
+2026-12-05T15:03:06.790 DEBUG mfdig.motion: RX ok
+2026-12-05T15:03:06.791 INFO mfdig.server: id=2 cmd=io.backlight ok 16.9 ms
+2026-12-05T15:03:06.797 INFO mfdig.server: client ('192.168.0.229', 50888) disconnected
+2026-12-05T15:03:06.798 INFO mfdig.server: session released by ('192.168.0.229', 50888)
+2026-12-05T15:03:26.651 DEBUG picamera2.picamera2: Execute job: <picamera2.job.Job object at 0x7f914e36d0>
+2026-12-05T15:03:26.945 INFO picamera2.picamera2: Camera stopped
+2026-12-05T15:03:27.190 DEBUG picamera2.picamera2: Camera was not started
+2026-12-05T15:03:27.454 INFO picamera2.picamera2: Camera closed successfully.
+2026-12-05T15:03:27.456 INFO mfdig.camera: camera session closed
+2026-12-05T15:03:36.610 DEBUG mfdig.motion: RX C:30.81 /0.00 @:0
+2026-12-05T15:03:39.706 INFO mfdig.server: client ('192.168.0.229', 47034) connected
+2026-12-05T15:03:39.708 INFO mfdig.server: session claimed by ('192.168.0.229', 47034)
+2026-12-05T15:03:39.709 INFO mfdig.server: id=1 cmd=session.claim ok 1.4 ms
+2026-12-05T15:03:39.716 DEBUG mfdig.motion: TX M155 S0
+2026-12-05T15:03:39.718 DEBUG mfdig.motion: RX ok
+2026-12-05T15:03:39.719 INFO mfdig.server: id=2 cmd=io.output ok 3.5 ms
+2026-12-05T15:03:39.724 INFO mfdig.server: client ('192.168.0.229', 47034) disconnected
+2026-12-05T15:03:39.724 INFO mfdig.server: session released by ('192.168.0.229', 47034)
+2026-12-05T15:03:39.815 INFO mfdig.server: client ('192.168.0.229', 47042) connected
+2026-12-05T15:03:39.816 INFO mfdig.server: session claimed by ('192.168.0.229', 47042)
+2026-12-05T15:03:39.817 INFO mfdig.server: id=1 cmd=session.claim ok 1.5 ms
+2026-12-05T15:03:39.835 INFO mfdig.node: relay de-energized
+2026-12-05T15:03:39.836 INFO mfdig.server: id=2 cmd=relay.off ok 14.1 ms
+2026-12-05T15:03:39.840 INFO mfdig.server: client ('192.168.0.229', 47042) disconnected
+2026-12-05T15:03:39.841 INFO mfdig.server: session released by ('192.168.0.229', 47042)
