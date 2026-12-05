@@ -1,6 +1,6 @@
 # DN-MFDIG-16 — Scan job, dataset and node supervision contract
 
-**Status:** Draft for operator review, 2026-12-05. Proposed. Nothing here is implemented or qualified. The decisions in §2 are the operator's; everything else is a proposal until the operator accepts it and a test log qualifies it.
+**Status:** Proposed. Nothing here is implemented or qualified. The decisions in §2 are the operator's; everything else is a proposal until the operator accepts it and a test log qualifies it.
 
 **Author:** Claude (architect role), from the 2026-12-05 architecture audit and TL-MFDIG-04 R1 and R2.
 
