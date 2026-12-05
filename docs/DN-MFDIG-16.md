@@ -1,0 +1,375 @@
+# DN-MFDIG-16 — Scan job, dataset and node supervision contract
+
+**Status:** Draft for operator review, 2026-12-05. Proposed. Nothing here is implemented or qualified. The decisions in §2 are the operator's; everything else is a proposal until the operator accepts it and a test log qualifies it.
+
+**Author:** Claude (architect role), from the 2026-12-05 architecture audit and TL-MFDIG-04 R1 and R2.
+
+## 1. Purpose and scope
+
+This note defines what passes between the processing server and a capture node for one fiche scan:
+
+- the job the server issues;
+- how the node runs it;
+- what the node stages, and in what layout;
+- how the dataset moves to the server and is acknowledged;
+- how the node supervises the light, the light-bed blower and the controller power while the relay is on.
+
+AGENTS.md requires agents to preserve "the job and dataset contracts". Until this note, neither was written down. The capture-node command socket (`capture-node/agent/server/README.md`) stays the bench and service interface. It is not the production interface for a scan (operator, 2026-12-05).
+
+Out of scope: tile registration, document segmentation and OCR on the server. They consume the dataset defined here and get their own note.
+
+## 2. Operator decisions, 2026-12-05
+
+| # | Decision |
+|---|---|
+| D1 | Capture nodes do minimal or no encoding. All encoding happens on the processing server. Today the server is Allen's workstation; later it is the headless Optiplex, in Docker. Luma or raw is acceptable for the tile payload. |
+| D2 | The node has full control of the light and the light-bed blower. The blower follows a speed curve driven by the TH0 thermistor. The light goes off when the connection to the server is lost. On runaway heat the node cuts the motion controller's power: for example, blower at 255 and TH0 at 55 °C while still climbing. |
+| D3 | The scan job runs on the node. The socket was built only to control the node until the processing server exists. |
+| D4 | The server pulls datasets with rsync over SSH. The node deletes a dataset only after the server acknowledges it. |
+| D5 | Bulk captures stay out of git. |
+| D6 | HW1 stays on Marlin. |
+| D7 | The architect drafts this note. |
+
+## 3. Terms and frames
+
+| Term | Meaning |
+|---|---|
+| Job | One fiche scan, issued by the server and run once by one node. A rescan is a new job that names the earlier one in `retry_of`. Datasets are never merged. |
+| Dataset | Everything one job produces, staged on the node as one directory. `dataset_id` is `<node_id>-<job_id>`. |
+| Tile | One exposure at one commanded position. |
+| Complete | Every planned tile was captured and recorded, and `SHA256SUMS` was written. Only complete datasets are offered for transfer. |
+| Machine frame | Millimetres in the controller's homed coordinates, as `MotionController` reports them. X, Y and Z are machine axes. |
+| Sensor frame | Pixels of the full 4056 × 3040 IMX477 array. Image +x is machine +X and image up is machine +Y on HW1 (TL-MFDIG-04 R1). |
+| Time | UTC ISO 8601 for people, plus `CLOCK_BOOTTIME` nanoseconds where ordering against motion matters (as `focus.step` reports today). |
+
+## 4. Who does what
+
+| Concern | Server | Node |
+|---|---|---|
+| Fiche identity and metadata | Owns it. The operator enters it in the server UI. | Copies it into the dataset unchanged. |
+| Tile plan | Computes an explicit tile list in machine mm from the fiche region, the node's calibration and the overlap. On HW2 the overview image selects tiles (DN-MFDIG-05 §3.3). | Validates every position against its soft limits, then runs the list in order. |
+| Focus | Chooses the focus mode (§6.4). | Measures and applies it. |
+| Light, blower, controller power | Requests a light level for the job. | Owns switching, the blower curve and the cutoffs (§9). |
+| Motion safety | None. | Completion barrier, position check, settle, fault latching, as qualified in TL-MFDIG-04. |
+| Encoding, registration, segmentation, OCR | All of it (D1). | None. |
+| Storage | Keeps datasets immutable as received; writes derived products elsewhere. | Stages, offers complete datasets, deletes after acknowledgement. |
+
+The node never plans a scan and never decides that a fiche is finished. The server never sends G-code and never moves an axis directly (AGENTS.md).
+
+## 5. Channel between server and node
+
+**Proposal:** keep the node's existing framed-JSON TCP protocol as its only control channel. Add a `job.*` and `dataset.*` command group (§10). The processing server becomes the normal session holder, with `server.auth_token` set. The bench CLI stays a service tool on the same channel.
+
+Reasons:
+
+- Sessions, the single-controller lock, events and the disconnect watchdog already exist and passed bench qualification.
+- The watchdog's disconnect signal is exactly the "connection lost to the server" that D2 asks for.
+- One channel means one place to authenticate and one lock model.
+
+Alternative: the node polls a server HTTP API for jobs and posts heartbeats (the September 2025 dashboard sketch in DN-MFDIG-05 §7). That costs new client code on the node and a second definition of link loss. It is listed as open question Q1.
+
+Dataset bytes never travel over the socket. The server pulls them with rsync over SSH (D4, §8).
+
+**Server link.** The link is up while the server holds the session and has sent any request within `link_timeout_s` (placeholder 15 s). The server sends `system.ping` every 5 s when idle. The link is lost on TCP disconnect or timeout. A bench client holding the session counts as the server for this rule.
+
+## 6. Job file (`mfdig.job/1`)
+
+The server sends the job as one JSON object in `job.submit`. The node stores it byte-for-byte as `job.json` in the dataset.
+
+### 6.1 Example
+
+```json
+{
+  "schema": "mfdig.job/1",
+  "job_id": "01JEXAMPLE7Q3K8M2N4P6R8T0V",
+  "created_utc": "2026-12-05T16:00:00Z",
+  "server_id": "workstation-allen",
+  "retry_of": null,
+  "node_id": "hw1",
+  "fiche": {
+    "fiche_id": "GM-PC-1987-03-0142",
+    "title": "Example parts catalog fiche",
+    "polarity": "negative",
+    "orientation_deg": 0,
+    "notes": ""
+  },
+  "region_mm": { "x": [48.8, 139.1], "y": [12.0, 160.0] },
+  "tiles": [
+    { "tile_id": "r000c000", "row": 0, "col": 0, "x": 52.5, "y": 157.3 },
+    { "tile_id": "r000c001", "row": 0, "col": 1, "x": 59.2, "y": 157.3 }
+  ],
+  "order": "as_listed",
+  "focus": { "mode": "plane", "points_xy": [[55.0, 20.0], [130.0, 20.0], [55.0, 150.0], [130.0, 150.0], [93.9, 85.0]],
+             "z_start": 39.2, "window_mm": 0.6, "step_mm": 0.02, "roi": null },
+  "light": { "level": 128 },
+  "camera": { "payload": "raw", "exposure_us": 7990, "analogue_gain": 1.0, "colour_gains": [2.543, 2.149] },
+  "limits": { "max_duration_s": 7200, "max_pause_s": 1800 }
+}
+```
+
+The positions, fiche ID and region above are illustrative, not measured. HW1 X travel is 126 mm, so the 148 mm fiche axis lies along Y.
+
+### 6.2 Fields
+
+| Field | Rule |
+|---|---|
+| `schema` | `mfdig.job/1`. The node rejects an unknown major version. |
+| `job_id` | Server-assigned, unique, sortable by time (ULID proposed). |
+| `node_id` | Must equal the node's `node.id`, or the node rejects the job. |
+| `fiche` | Free metadata owned by the server. `polarity` is `positive`, `negative` or `unknown`; `orientation_deg` is 0, 90, 180 or 270, as on the fixture. |
+| `region_mm` | The viewable fiche area in the machine frame, for the record and for server-side checks. |
+| `tiles` | Explicit positions in the machine frame. `tile_id` is unique within the job. `row` and `col` are optional grid indices for the server's use. |
+| `order` | `as_listed` only in v1. The server chooses serpentine or raster order by listing the tiles that way. |
+| `focus` | See §6.4. |
+| `light.level` | 1–255, through the node's backlight level template. |
+| `camera` | `payload` is `raw` or `y8` (§7.3). Exposure, gain and colour gains are required: machine values have no defaults. The node checks that the exposure is a whole number of PWM periods when its config states a period (§9.6). |
+| `limits` | Job time budget and the longest pause before the job fails. |
+
+### 6.3 Validation at submit
+
+The node rejects a job, with a structured error, if:
+
+- it is already running a job, or holds a staged dataset with the same `job_id`;
+- any tile, focus point or focus window lies outside the soft limits;
+- the free space in staging is below 1.2 × (tile count × payload bytes);
+- a required field is missing or the schema version is unknown;
+- the controller is faulted, or the relay is off and cannot be switched on.
+
+Nothing moves before validation passes.
+
+### 6.4 Focus modes
+
+| Mode | Behaviour | When |
+|---|---|---|
+| `fixed` | One Z for every tile, given in `z_start`. | Only if the corner measurement shows the fiche flat within the focus peak. |
+| `plane` | Before the first tile, run a `focus.step` sweep at each `points_xy`, fit Z = aX + bY + c by least squares, and use the plane for every tile. Record every sweep and the fit residuals. | Proposed default. |
+| `per_tile` | Sweep at every tile. | Fallback; it multiplies scan time. |
+
+Every final Z move approaches from below (`focus.backlash_mm`). The sweep window must exclude the dust plane near Z 40.5 on HW1 (TL-MFDIG-04 finding 4). R2 found the peak at Z 39.169 at Y 150.0 and Z 39.22 at Y 160.2. Two points 10 mm apart cannot show a tilt, but if that 0.05 mm were a tilt it would be about 0.75 mm across 148 mm: wider than the 0.4 mm focus peak. The default stays `plane` until the corner measurement (Q5).
+
+## 7. Dataset
+
+### 7.1 Staging layout on the node
+
+```
+<staging>/
+  active/<dataset_id>/       being written; never pulled
+  ready/<dataset_id>/        complete; the server pulls from here
+  incomplete/<dataset_id>/   failed or aborted; kept for diagnosis, never ingested
+  acks.jsonl                 one line per acknowledged dataset, kept after deletion
+```
+
+`<staging>` is `staging.dir` in the node config, a host bind mount outside the container (DN-MFDIG-12). The move from `active/` to `ready/` is one `rename` after `SHA256SUMS` is written and synced. That rename is the completion signal; there is no marker file.
+
+### 7.2 Dataset contents
+
+| File | Written | Contents |
+|---|---|---|
+| `job.json` | At submit | The job, byte-for-byte as received. |
+| `dataset.json` | At start; rewritten at finish | `mfdig.dataset/1`: state, start and end times, node ID, agent version (git commit and image digest), node-config SHA-256, controller firmware string, camera model and sensor mode, calibration snapshot (§7.5), tile counts, pause log, fault if any. |
+| `tiles/<tile_id>.<ext>` | Per tile | The payload (§7.3). Written to a temporary name, synced, then renamed. |
+| `tiles.jsonl` | Per tile, after its payload is synced | One `mfdig.tile/1` record per line (§7.4). |
+| `focus.jsonl` | During focus | Each sweep: position, Z values, scores, peak, and the fitted plane with residuals. |
+| `telemetry.jsonl` | Throughout | TH0 readings, blower level, light level and state, pause and resume events, link changes. |
+| `SHA256SUMS` | Last | SHA-256 of every other file, in `sha256sum` format. |
+
+Records are append-only JSON lines so that a crash leaves every earlier record readable.
+
+### 7.3 Tile payload (D1)
+
+**Proposal:** `raw`, the Bayer frame exactly as the locked Picamera2 session delivers it, with no conversion on the node.
+
+On HW1 the session already carries a full-size raw stream. TL-MFDIG-04 R2 (`serve-R2-2.log`) shows its format: `SBGGR12_CSI2P` (12-bit packed), 4056 × 3040, stride 6112 bytes, 18 580 480 bytes per frame. The node writes those bytes as `<tile_id>.raw` and records the format in the tile record.
+
+Reasons:
+
+- It is the least work on the Pi: one buffer copy and one file write.
+- The data is linear. DN-MFDIG-15's flat-field correction needs linear data, and the ISP's YUV output is gamma-encoded, sharpened and denoised.
+- The server can correct the lateral colour fringes seen in the R2 tile channel by channel, or use only green.
+
+Cost: about 18.6 MB per tile, against about 12.3 MB for `y8`. A full HW1 fiche (434 tiles at 10 % overlap, from the audit) is about 8.1 GB. Two staged fiches need about 16 GB, which sets the staging card size.
+
+`y8` (the ISP luma plane, 4056 × 3040 bytes) stays selectable for experiments. It is gamma-encoded and processed, so it is not the archival default.
+
+To verify on HW1: that the raw buffer has the recorded stride and packing, the time to write one frame to the staging card, and memory (CS-13 style).
+
+### 7.4 Tile record (`mfdig.tile/1`)
+
+| Field | Content |
+|---|---|
+| `tile_id`, `seq` | From the job; capture order. |
+| `file`, `bytes`, `sha256` | The payload. |
+| `format` | `{kind: "raw", fourcc: "SBGGR12_CSI2P", width, height, stride, bit_depth: 12, bayer: "BGGR"}` or `{kind: "y8", width, height, stride}`. |
+| `commanded` | `{x, y, z}` as sent, in machine mm. |
+| `confirmed` | `{x, y, z}` from the fresh post-completion position report. |
+| `timing` | `t_motion_complete`, `t_settle_end`, `t_exposure_start`, in UTC and boot-time ns. `t_exposure_start` must be later than `t_settle_end`. |
+| `exposure` | Delivered `exposure_us`, `analogue_gain`, `digital_gain`, `colour_gains`, sensor black level, `frames_discarded`. |
+| `light` | Level and the time it last switched on. |
+| `thermal` | Latest TH0 reading with its age, and the blower level. |
+| `focus` | Z used, and its source: `fixed`, `plane` or `sweep` (with peak score). |
+| `metadata` | The camera's per-frame metadata dictionary, unmodified. |
+
+### 7.5 Calibration snapshot
+
+`dataset.json` carries the node calibration in force, each value with its source document and a `measured` or `placeholder` flag: steps/mm per axis, px/mm in X and Y, camera rotation to the machine axes, X and Y lost motion, Z backlash, settle time, the PWM period and line time, soft limits and the focus results. The server's registration uses them as priors. Today several are placeholders (TL-MFDIG-04 finding 7); a dataset must say so rather than hide it.
+
+## 8. Transfer and acknowledgement (D4)
+
+1. The server lists `ready/` with `dataset.list` (or over SSH).
+2. It pulls `ready/<dataset_id>/` with `rsync -a --partial` over SSH, as a read-only account on the node host.
+3. It verifies every line of `SHA256SUMS` and parses `job.json`, `dataset.json` and `tiles.jsonl`.
+4. It moves the dataset into its immutable store and registers it in the database.
+5. It sends `dataset.ack {dataset_id, sums_sha256}`, where `sums_sha256` is the SHA-256 of the `SHA256SUMS` file it verified.
+6. The node checks the hash against its own copy, appends a line to `acks.jsonl`, and deletes the dataset. A mismatch is refused and nothing is deleted.
+
+The node never pushes and never deletes an unacknowledged dataset. Datasets in `incomplete/` are never acknowledged; the operator removes them by hand after diagnosis.
+
+**Server storage.** The server keeps two trees under one configurable data root:
+
+- `datasets/<dataset_id>/`, exactly as received and never modified;
+- `derived/<dataset_id>/`, everything the pipeline makes from it.
+
+On the workstation today the data root can sit beside the repository, for example `~/Documents/mfdig/captures/` next to `~/Documents/mfdig/repo/` (D5). Bench evidence for test logs does not go in the data root. It lives in `~/Documents/mfdig/evidence/<run-id>/`, as AGENTS.md describes.
+
+## 9. Node supervision of light, blower and controller power (D2)
+
+### 9.1 Scope
+
+The supervisor runs whenever the relay is on, whether or not a job runs and whether or not a client is connected. It is the only code that switches the light and the blower. `io.backlight` and `io.output name=led_fan` become requests to it.
+
+### 9.2 Temperature input
+
+- Source on HW1: the TH0 thermistor taped to the LEDs, read by Marlin as the chamber sensor and auto-reported with `M155 S<n>` as `C:<temp> /0.00 @:0` (TL-MFDIG-04 R2). It reads the light bed, not the fiche.
+- Interval: `M155 S2` (placeholder). R2 ran `S30` with no effect on motion.
+- Parsing stays in the Marlin dialect, which gains a temperature line kind. A line arriving during a command must not be taken as that command's reply.
+- HW2 has no equivalent yet under grblHAL (Q4).
+
+### 9.3 Blower curve
+
+The blower level is the larger of:
+
+- a piecewise-linear curve of TH0 in config, with hysteresis; placeholder points: off below 28 °C, a configured minimum running level at 28 °C, 255 at 35 °C;
+- a light-on floor while the light is on; placeholder 255 at level 128 and above.
+
+The floor exists because the curve lags: in R2, 75 s of light at 50 % with the blower off raised TH0 from 24.0 to 34.2 °C. At 50 % with the blower at 255, TH0 settled near 37.7 °C; with it off, TH0 reached 48.9 °C in 6.5 minutes and was still rising 2.3 °C a minute.
+
+The node sends `M106 P0 S<level>` only when the level changes, at most once every 2 s. The minimum running level and any start kick need measuring on the blower (Q3).
+
+### 9.4 Light rules
+
+The light is on only while a job is preparing or capturing, or while a bench client has asked for it. The node turns it off:
+
+- when the server link is lost (D2);
+- at the end of a job, on pause, and on any fault;
+- after `light_idle_s` with no capture (placeholder 60 s);
+- when the latest TH0 reading is older than three report intervals.
+
+After a light-on, the first exposure waits `light_warmup_ms` (placeholder; LED output after switch-on is unmeasured).
+
+### 9.5 Cutoffs
+
+| Condition | Action |
+|---|---|
+| Server link lost | Light off at once. Motion stops (existing watchdog). The blower keeps following its curve until TH0 is below the curve's off point, then stops. A running job pauses. |
+| No TH0 reading for three intervals | Light off, blower 255, query with `M105`. If no reading arrives within 10 s more, drop the relay. Latch `THERMAL_SENSOR`. |
+| Serial link lost with the relay on | Drop the relay: the node can no longer switch the light. Latch `DISCONNECTED`. |
+| Runaway (operator rule): blower commanded 255, TH0 ≥ 55 °C, and TH0 at least 0.2 °C above its value 30 s earlier | Drop the relay, which removes power from the light, blower and motors. Latch `THERMAL_RUNAWAY`. The job fails. |
+| TH0 ≥ 60 °C regardless of trend (proposal) | Same as runaway. |
+
+After a relay drop the node can no longer read TH0, because the SKR reads it. The last reading stays in the latched fault and in `telemetry.jsonl`. Recovery is the operator's: an explicit `relay.on`, then homing. The node never restores power by itself.
+
+Two proposals beyond the operator's rule, for the operator to accept or reject:
+
+- the absolute 60 °C ceiling above, so that a slow climb that stalls briefly cannot slip past the slope test;
+- a hardware thermal cutoff in series with the LED supply. Every rule here depends on the Pi, the serial link and the SKR firmware; a thermostat or thermal fuse on the light bed does not.
+
+### 9.6 Exposure and PWM
+
+On HW1 the case light is PWM-dimmed with a 998 µs period and the sensor floors exposures to 27.6 µs lines (TL-MFDIG-04 R2). The node config gains an optional `illumination.pwm_period_us`. When it is set, the node rejects a job whose delivered exposure is not within one line time of a whole number of periods. For HW2, DN-MFDIG-15 already prefers continuous illumination; with DC drive the field is left unset.
+
+## 10. Commands and events added to the node protocol
+
+| Command | Params | Notes |
+|---|---|---|
+| `job.submit` | `job` | Validates (§6.3) and starts. Returns `dataset_id`. Needs the session. |
+| `job.status` | none | State, tile progress, elapsed time, last fault, pause reason. Read-only. |
+| `job.pause` | none | Finishes the current tile, light off, holds position. |
+| `job.resume` | none | Only from `paused`. Re-confirms position (completion barrier and position check), light on, warm-up, then continues with the next uncaptured tile. |
+| `job.abort` | `reason` | Stops, light off; the dataset moves to `incomplete/`. |
+| `dataset.list` | none | Datasets in `ready/` and `incomplete/`, with sizes and states. |
+| `dataset.ack` | `dataset_id`, `sums_sha256` | §8 step 6. |
+
+| Event | Data |
+|---|---|
+| `job` | State changes and per-tile progress. |
+| `thermal` | TH0, blower level, light state, at each report. |
+| `power` | Relay drops with their cause. |
+
+## 11. Job states
+
+```mermaid
+stateDiagram-v2
+    [*] --> preparing: job.submit, valid
+    [*] --> rejected: job.submit, invalid
+    preparing --> capturing: homed, light on, focus plan made
+    capturing --> paused: link lost, job.pause
+    paused --> capturing: job.resume
+    preparing --> failed: fault, job.abort
+    capturing --> failed: fault, cutoff, job.abort, time budget
+    paused --> failed: max pause, job.abort, fault
+    capturing --> staged: last tile recorded, SHA256SUMS written, moved to ready/
+    staged --> acknowledged: dataset.ack verified
+    acknowledged --> [*]: dataset deleted
+    failed --> [*]: dataset kept in incomplete/
+```
+
+A pause is not a fault: position stays trusted, so resuming needs no rehome. It needs an explicit `job.resume`. In v1 the server sends it only on operator action, never on reconnect by itself.
+
+Motors must stay energized through a pause. Marlin's idle stepper timeout can drop holding current; DN-MFDIG-14 already lists idle Z disable as a concern. Check the HW1 build's timeout. Either disable it for the job (Marlin `M84 S0`, through the dialect) or fail any pause that outlasts it.
+
+On agent start, any dataset left in `active/` moves to `incomplete/` with state `interrupted`. The relay starts off, as today.
+
+## 12. Failure handling
+
+| Event | Light | Motion | Relay | Job | Dataset |
+|---|---|---|---|---|---|
+| Server link lost | Off | Stop | On | Paused | Stays in `active/` |
+| Controller alarm, reset, timeout or position mismatch | Off if the link allows | Latched fault | On | Failed | `incomplete/` |
+| Serial link lost with relay on | Unpowered | None | Off | Failed | `incomplete/` |
+| Temperature sensor stale | Off, then unpowered | Stop | Off if no reading | Failed | `incomplete/` |
+| Thermal runaway or ceiling | Unpowered | None | Off | Failed | `incomplete/` |
+| Camera error, settle violation | Off | Stop | On | Failed | `incomplete/` |
+| Staging write error or disk full | Off | Stop | On | Failed | `incomplete/` |
+| Operator abort | Off | Stop | On | Failed | `incomplete/` |
+| Agent or Pi restart mid-job | Unpowered | None | Off | Failed (`interrupted`) | `incomplete/` |
+
+No row resumes, unlocks or rehomes by itself (AGENTS.md).
+
+## 13. Versioning
+
+- Schema names: `mfdig.job/1`, `mfdig.dataset/1`, `mfdig.tile/1`.
+- Within a major version, fields may be added and readers ignore unknown fields. A breaking change takes a new major.
+- The node rejects unknown job majors; the server refuses datasets of unknown majors.
+- A change to any of these updates the node, the server and this note together (AGENTS.md).
+
+## 14. Effect on current work
+
+- `handoff-still-full-locked.md`: `still.full` should write the §7.3 payload and a JSON sidecar, not a PNG (D1). Viewing images are made on the workstation. The one-shot `capture` stays as the CS-02 bring-up regression.
+- `io.backlight` and `led_fan` become supervisor requests (§9.1). Clients stop switching the blower themselves.
+- `MotionController` gains temperature parsing in the Marlin dialect and a relay drop on serial loss while energized.
+- A new test plan, TP-MFDIG-05 with TL-MFDIG-05, qualifies the job and supervisor: offline first, with the simulators extended to emit scripted TH0 ramps and to inject each §12 failure; then a 3 × 3 vertical slice on HW1.
+
+## 15. Open questions
+
+| ID | Question | Proposal |
+|---|---|---|
+| Q1 | Channel: the socket's `job.*` group, or the node polling a server HTTP API? | Socket (§5). |
+| Q2 | On server-link loss, the operator wrote "turn it off": this note reads that as the light. Should the blower also stop at once? | Light off at once; blower follows its curve until cool (§9.5). |
+| Q3 | Thresholds: report interval, blower curve points, minimum running level, light-on floor, link timeout, light idle and warm-up times, max pause. | Placeholders here; measure on HW1. |
+| Q4 | HW2 temperature source under grblHAL. | Decide with the HW2 backlight and controller I/O map. |
+| Q5 | Default focus mode. | `plane`, pending focus peaks at four corners and the centre. |
+| Q6 | Thermal hold: pause and resume automatically below a lower threshold instead of only cutting off at 55 °C? | Not in v1. The light-on floor should keep TH0 near 38 °C at 50 %. |
+| Q7 | How the server learns the fiche's machine-frame region: fixture stops on HW1, overview camera on HW2. | Fixture measurement on HW1, recorded in the node calibration. |
+| Q8 | Server-side retention and backup of `datasets/`. | Decide with the processing-server design. |
+
+
