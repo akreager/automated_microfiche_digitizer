@@ -62,3 +62,43 @@
   other formats where they better fit the work. Follow `TT-MFDIG-NN` naming,
   pair each test plan with a same-numbered test log, and update `docs/README.md`
   when adding a registered document.
+
+## Commits
+
+- Commit small and often: one logical change per commit, with the tests
+  passing at each one. Commit before switching tasks, before a bench run and
+  before writing a handoff. A failing regression test may go in its own
+  commit just before its fix.
+- Stage files by name. Do not sweep the tree with `git add -A` or
+  `git add .`; drafts and transfer files may be in it.
+- Push or open a pull request only when the operator asks.
+
+## Files outside the repository
+
+The repository lives at `~/Documents/mfdig/repo` on the operator's
+workstation. Its sibling folders hold what git should not:
+
+| Folder | Contents |
+|---|---|
+| `~/Documents/mfdig/handoffs/` | Handoff notes between agents and the operator. |
+| `~/Documents/mfdig/evidence/<run-id>/` | Large test evidence: full tiles, raw frames, image stacks, `.npz` arrays. `<run-id>` matches the run's folder under `assets/images/`, for example `HW1-2026-12-05-TL04-R3`. |
+| `~/Documents/mfdig/captures/` | Scan datasets under the job and dataset contract (DN-MFDIG-16), once scans run. Not for test evidence. |
+| `~/Documents/mfdig/docker_builds/` | Image tarballs for transfer to the Pi. |
+
+- Keep every file over 1 MB out of git. Commit logs, CSVs, configs, scripts,
+  checksums and reference crops up to 1 MB in `assets/images/<run-id>/`.
+- Write a `SHA256SUMS` in each evidence folder and commit a copy of it as
+  `assets/images/<run-id>/SHA256SUMS.evidence`. Test logs cite a large file
+  by its path under `~/Documents/mfdig/evidence/` and its SHA-256.
+- Leave files already in git history where they are.
+
+## Handoffs
+
+- Write handoffs to `~/Documents/mfdig/handoffs/`, never into the repository.
+- When every task in a handoff is done, add a line under its title:
+  `**Completed on:** <UTC date and time>, <commits>`, with a short note of
+  anything left open.
+- If you stop with tasks left, for example a bench run that needs the
+  operator, add a `**Status:**` line there instead: what is done, with
+  commits, and what remains. Replace it with `**Completed on:**` when the
+  rest is done.

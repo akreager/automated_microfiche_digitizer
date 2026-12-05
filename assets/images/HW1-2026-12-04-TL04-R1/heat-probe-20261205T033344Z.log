@@ -1,0 +1,15 @@
+2026-12-05T03:33:44Z
+relay already on (GPIO22 low)
+Powered, no motion, no fan command yet. Blower off, slow or full? (off/slow/full) operator: off
+>>> M105
+ok C:29.61 /0.00 @:0
+>>> M106 P0 S255
+ok
+After M106 P0 S255 (FAN0 header, PC6): did the blower start or speed up? (y/n) operator: y
+>>> M107 P0
+ok
+After M107 P0: did it stop or slow down? (y/n) operator: y
+>>> M17
+ok
+steppers enabled; the FAN1 controller fan (PC7) goes from 64 to 128 within 3 s
+After M17 (no motion): did the blower start or speed up? (y/n) 

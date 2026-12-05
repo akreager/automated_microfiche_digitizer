@@ -1,0 +1,108 @@
+# HW1 capture node: Raspberry Pi 3B+, IMX477 HQ camera, SKR Mini E3 V2.0 with
+# the operator's Marlin 2.1.2.1 build (DN-MFDIG-14).
+#
+# Status: PROPOSED, NOT QUALIFIED. Values marked PLACEHOLDER are not
+# measurements. Replace them with bench results before unattended use, and
+# record the source of each value in TL-MFDIG-04.
+
+node:
+  id: hw1
+
+server:
+  host: 0.0.0.0
+  port: 5555
+  auth_token: null            # set a shared secret to require it in session.claim
+
+controller:
+  dialect: marlin
+  port: /dev/serial/by-id/usb-LeafLabs_Maple-if00   # observed on HW1, 2026-12-03
+  baud: 250000                                      # HW1 Marlin SERIAL_PORT -1
+  connect_settle_s: 2.0
+  command_timeout_s: 10
+  motion_timeout_s: 120
+  home_timeout_s: 180
+  position_tolerance_mm: 0.02   # M114 prints 2 decimals; X/Y step is 1/93 mm
+  outputs:
+    # Keep the light off except while capturing (operator, 2026-12-04): at
+    # 50 % it warms the light bed, fiche and glass within minutes. Clients
+    # send io.backlight on just before capturing and off afterwards; the node
+    # does not enforce this. The case light is off at every controller
+    # power-up, and HW1's Marlin has no EEPROM (M115 Cap:EEPROM:0).
+    # Case light: PC9, the board's HB (bed heater) MOSFET, PWM 0-255 through
+    # M355 P (DN-MFDIG-14).
+    backlight:
+      level: ["M355 S1 P{level}"]  # io.backlight level=1..255; level 0 sends "off"
+      on_level: 128                # 50 %, operator 2026-12-04; also the firmware's
+                                   # CASE_LIGHT_DEFAULT_BRIGHTNESS. R1 used P10.
+      "off": ["M355 S0"]
+    # Blower cooling the LED light bed, on the FAN0 header (PC6). Operator,
+    # 2026-12-04; M106 P0 / M107 P0 started and stopped it on HW1.
+    led_fan:
+      level: ["M106 P0 S{level}"]  # io.output name=led_fan level=1..255
+      on_level: 255
+      "off": ["M107 P0"]
+
+# Soft limits in machine mm, enforced on the node before anything is sent.
+# X, Y: PLACEHOLDER. These are the firmware's configured travel
+# (DN-MFDIG-14), not measured usable camera travel.
+# Z: according to the operator, the lens cannot reach the fiche anywhere in
+# Z travel. Homed Z=0 is about 2 mm from the fiche surface, and the firmware
+# soft endstops are on (operator, 2026-12-04, TL-MFDIG-04 R1). The full
+# firmware range is the safe window. Narrow it to the measured focus window
+# for unattended sweeps.
+limits:
+  x: [0, 126]
+  y: [0, 176]
+  z: [0, 100]
+
+# mm/min. PLACEHOLDER: conservative values under the firmware maxima
+# (X/Y 200 mm/s, Z 3 mm/s = 180 mm/min). Qualify settling at these feeds.
+feeds:
+  jog_xy: 3000
+  jog_z: 180
+  move_xy: 3000
+  move_z: 180
+  max_xy: 6000
+  max_z: 180
+
+# Named machine positions [x, y, z] in mm, checked against limits on load.
+# after_home: where a full motion.home ends (send after_home=false to stay).
+# The operator gave this point as near the first image of the fiche
+# (2026-12-04). TL-MFDIG-04 R1 measured that frame at about X 89.6-98.2,
+# Y 154.1-160.9, with the fiche in focus at Z 39.22.
+positions:
+  after_home: [93.9, 160.2, 42.7]
+
+relay:
+  backend: gpiod
+  chip: gpiochip0
+  line: 22                 # BCM GPIO22
+  active_high: false       # HW1 relay is active-low (capture-node/README.md)
+  boot_delay_s: 3          # PLACEHOLDER: time for USB to enumerate after power-on
+
+focus:
+  backlash_mm: 0.2         # PLACEHOLDER: Z backlash not measured
+  settle_ms: 200           # PLACEHOLDER: settling not qualified
+  discard_frames: 2
+
+camera:
+  backend: auto            # picamera2 when importable, else rpicam-still
+  sensor_size: [4056, 3040]
+  # Locked controls for ROI stills. Required, no defaults. Take a starting
+  # point from an auto-exposed reference still of the backlit fiche:
+  #   rpicam-still -n --metadata - -o /dev/null
+  # and copy ExposureTime, AnalogueGain and ColourGains here.
+  # Measure these on each node. Use an exposure that is a whole number of
+  # case-light PWM periods, or rows band: TL-MFDIG-04 R2 measured a period
+  # of 998 us (1.002 kHz) and a line time of 27.6 us, which the sensor floors
+  # exposures to. For reference, R2 ran HW1 at on_level 128 with 7990 us
+  # (7986 us delivered, 8 periods), gain 1.0 and [2.543, 2.149]. The R1
+  # values (42000 us, gain 4.0, [2.44, 2.30] at P10) saturate at 128.
+  exposure_us: null
+  analogue_gain: null
+  colour_gains: null       # [red, blue]
+  idle_timeout_s: 30
+  default_roi_size: [512, 512]
+
+staging:
+  dir: /captures

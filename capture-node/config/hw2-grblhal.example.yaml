@@ -1,0 +1,53 @@
+# HW2 capture node with grblHAL on the BTT SKR Pico (DN-MFDIG-11).
+#
+# Status: EXAMPLE ONLY. HW2 is not built; every machine value below is a
+# PLACEHOLDER. It exists to show that switching firmware is a config change.
+
+node:
+  id: hw2
+
+server:
+  port: 5555
+
+controller:
+  dialect: grblhal
+  port: /dev/serial/by-id/usb-REPLACE-WITH-HW2-ID    # PLACEHOLDER
+  baud: 115200              # USB CDC; the rate is nominal
+  connect_settle_s: 2.0
+  outputs:
+    backlight:              # PLACEHOLDER: depends on the HW2 board wiring
+      "on": ["M64 P0"]
+      "off": ["M65 P0"]
+
+limits:                     # PLACEHOLDER
+  x: [0, 100]
+  y: [0, 100]
+  z: [0, 20]
+
+feeds:                      # PLACEHOLDER
+  jog_xy: 3000
+  jog_z: 180
+  move_xy: 3000
+  move_z: 180
+  max_xy: 6000
+  max_z: 180
+
+# HW2 power is USB-PD (DN-MFDIG-13), with no node-switched relay decided.
+# The fake relay makes relay.on only open serial and relay.off only close it.
+relay:
+  backend: fake
+  boot_delay_s: 0
+
+focus:
+  backlash_mm: 0.2
+  settle_ms: 200
+  discard_frames: 2
+
+camera:
+  backend: auto
+  exposure_us: null
+  analogue_gain: null
+  colour_gains: null
+
+staging:
+  dir: /captures

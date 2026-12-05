@@ -1,0 +1,10 @@
+Row banding, 8-bit luma row means over sensor columns 1000-2999.
+Relative profile: row mean / 201-row moving average - 1, rows 120-2919, Hann window.
+Amplitude: fundamental sinusoid, percent of the local mean.
+
+cs02_p10_ae: tile mean 143.9 DN; largest 30-45-row component 36.36 rows, 0.751%; median 20-60 rows 0.0066%
+pwm50_ae_z48: tile mean 115.7 DN; largest 30-45-row component 35.90 rows, 0.053%; median 20-60 rows 0.0216%
+
+Locked R1 controls (41 976 us, gain 4.0) at 50% brightness, Z 48:
+  centre 512 x 512 ROI: mean 255.0, 100.0% of pixels >= 254
+  full-frame ROI: mean 209.8, 62.4% of pixels >= 254

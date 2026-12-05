@@ -1,0 +1,7 @@
+2026-12-05T03:30:16Z
+stopping serve, which drops the relay
+Controller unpowered. Is the blower off? (y/n) operator: y
+relay on at 03:30:29; waiting 10 s for USB and Marlin boot
+Powered, no motion, no fan command yet. Blower off, slow or full? (off/slow/full) operator: off
+>>> M105
+Set MARLIN_DEVICE to the HW1 controller (see /dev/serial/by-id/ or /dev/ttyACM*).

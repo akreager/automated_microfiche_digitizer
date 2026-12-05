@@ -44,6 +44,16 @@ That records the as-built state. It does not select HW1's forward firmware, whic
 | Host features | `EMERGENCY_PARSER`, `AUTO_REPORT_POSITION`, `HOST_ACTION_COMMANDS`, host keepalive 2 s |
 | Settings persistence | `EEPROM_SETTINGS` disabled; the compiled configuration is the source of truth |
 
+Added 2026-12-04 from the same branch head and a local clone of it, for the light-bed heat check. The head commit is titled "add chamber thermistor and fan". The operator identified the wiring the same day, and a short probe on HW1 checked the sensor and FAN0 ([TL-MFDIG-04](TL-MFDIG-04.md)).
+
+| Item | Value in branch, with the operator's wiring and the probe result |
+|---|---|
+| Light-bed sensor | `TEMP_SENSOR_CHAMBER 1` (100 kΩ NTC thermistor, Marlin table 1) on `TEMP_CHAMBER_PIN PA0`, the board's TH0 header. The operator states it is a thermistor taped to the lights. M105 reports it as `C:`, and read `C:29.61 /0.00` on 2026-12-05 UTC, so the flashed build includes it. No chamber heater pin is defined, so Marlin only reports the value. `CHAMBER_MAXTEMP 60` stops nothing, and M141 and M191 are absent. |
+| Fan 0 | `FAN_PIN PC6`, the FAN0 header, switched by `M106 P0 S0-255` and `M107 P0`. It drives the blower that cools the LED light bed (operator). On HW1 the blower was off at power-up, started on `M106 P0 S255` and stopped on `M107 P0`. `CHAMBER_FAN` with `CHAMBER_FAN_INDEX 0` is set, but Marlin 2.1.2.1 runs that loop only for a heated chamber, so it never drives the fan. |
+| Fan 1 | `FAN1_PIN PC7`, the FAN1 header, used as the controller fan (`USE_CONTROLLER_FAN`). It drives the motor-driver cooling fan inside the case (operator). It runs at 64 from power-up, at 128 while any stepper is enabled, and at 64 again once the steppers have been off for 60 s. No G-code sets it, because `CONTROLLER_FAN_EDITABLE` (M710) is off. |
+| Other outputs | Case light on `PC9`, the HB (bed heater) MOSFET, default brightness 128 (`CASE_LIGHT_DEFAULT_BRIGHTNESS`, shown as 50 % on the TFT). The HE (hotend heater) MOSFET, `PC8`, is unassigned. |
+| Flashed build | M115 reports a compile time of Dec 16 2023 22:16:45, 17 minutes before that commit, at 22:33:35. M115 cannot show whether the build includes the thermistor and fan changes, because `Cap:CHAMBER_TEMPERATURE` reports a heated chamber only. The M105 reply above shows that it does. |
+
 Assistant observations, not verified on hardware:
 
 - The Z steps/mm value is not a standard lead-screw figure. Confirm that it was measured before treating it as calibrated.

@@ -1,0 +1,1 @@
+"""MFDIG capture-node agent."""

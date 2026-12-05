@@ -47,6 +47,24 @@ On alarm, reset, disconnect, uncertain position or timeout, inhibit capture, mar
 
 Exact signatures and error semantics remain implementation decisions. Keep machine and work coordinates distinct. Use explicit units, scan origin and orientation, and bounded autofocus Z travel.
 
+## Implementation (proposed, offline-tested)
+
+`controller.py` provides `MotionController`, the semantic API the command socket uses: `connect`, `disconnect`, `home`, `move`, `jog`, `wait_idle`, `position`, `stop` and `set_output`. One writer task sends a line, waits for its `ok`, and applies a timeout. Marlin `busy:` keepalives extend the timeout up to the homing limit. Soft limits and feed caps from the node config are checked before anything is sent. The controller tracks homed axes. Alarms, resets, disconnects, timeouts, rejected motion lines and position mismatches latch a fault. Recovery is an explicit home or a relay cycle.
+
+Only `dialects/` emits firmware text:
+
+| Semantic | Marlin (`marlin.py`, HW1) | grblHAL (`grblhal.py`, unqualified) |
+|---|---|---|
+| Init | `G21`, `G90` | Nothing: moves restate modes, and the power-up alarm rejects G-code |
+| Home | `G28` / `G28 Z` | `$H` / `$HZ` |
+| Absolute move | `G90`, then `G1 X.. Z.. F..` | `G21 G90 G53 G1 ... F..` |
+| Jog | `G91`, `G1 Z.. F..`, `G90` | `$J=G21 G91 Z.. F..` |
+| Completion | `M400`, then `M114` | `G4 P0`, then poll `?` until `Idle` |
+| Stop | `M410` (needs `EMERGENCY_PARSER`). Homed state is cleared. | `0x85` and `!`, then `0x18` once `Hold:0` |
+| Outputs | From `controller.outputs` in config | From `controller.outputs` in config |
+
+After the barrier, the node compares the reported position with the commanded target. Marlin's `M114` prints two decimals, so `position_tolerance_mm` defaults to 0.02. `tests/fake_marlin.py` and `tests/fake_grblhal.py` are pty simulators with timed motion. The same test suite runs against both.
+
 ## Settling
 
 Initial operation uses qualified acceleration, velocity and fixed settling delays. Optional Pi-connected accelerometers on camera and fiche assemblies may characterize vibration. Adaptive timing and input shaping are not initial prerequisites.

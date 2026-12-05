@@ -1,0 +1,41 @@
+144 frames, 36 exposures, peak max 1972
+FFT peak 36.36 rows (amp 8.222 %), refined period 36.145 rows
+top short-exposure components: 36.4 rows 8.222 %, 35.9 rows 7.886 %, 36.8 rows 1.775 %, 35.4 rows 1.464 %, 12.1 rows 0.788 %
+fit: T = 998.0 us (1002.0 Hz), k = 1.3170, rms resid 0.0750 %
+line time = T / period = 27.611 us
+E     994  mean    97.1  amp  0.148 %  noise  0.021 %  model  0.530 %
+E    1492  mean   145.9  amp 27.992 %  noise  0.326 %  model 28.038 %
+E    1989  mean   194.5  amp  0.339 %  noise  0.020 %  model  0.463 %
+E    2487  mean   243.6  amp 16.832 %  noise  0.198 %  model 16.817 %
+E    2984  mean   292.2  amp  0.402 %  noise  0.019 %  model  0.441 %
+E    3481  mean   340.9  amp 12.000 %  noise  0.145 %  model 12.010 %
+E    3979  mean   389.7  amp  0.431 %  noise  0.020 %  model  0.430 %
+E    4089  mean   400.6  amp  3.086 %  noise  0.045 %  model  3.076 %
+E    4172  mean   408.6  amp  5.386 %  noise  0.066 %  model  5.383 %
+E    4283  mean   419.6  amp  7.746 %  noise  0.094 %  model  7.748 %
+E    4393  mean   430.5  amp  9.077 %  noise  0.106 %  model  9.074 %
+E    4476  mean   438.6  amp  9.343 %  noise  0.112 %  model  9.337 %
+E    4587  mean   449.5  amp  8.722 %  noise  0.108 %  model  8.707 %
+E    4697  mean   460.1  amp  7.107 %  noise  0.085 %  model  7.099 %
+E    4780  mean   468.3  amp  5.380 %  noise  0.070 %  model  5.374 %
+E    4891  mean   479.3  amp  2.641 %  noise  0.037 %  model  2.623 %
+E    4974  mean   487.4  amp  0.466 %  noise  0.020 %  model  0.423 %
+E    5084  mean   498.3  amp  2.388 %  noise  0.036 %  model  2.400 %
+E    5195  mean   509.1  amp  4.819 %  noise  0.063 %  model  4.844 %
+E    5278  mean   517.4  amp  6.247 %  noise  0.070 %  model  6.242 %
+E    5388  mean   528.0  amp  7.375 %  noise  0.099 %  model  7.376 %
+E    5499  mean   539.0  amp  7.626 %  noise  0.094 %  model  7.604 %
+E    5582  mean   546.7  amp  7.223 %  noise  0.085 %  model  7.176 %
+E    5692  mean   557.9  amp  5.931 %  noise  0.074 %  model  5.900 %
+E    5775  mean   566.1  amp  4.537 %  noise  0.057 %  model  4.502 %
+E    5858  mean   573.9  amp  2.881 %  noise  0.040 %  model  2.842 %
+E    5996  mean   587.9  amp  0.139 %  noise  0.018 %  model  0.176 %
+E    9976  mean   979.9  amp  0.118 %  noise  0.019 %  model  0.053 %
+E   10473  mean  1028.6  amp  4.006 %  noise  0.051 %  model  3.994 %
+E   10998  mean  1080.2  amp  0.174 %  noise  0.017 %  model  0.239 %
+E   11495  mean  1130.0  amp  3.651 %  noise  0.047 %  model  3.634 %
+E   11993  mean  1178.9  amp  0.112 %  noise  0.017 %  model  0.187 %
+E   12490  mean  1228.1  amp  3.361 %  noise  0.046 %  model  3.346 %
+E   12988  mean  1276.7  amp  0.071 %  noise  0.018 %  model  0.142 %
+E   13485  mean  1326.3  amp  3.118 %  noise  0.041 %  model  3.100 %
+E   13955  mean  1372.8  amp  0.238 %  noise  0.018 %  model  0.160 %

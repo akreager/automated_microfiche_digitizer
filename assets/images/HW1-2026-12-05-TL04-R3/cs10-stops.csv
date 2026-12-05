@@ -1,0 +1,11 @@
+m410_utc,trigger,trigger_to_m410_ms,first_ok_after_m410_ms,ok_gap_ms,stopped_cmd,z_after,stall_warning,next_cmd,next_cmd_ms
+21:19:17.438,disconnect,3,1003,3,motion.jog,40.55,no,motion.position,15.6
+21:20:09.301,disconnect,3,1003,3,motion.jog,40.54,no,motion.position,16.1
+21:21:19.701,disconnect,3,1002,2,motion.jog,40.54,no,motion.position,15.7
+21:22:10.229,disconnect,3,1003,2,motion.jog,40.55,no,motion.position,15.2
+21:22:57.867,disconnect,3,1002,2,motion.jog,40.52,no,motion.position,16.2
+21:23:30.338,motion.stop,0,1003,4,motion.jog,6.40,no,motion.position,20.8
+21:23:50.799,motion.stop,1,1003,3,motion.jog,6.39,no,motion.position,13.2
+21:24:04.922,motion.stop,1,1002,2,motion.jog,6.38,no,motion.position,14.0
+21:24:24.506,motion.stop,0,1003,4,motion.jog,6.59,no,motion.position,13.2
+21:24:38.804,motion.stop,2,1002,3,motion.jog,6.38,no,motion.position,13.1

@@ -1,0 +1,27 @@
+$ raw2png.py r3-bl01-x93.9-y150.0-z39.17.raw
+r3-bl01-x93.9-y150.0-z39.17.raw: SBGGR12_CSI2P 4056 x 3040, stride 6112, 18580480 bytes, sha256 matches the sidecar
+exposure 7986 us (requested 7990), analogue gain 1.0, digital gain 1.0004535913467407, colour gains [2.5429999828338623, 2.1489999294281006], frames discarded 3
+black level [256.0, 256.0, 256.0, 256.0] DN, white level 4095 DN
+B  min  267  mean   534.8  max  839  clipped 0 (0.000 %)
+Gb min  280  mean   890.1  max 1591  clipped 0 (0.000 %)
+Gr min  279  mean   891.4  max 1594  clipped 0 (0.000 %)
+R  min  258  mean   498.1  max  798  clipped 0 (0.000 %)
+wrote r3-bl01-x93.9-y150.0-z39.17.png: 4056 x 3040 RGB, values clipped by conversion R 0 G 0 B 0
+$ raw2png.py r3-bl01-x93.9-y150.0-z39.17-b.raw
+r3-bl01-x93.9-y150.0-z39.17-b.raw: SBGGR12_CSI2P 4056 x 3040, stride 6112, 18580480 bytes, sha256 matches the sidecar
+exposure 7986 us (requested 7990), analogue gain 1.0, digital gain 1.0004535913467407, colour gains [2.5429999828338623, 2.1489999294281006], frames discarded 2
+black level [256.0, 256.0, 256.0, 256.0] DN, white level 4095 DN
+B  min  266  mean   534.4  max  842  clipped 0 (0.000 %)
+Gb min  281  mean   889.3  max 1589  clipped 0 (0.000 %)
+Gr min  279  mean   890.7  max 1607  clipped 0 (0.000 %)
+R  min  257  mean   498.1  max  786  clipped 0 (0.000 %)
+wrote r3-bl01-x93.9-y150.0-z39.17-b.png: 4056 x 3040 RGB, values clipped by conversion R 0 G 0 B 0
+$ raw2png.py r3-bl01-x93.9-y150.0-z39.17-c.raw
+r3-bl01-x93.9-y150.0-z39.17-c.raw: SBGGR12_CSI2P 4056 x 3040, stride 6112, 18580480 bytes, sha256 matches the sidecar
+exposure 7986 us (requested 7990), analogue gain 1.0, digital gain 1.0004535913467407, colour gains [2.5429999828338623, 2.1489999294281006], frames discarded 3
+black level [256.0, 256.0, 256.0, 256.0] DN, white level 4095 DN
+B  min  264  mean   534.7  max  838  clipped 0 (0.000 %)
+Gb min  277  mean   890.0  max 1584  clipped 0 (0.000 %)
+Gr min  281  mean   891.3  max 1595  clipped 0 (0.000 %)
+R  min  258  mean   498.1  max  792  clipped 0 (0.000 %)
+wrote r3-bl01-x93.9-y150.0-z39.17-c.png: 4056 x 3040 RGB, values clipped by conversion R 0 G 0 B 0

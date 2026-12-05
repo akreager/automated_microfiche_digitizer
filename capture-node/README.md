@@ -70,7 +70,57 @@ With the motion controller powered on, run this command on the Pi from the direc
 sudo env MARLIN_DEVICE=/dev/serial/by-id/usb-LeafLabs_Maple-if00 ./run-hw1.sh gcode 'M355 S1 P10'
 ```
 
-`S1` switches the light on. Marlin takes brightness on a 0–255 scale, so `P10` requests about 3.9% of the command range. For a nominal 10% setting, use `P26`. [Marlin case light control](https://marlinfw.org/docs/gcode/M355.html)
+The case light defaults to off whenever the controller powers up, including after `relay.on` in the command socket. HW1's build has no EEPROM to keep a setting. The operator wants the light off except while capturing, because it heats the light bed, fiche and glass. Send this line, or `io.backlight on`, just before capturing, and `M355 S0` or `io.backlight off` afterwards. `S1` switches the light on. Marlin takes brightness on a 0–255 scale, so `P10` requests about 3.9% of the command range. For a nominal 10% setting, use `P26`. [Marlin case light control](https://marlinfw.org/docs/gcode/M355.html)
+
+The firmware's own default brightness is 128 (`CASE_LIGHT_DEFAULT_BRIGHTNESS`), which the TFT menu shows as 50 %. The command socket's HW1 config now uses the same value for `io.backlight on`, and `io.backlight level=N` sets any value from 0 to 255. At 50 % the light bed, the fiche and the glass cover become warm to the touch within minutes (operator, 2026-12-04). A blower on the board's FAN0 header cools the LEDs: `io.output name=led_fan state=on` (or `level=N`) runs it, and a thermistor on TH0 reports the light-bed temperature as `C:` in M105. [Pins](../docs/DN-MFDIG-14.md#3-hw1-as-built-motion-firmware-fills-a-repository-gap)
+
+## Command socket
+
+**Status: proposed, not yet run on HW1.** The same image adds a long-running `serve` mode: a TCP command socket for a workstation client such as the autofocus viewer. It switches the GPIO22 relay, homes and jogs, sets the backlight, and returns uncompressed ROI stills taken after a confirmed, settled Z move. `gcode` and `capture` are unchanged. Don't run them while `serve` holds the camera and serial port. [Protocol and commands](agent/server/README.md) · [Bench plan](../docs/TP-MFDIG-04.md)
+
+### Configure
+
+Copy [`config/hw1-marlin.yaml`](config/hw1-marlin.yaml) to the Pi as `node.yaml`. Before the first ROI still, set the locked camera controls. The file explains how to read a starting point from `rpicam-still --metadata`. The soft limits, feeds, backlash and settle time in it are placeholders, not measurements. Switching to grblHAL is a config change: see [`config/hw2-grblhal.example.yaml`](config/hw2-grblhal.example.yaml). `positions.after_home` is where a full `motion.home` ends. In the HW1 file it is the operator's point near the first image of the fiche. Remove it to stay where homing leaves the machine.
+
+`controller.outputs` maps each output name to command lines per state. An output may also give a `level` template, whose `{level}` is replaced by 1–255, and an `on_level` that defines `on`. Level 0 sends the `off` lines. In the HW1 file the backlight is `M355 S1 P{level}` with `on_level: 128` (50 %), so `io.backlight on` and `io.backlight level=128` send the same line. Quote state names such as `"on"` and `"off"`: unquoted, YAML reads them as booleans and the loader refuses them.
+
+### Build and run
+
+Build as above but tag the image `mfdig-capture:node`. Copy `run-node.sh` to the Pi next to `node.yaml`, then start it in the foreground:
+
+```sh
+./run-node.sh
+```
+
+The launcher uses host networking (port 5555) and passes the camera nodes and `/dev/gpiochip0`. The SKR only enumerates on USB after `relay.on` powers it, so the launcher shares the host `/dev` and allows USB serial devices by cgroup rule instead of `--device`. On SIGTERM the agent turns the relay off. The relay starts off, and nothing energizes it automatically.
+
+### Drive it from the workstation
+
+`tools/mfdig-cli.py` needs Python 3 with NumPy and Pillow. Each invocation claims the session for its own connection.
+
+```sh
+tools/mfdig-cli.py --host hw1.local call relay.on
+tools/mfdig-cli.py --host hw1.local call motion.home
+tools/mfdig-cli.py --host hw1.local call io.backlight state=on
+tools/mfdig-cli.py --host hw1.local step --z 12.30 --settle 200 --roi 1772,1264,512,512 --save out.png
+tools/mfdig-cli.py --host hw1.local sweep --z0 11.5 --z1 13.0 --dz 0.05 --save-dir sweep/
+tools/mfdig-cli.py --host hw1.local call still.full path=tile.raw
+tools/mfdig-cli.py --host hw1.local call relay.off
+```
+
+`still.full` leaves `tile.raw` and `tile.json` in the Pi's staging directory. The node does no encoding, so copy both to the workstation and run `tools/raw2png.py tile.raw` for a viewable PNG.
+
+`sweep` prints Z against the variance-of-Laplacian score and a parabola-fit peak. It does not move to the peak. For the bench smoke test, run `tools/hw-smoke.py` inside the container with `docker exec -it mfdig-node python3 /opt/mfdig/tools/hw-smoke.py --z A B C --out /captures/smoke`.
+
+### Develop offline
+
+```sh
+python3 tests/fake_marlin.py        # prints a pty path; or tests/fake_grblhal.py
+python3 -m agent serve --config config/offline-sim.yaml --serial /dev/pts/N
+python3 -m unittest discover -s tests
+```
+
+The tests need NumPy, PyYAML, pyserial and Pillow. They run the same command, controller and focus-sweep tests against both simulators, with a fake camera whose sharpness peaks at a configured Z. `tests/test_hw1.py` opens its pty at 250000 baud. Some Linux hosts reject that rate on a pty (`termios.error: Invalid argument`), so those four tests can fail on a workstation for that reason alone.
 
 ## Design Philosophy
 

@@ -1,0 +1,89 @@
+2026-12-05T14:08:46Z
+usb-LeafLabs_Maple-if00
+FIRMWARE_NAME:Marlin 2.1.2.1 (Dec 16 2023 22:16:45) SOURCE_CODE_URL:github.com/MarlinFirmware/Marlin PROTOCOL_VERSION:1.0 MACHINE_TYPE:Microfiche Digitizer EXTRUDER_COUNT:0 UUID:1f275596-9a20-11ee-b9d1-0242ac120002
+Cap:SERIAL_XON_XOFF:0
+Cap:BINARY_FILE_TRANSFER:0
+Cap:EEPROM:0
+Cap:VOLUMETRIC:0
+Cap:AUTOREPORT_POS:1
+Cap:AUTOREPORT_TEMP:1
+Cap:PROGRESS:0
+Cap:PRINT_JOB:1
+Cap:AUTOLEVEL:0
+Cap:RUNOUT:0
+Cap:Z_PROBE:0
+Cap:LEVELING_DATA:0
+Cap:BUILD_PERCENT:1
+Cap:SOFTWARE_POWER:0
+Cap:TOGGLE_LIGHTS:1
+Cap:CASE_LIGHT_BRIGHTNESS:1
+Cap:EMERGENCY_PARSER:1
+Cap:HOST_ACTION_COMMANDS:1
+Cap:PROMPT_SUPPORT:0
+Cap:SDCARD:1
+Cap:MULTI_VOLUME:0
+Cap:REPEAT:0
+Cap:SD_WRITE:1
+Cap:AUTOREPORT_SD_STATUS:0
+Cap:LONG_FILENAME:0
+Cap:LFN_WRITE:0
+Cap:CUSTOM_FIRMWARE_UPLOAD:0
+Cap:EXTENDED_M20:0
+Cap:THERMAL_PROTECTION:1
+Cap:MOTION_MODES:0
+Cap:ARCS:0
+Cap:BABYSTEPPING:0
+Cap:CHAMBER_TEMPERATURE:0
+Cap:COOLER_TEMPERATURE:0
+Cap:MEATPACK:0
+Cap:CONFIG_EXPORT:0
+ok
+echo:Case light: 128
+ok
+[13:40:52.585851750] [7]  INFO Camera camera_manager.cpp:340 libcamera v0.8.0+rpt20261104
+[13:40:52.621351578] [12]  INFO RPI pipeline_base.cpp:1144 Using configuration file '/usr/share/libcamera/pipeline/rpi/vc4/rpi_apps.yaml'
+[13:40:52.830346389] [12]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/vc4/imx477.json
+[13:40:52.843800405] [12]  INFO Camera camera_manager.cpp:223 Adding camera 'platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477' for pipeline handler rpi/vc4
+[13:40:52.843887228] [12]  INFO RPI vc4.cpp:445 Registered camera platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477 to Unicam device /dev/media0 and ISP device /dev/media1
+Mode selection for 2028:1520:12:P
+    SRGGB10_CSI2P,1332x990/0 - Score: 3456.22
+    SRGGB10_CSI2P,2028x1080/0 - Score: 2083.84
+    SRGGB10_CSI2P,2028x1520/0 - Score: 1000
+    SRGGB10_CSI2P,4056x2160/0 - Score: 1870.84
+    SRGGB10_CSI2P,4056x3040/0 - Score: 1887
+    SRGGB12_CSI2P,1332x990/0 - Score: 2456.22
+    SRGGB12_CSI2P,2028x1080/0 - Score: 1083.84
+    SRGGB12_CSI2P,2028x1520/0 - Score: 0
+    SRGGB12_CSI2P,4056x2160/0 - Score: 870.838
+    SRGGB12_CSI2P,4056x3040/0 - Score: 887
+    SRGGB8,1332x990/0 - Score: 4456.22
+    SRGGB8,2028x1080/0 - Score: 3083.84
+    SRGGB8,2028x1520/0 - Score: 2000
+    SRGGB8,4056x2160/0 - Score: 2870.84
+    SRGGB8,4056x3040/0 - Score: 2887
+[13:40:52.854000892] [7]  INFO Camera camera.cpp:1216 configuring streams: (0) 2028x1520-YUV420/sYCC (1) 2028x1520-SBGGR12_CSI2P/RAW
+[13:40:52.854936774] [12]  INFO RPI vc4.cpp:620 Sensor: platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477 - Selected sensor format: 2028x1520-SBGGR12_1X12/RAW - Selected unicam format: 2028x1520-pBCC/RAW
+Mode selection for 4056:3040:12:P
+    SRGGB10_CSI2P,1332x990/0 - Score: 10552.2
+    SRGGB10_CSI2P,2028x1080/0 - Score: 9179.84
+    SRGGB10_CSI2P,2028x1520/0 - Score: 8096
+    SRGGB10_CSI2P,4056x2160/0 - Score: 2963.84
+    SRGGB10_CSI2P,4056x3040/0 - Score: 1000
+    SRGGB12_CSI2P,1332x990/0 - Score: 9552.22
+    SRGGB12_CSI2P,2028x1080/0 - Score: 8179.84
+    SRGGB12_CSI2P,2028x1520/0 - Score: 7096
+    SRGGB12_CSI2P,4056x2160/0 - Score: 1963.84
+    SRGGB12_CSI2P,4056x3040/0 - Score: 0
+    SRGGB8,1332x990/0 - Score: 11552.2
+    SRGGB8,2028x1080/0 - Score: 10179.8
+    SRGGB8,2028x1520/0 - Score: 9096
+    SRGGB8,4056x2160/0 - Score: 3963.84
+    SRGGB8,4056x3040/0 - Score: 2000
+[13:40:54.953387822] [7]  INFO Camera camera.cpp:1216 configuring streams: (0) 4056x3040-BGR888/sRGB (1) 4056x3040-SBGGR12_CSI2P/RAW
+[13:40:54.956584999] [12]  INFO RPI vc4.cpp:620 Sensor: platform/soc/3f205000.i2c/i2c-11/i2c-10/10-001a imx477 - Selected sensor format: 4056x3040-SBGGR12_1X12/RAW - Selected unicam format: 4056x3040-pBCC/RAW
+Still capture image received
+cs02_r2.png
+echo:Case light: OFF
+ok
+2026-12-05T14:09:18Z
+22: op -- -- | hi // GPIO22 = output
