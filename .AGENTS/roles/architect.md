@@ -1,6 +1,6 @@
 # Role brief: architect
 
-**As of:** 2026-12-06, `main` at `5f4777d` (PR #3 merged).
+**As of:** 2026-12-06, `main` at `d3fd1cd` (PR #3 merged).
 
 ## Project
 

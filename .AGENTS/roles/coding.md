@@ -1,6 +1,6 @@
 # Role brief: coding
 
-**As of:** 2026-12-06, `main` at `5f4777d`. Offline tests: 99 passing (`cd capture-node && python3 -m unittest discover -s tests`).
+**As of:** 2026-12-06, `main` at `d3fd1cd`. At `5f4777d`, 99 offline tests passed (`cd capture-node && python3 -m unittest discover -s tests`).
 
 ## Project
 
