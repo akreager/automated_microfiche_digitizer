@@ -2,6 +2,8 @@
 
 **Status:** In progress. HW1 saved two stationary full-resolution stills on 2026-12-03. In run R2 on 2026-12-05, BL-01 passed with focused raw fine-text tiles, 16 PWM periods (15980 µs) were adopted as the exposure, five-point focus answered DN-MFDIG-16 Q5 with `per_tile`, and a 3 × 3 raw mosaic recorded the HW1 baseline for BL-07. BL-02 to BL-06, and BL-07's finalist comparison and warm repeat, are pending.
 
+**Record update (2026-12-06)** — Allen approved the subsequent `map` plan in the [Q5 decision](DN-MFDIG-16.md#16-answers-from-the-operator). R2 did not qualify that plan.
+
 **Paired plan:** [TP-MFDIG-03](TP-MFDIG-03.md)
 
 ## HW1-2026-12-03 — First stationary captures

@@ -1,6 +1,6 @@
 # DN-MFDIG-16 — Scan job, dataset and node supervision contract
 
-**Status:** Proposed. Nothing here is implemented or qualified. The decisions in §2 are the operator's; everything else is a proposal until the operator accepts it and a test log qualifies it. Revised 2026-12-06 with the results of TL-MFDIG-03 R2 (§17).
+**Status:** Proposed contract. §2 records operator decisions. Allen approved the Q5 focus plan on 2026-12-06 (§16). Implementation and qualification remain pending. §17 records the revision after TL-MFDIG-03 R2.
 
 **Author:** Claude (architect role), from the 2026-12-05 architecture audit, TL-MFDIG-04 R1 and R2, and TL-MFDIG-03 R2.
 
@@ -148,7 +148,7 @@ A focus sweep at a point is two-stage: a coarse sweep over `window_mm` centred o
 |---|---|---|
 | `fixed` | One Z for every tile, given in `z_start`. | Only if every focus peak lies within the tolerance of their mean. Not on HW1. |
 | `plane` | Sweep at each `points_xy`, fit Z = aX + bY + c by least squares, and use the plane for every tile. | Only if the plane residuals stay within the tolerance. Not on HW1. |
-| `map` | Sweep at each `points_xy`, which must form a rectangular grid of at least 2 × 2 covering every tile. Interpolate Z for each tile bilinearly within its grid cell. Record every sweep, and for each interior or edge node the difference between its peak and the value interpolated from its neighbours without it. | Proposed default: a 3 × 3 grid. |
+| `map` | Sweep at each `points_xy`, which must form a rectangular grid of at least 2 × 2 covering every tile. Interpolate Z for each tile bilinearly within its grid cell. Record every sweep, and for each interior or edge node the difference between its peak and the value interpolated from its neighbours without it. | Approved default plan with a 3 × 3 grid after warm-up. Qualification pending. |
 | `per_tile` | Sweep at every tile. | Fallback if `map` fails its own check; it multiplies scan time. |
 
 **Tolerance.** Half the smallest 90 % focus depth, where the 90 % depth is the Z range in which the focus score stays at or above 90 % of its peak. TL-MFDIG-03 R2 measured depths of 150–198 µm at 16 periods and P128, so the tolerance is 75 µm. If a `map` node misses its interpolated value by more than the tolerance, the node runs the job `per_tile` and says so in `dataset.json`.
@@ -408,7 +408,7 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 | Q2 | On server-link loss, the operator wrote "turn it off": this note reads that as the light. Should the blower also stop at once? | Light off at once; blower follows its curve until cool (§9.5). |
 | Q3 | Thresholds: report interval, blower curve points, minimum running level, light-on floor, link timeout, light idle and warm-up times, max pause. | Placeholders here; measure on HW1. |
 | Q4 | HW2 temperature source under grblHAL. | Decide with the HW2 backlight and controller I/O map. |
-| Q5 | Default focus mode. | Revised 2026-12-06: `map` on a 3 × 3 grid, after warm-up (§6.4). TL-MFDIG-03 R2 ruled out `fixed` and `plane`. |
+| Q5 | Default focus mode. | Allen approved `map` on 2026-12-06 (§16) for use on a 3 × 3 grid, after warm-up (§6.4). TL-MFDIG-03 R2 ruled out `fixed` and `plane`. |
 | Q6 | Thermal hold: pause and resume automatically below a lower threshold instead of only cutting off at 55 °C? | Not in v1. The light-on floor should keep TH0 near 38 °C at 50 %. |
 | Q7 | How the server learns the fiche's machine-frame region: fixture stops on HW1, overview camera on HW2. | Fixture measurement on HW1, recorded in the node calibration. Rough frame area recorded 2026-12-06 (§7.5). |
 | Q8 | Server-side retention and backup of `datasets/`. | Decide with the processing-server design. |
@@ -430,11 +430,17 @@ Allen Kreager - 2026-12-05
 | Q7 | Agree with proposal. Considering adding a USB webcam to HW1 to test the overview camera prior to HW2 build. |
 | Q8 | Agree with proposal |
 
+Allen Kreager — 2026-12-06, Q5
+
+> Note that I am approving the `map` focus plan.
+
+Session reuse remains open (Q9).
+
 ## 17. Changes after TL-MFDIG-03 R2, 2026-12-06
 
 TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mosaic on HW1. This revision folds its results in:
 
-- §6.4: `map` focus replaces `plane` as the proposed default, with a tolerance, a leave-one-out check, a warm-up before mapping, and a two-stage sweep. This changes the proposal the operator answered for Q5; it needs his acceptance.
+- §6.4: `map` focus replaces `plane` as the proposed default, with a tolerance, a leave-one-out check, a warm-up before mapping, and a two-stage sweep. This changes the proposal the operator answered for Q5. Allen subsequently accepted the plan on 2026-12-06 (§16).
 - §6.1 and §9.6: the 16-period exposure.
 - §6.3: sweeps stay inside the calibrated focus window.
 - §7.3: tile counts and staging size from the measured scale.

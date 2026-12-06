@@ -43,7 +43,7 @@ From DN-MFDIG-16 §2 (2026-12-05) and later:
 - **D5:** bulk captures stay out of git.
 - **D6:** HW1 stays on Marlin.
 - **Backlight (2026-12-05):** edge-lit dropped. The final A/B is an SK6812 RGBW local patch against a constant-current full panel (DN-MFDIG-15).
-- **Focus (PR #3):** `map` on a 3 × 3 grid after warm-up is the proposed default (DN-MFDIG-16 §6.4).
+- **Focus (PR #3):** `map` on a 3 × 3 grid after warm-up is the default plan approved by Allen on 2026-12-06 (DN-MFDIG-16 §§6.4 and 16). Qualification pending.
 
 ## Where things stand
 
