@@ -63,7 +63,12 @@ def collect(variant):
     (evidence/f'{variant}-pi.sha256').write_bytes(sums)
     hashes={file:digest for digest,file in (line.split() for line in sums.decode().splitlines())}
     require(set(hashes)=={n+'.raw' for n in names},'Pi tile list differs from call log')
-    files=[n+ext for n in names for ext in ('.json','.raw')]
+    scan = subprocess.check_output(SSH+[cd+'(set -e; exe=$(mktemp); '
+        + 'gcc -x c -O2 -o "$exe" -; "$exe" '+name+'-r??c??.raw; rm "$exe")'],
+        input=(HERE/'pixels.c').read_bytes())
+    stats={file:(int(high),int(count)) for file,high,count in (l.split() for l in scan.decode().splitlines())}
+    require(set(stats)==set(hashes),'pixel scan incomplete')
+    files=[n+'.json' for n in names]+[n+'.raw' for n in sorted(selected)]
     seen=set()
     maxima=[]
     proc=subprocess.Popen(SSH+[cd+'tar -cf - '+' '.join(files)],stdout=subprocess.PIPE)
@@ -77,18 +82,19 @@ def collect(variant):
                 path=evidence/file
                 if path.suffix=='.json':
                     path.write_bytes(data)
-                    continue
-                rec=json.loads(path.with_suffix('.json').read_text())
-                fmt=rec['format']
-                require(rec['file']==file and rec['sha256']==hashes[file]==hashlib.sha256(data).hexdigest(),file)
-                require((fmt['width'],fmt['height'],fmt['fourcc'],fmt['stride'])==(4056,3040,'SBGGR12_CSI2P',6112)
-                        and len(data)==rec['bytes']==18580480 and rec['exposure']['buffer_count']==(1 if variant=='V1' else 2),file)
-                if path.stem in selected:
+                    rec=json.loads(data)
+                    fmt=rec['format']
+                    raw=path.with_suffix('.raw').name
+                    require(rec['file']==raw and rec['sha256']==hashes[raw],file)
+                    require((fmt['width'],fmt['height'],fmt['fourcc'],fmt['stride'],fmt['bit_depth'],fmt['packing'])==
+                            (4056,3040,'SBGGR12_CSI2P',6112,12,'CSI2P')
+                            and rec['bytes']==18580480 and rec['exposure']['buffer_count']==(1 if variant=='V1' else 2),file)
+                    maxima.append((raw,*stats[raw]))
+                else:
+                    require(hashes[file]==hashlib.sha256(data).hexdigest(),file)
                     path.write_bytes(data)
                     pixels,_,_=raw2png.load(path)
-                else:
-                    pixels=raw2png.unpack(data,fmt)
-                maxima.append((file,int(pixels.max()),int((pixels==4095).sum())))
+                    require((int(pixels.max()),int((pixels==4095).sum()))==stats[file],file)
         require(proc.wait()==0 and seen==set(files),'incomplete transfer')
     finally:
         proc.stdout.close()
