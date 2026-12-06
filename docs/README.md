@@ -62,7 +62,7 @@ TP-MFDIG-05 and TL-MFDIG-05 are reserved for job and supervisor qualification, i
 | [TP-MFDIG-02](TP-MFDIG-02.md) | HW2 USB-PD Power Qualification | TL-MFDIG-02 | Draft |
 | [TL-MFDIG-02](TL-MFDIG-02.md) | HW2 USB-PD Power Qualification Test Log | TP-MFDIG-02 | Not Started |
 | [TP-MFDIG-03](TP-MFDIG-03.md) | Assembled Capture and Backlight Comparison | TL-MFDIG-03 | Draft, revised 2026-12-05 |
-| [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | In progress. BL-01 passed in R2; 16-period exposure adopted; R2 concluded `per_tile`. See the subsequent [Q5 decision](DN-MFDIG-16.md#16-answers-from-the-operator) approving `map`.  BL-07 HW1 mosaic baseline recorded |
+| [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | In progress. BL-01 passed in R2; 16-period exposure adopted; R2 concluded `per_tile`. See the subsequent [Q5 decision](DN-MFDIG-16.md#16-answers-from-the-operator) approving `map`. BL-07 HW1 mosaic baseline recorded |
 | [TP-MFDIG-04](TP-MFDIG-04.md) | Capture-Node Command Socket Bench Qualification | TL-MFDIG-04 | Draft |
 | [TL-MFDIG-04](TL-MFDIG-04.md) | Capture-Node Command Socket Bench Log | TP-MFDIG-04 | R3 complete. HW1 bench use qualified, CS-11 waived by operator. Finding 2 fixed; `still.full` saves raw tiles under the locked controls |
 
