@@ -1,6 +1,6 @@
 # Role brief: document control
 
-**As of:** 2026-12-06, `main` at `5f4777d`. This role is new.
+**As of:** 2026-12-06, document audit against `ee6a4b1` and subsequent record updates.
 
 ## Project
 
@@ -37,6 +37,10 @@ From the repo root:
 ```sh
 # every registered document exists, and every docs/*.md is registered
 ls docs/*.md
+# Review each missing ID against numbering history and planned assignments
+git grep -hoE "(DN|CR|TP|TL)-MFDIG-[0-9]{2}" -- "*.md" | sort -u | while read id; do
+  test -f "docs/$id.md" || git grep -nF "$id" -- "*.md"
+done
 # links and files that should resolve
 python3 - <<'EOF'
 import re, pathlib
@@ -60,10 +64,6 @@ Links starting with `/` are relative to the repo root, as GitHub reads them. Hea
 
 ## Known items, 2026-12-06
 
-- **Root `README.md`:** the opening paragraph still reports the 2026-12-03 first-capture milestone as current.
-- **`hardware/README.md` "Optical bring-up":** written before TL-MFDIG-04 R2 and R3. It still says Z control is the next step.
-- **TL-MFDIG-03 register line:** it says "Q5 focus answer `per_tile`". DN-MFDIG-16 now proposes `map`. Add a pointer, so readers don't take `per_tile` as the decision.
 - **TP-MFDIG-03 BL-01:** it still says "standalone CSI capture". The pass in TL-MFDIG-03 R2 records the deviation. Whether to change the procedure is the architect's call.
 - **`capture-node/README.md` build section:** it names the 2026-12-03 bring-up release image. Check it still matches how images are built and loaded now.
-- **`docs/DN-MFDIG-09.md`:** the only tracked file with CRLF line endings. It is a historical note, so convert the endings only, in a commit of its own.
 - **These briefs:** check their "as of" lines against the register after each merge.
