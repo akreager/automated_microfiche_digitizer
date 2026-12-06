@@ -1,0 +1,69 @@
+utc,event,detail
+2026-12-06T00:57:22.129,relay,relay energized
+2026-12-06T00:58:00.243,home phase warning,520
+2026-12-06T01:01:20.361,relay,relay de-energized
+2026-12-06T01:14:15.239,relay,relay energized
+2026-12-06T01:14:22.509,TH0 report,M155 S30
+2026-12-06T01:14:22.532,home,G28
+2026-12-06T01:14:27.434,home phase warning,936
+2026-12-06T01:18:57.742,blower on,M106 P0 S255
+2026-12-06T01:18:57.750,light on,M355 S1 P128
+2026-12-06T01:18:59.770,camera,camera session opened (picamera2)
+2026-12-06T01:19:38.463,light off,M355 S0
+2026-12-06T01:19:38.474,blower off,M107 P0
+2026-12-06T01:20:07.858,camera,camera session closed
+2026-12-06T01:29:02.516,relay,relay off
+2026-12-06T01:29:02.518,relay,relay de-energized
+2026-12-06T01:29:08.253,relay,"relay on /dev/gpiochip0 line 22, active low, initially off"
+2026-12-06T01:29:42.399,relay,relay energized
+2026-12-06T01:29:49.672,TH0 report,M155 S30
+2026-12-06T01:29:49.693,home,G28
+2026-12-06T01:30:06.112,home phase warning,824
+2026-12-06T01:32:25.715,blower on,M106 P0 S255
+2026-12-06T01:32:25.726,light on,M355 S1 P128
+2026-12-06T01:32:27.816,camera,camera session opened (picamera2)
+2026-12-06T01:32:34.276,light off,M355 S0
+2026-12-06T01:32:34.287,blower off,M107 P0
+2026-12-06T01:33:03.636,camera,camera session closed
+2026-12-06T01:35:39.238,blower on,M106 P0 S255
+2026-12-06T01:35:39.245,light on,M355 S1 P128
+2026-12-06T01:35:39.880,camera,camera session opened (picamera2)
+2026-12-06T01:36:17.901,light off,M355 S0
+2026-12-06T01:36:17.927,blower off,M107 P0
+2026-12-06T01:36:44.948,camera,camera session closed
+2026-12-06T01:47:23.174,blower on,M106 P0 S255
+2026-12-06T01:47:23.181,light on,M355 S1 P128
+2026-12-06T01:47:26.050,camera,camera session opened (picamera2)
+2026-12-06T01:53:53.215,light off,M355 S0
+2026-12-06T01:53:53.232,blower off,M107 P0
+2026-12-06T01:54:22.658,camera,camera session closed
+2026-12-06T01:54:52.892,blower on,M106 P0 S255
+2026-12-06T01:54:52.898,light on,M355 S1 P128
+2026-12-06T01:54:55.135,camera,camera session opened (picamera2)
+2026-12-06T01:56:20.283,light off,M355 S0
+2026-12-06T01:56:20.294,blower off,M107 P0
+2026-12-06T01:56:49.622,camera,camera session closed
+2026-12-06T01:57:05.237,blower on,M106 P0 S255
+2026-12-06T01:57:05.249,light on,M355 S1 P128
+2026-12-06T01:57:07.598,camera,camera session opened (picamera2)
+2026-12-06T02:01:06.070,light off,M355 S0
+2026-12-06T02:01:06.082,blower off,M107 P0
+2026-12-06T02:01:36.097,camera,camera session closed
+2026-12-06T02:01:49.723,blower on,M106 P0 S255
+2026-12-06T02:01:49.730,light on,M355 S1 P128
+2026-12-06T02:01:50.989,camera,camera session opened (picamera2)
+2026-12-06T02:02:38.589,home,G28
+2026-12-06T02:02:55.094,home phase warning,200
+2026-12-06T02:03:08.776,camera,camera session closed
+2026-12-06T02:03:16.912,camera,camera session opened (picamera2)
+2026-12-06T02:04:02.574,home,G28
+2026-12-06T02:04:19.106,home phase warning,24
+2026-12-06T02:04:32.628,camera,camera session closed
+2026-12-06T02:04:40.897,camera,camera session opened (picamera2)
+2026-12-06T02:05:29.148,light off,M355 S0
+2026-12-06T02:05:29.161,blower off,M107 P0
+2026-12-06T02:05:59.457,camera,camera session closed
+2026-12-06T02:09:02.466,light off,M355 S0
+2026-12-06T02:09:02.492,blower off,M107 P0
+2026-12-06T02:09:02.512,TH0 report,M155 S0
+2026-12-06T02:09:02.521,relay,relay de-energized

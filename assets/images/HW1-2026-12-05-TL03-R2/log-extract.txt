@@ -1,0 +1,10 @@
+107 TH0 reports, 2026-12-06T01:14:52.533 to 2026-12-06T02:08:49.806; 68 events
+light 01:18:57.750 to 01:19:38.463 UTC (  40.7 s); TH0 last report before on 23.09 C, before off 26.69 C
+light 01:32:25.726 to 01:32:34.276 UTC (   8.5 s); TH0 last report before on 23.53 C, before off 23.53 C
+light 01:35:39.245 to 01:36:17.901 UTC (  38.7 s); TH0 last report before on 23.87 C, before off 25.2 C
+light 01:47:23.181 to 01:53:53.215 UTC ( 390.0 s); TH0 last report before on 24.18 C, before off 35.12 C
+light 01:54:52.898 to 01:56:20.283 UTC (  87.4 s); TH0 last report before on 32.21 C, before off 34.79 C
+light 01:57:05.249 to 02:01:06.070 UTC ( 240.8 s); TH0 last report before on 33.0 C, before off 35.69 C
+light 02:01:49.730 to 02:05:29.148 UTC ( 219.4 s); TH0 last report before on 35.0 C, before off 35.79 C
+light on in total 1025.6 s; TH0 range 22.92-35.79 C
+homes 4, Z home-phase warnings 5 (trigger phases 520, 936, 824, 200, 24)

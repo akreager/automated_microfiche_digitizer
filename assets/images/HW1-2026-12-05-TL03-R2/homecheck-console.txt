@@ -1,0 +1,203 @@
+02:01:49.717 session.claim {} -> ok (8 ms)
+02:01:49.725 io.output {'name': 'led_fan', 'state': 'on'} -> ok (8 ms)
+02:01:49.733 io.backlight {'state': 'on'} -> ok (11 ms)
+LIGHT ON at 02:01:49.744
+02:01:49.744 motion.move {'x': 93.9, 'y': 150.0} -> ok (391 ms)
+02:01:50.135 focus.step {'z': 39.04} -> ok (2615 ms)
+    z=39.0400 score=37.08
+02:01:53.019 focus.step {'z': 39.06} -> ok (1346 ms)
+    z=39.0600 score=39.54
+02:01:54.571 focus.step {'z': 39.08} -> ok (1605 ms)
+    z=39.0800 score=41.97
+02:01:56.381 focus.step {'z': 39.1} -> ok (1703 ms)
+    z=39.1000 score=47.86
+02:01:58.288 focus.step {'z': 39.12} -> ok (1103 ms)
+    z=39.1200 score=50.40
+02:01:59.592 focus.step {'z': 39.14} -> ok (1233 ms)
+    z=39.1400 score=57.12
+02:02:01.007 focus.step {'z': 39.16} -> ok (1168 ms)
+    z=39.1600 score=63.84
+02:02:02.380 focus.step {'z': 39.18} -> ok (1221 ms)
+    z=39.1800 score=74.26
+02:02:03.798 focus.step {'z': 39.2} -> ok (1422 ms)
+    z=39.2000 score=88.05
+02:02:05.395 focus.step {'z': 39.22} -> ok (1499 ms)
+    z=39.2200 score=99.93
+02:02:07.060 focus.step {'z': 39.24} -> ok (1401 ms)
+    z=39.2400 score=109.63
+02:02:08.661 focus.step {'z': 39.26} -> ok (1503 ms)
+    z=39.2600 score=126.45
+02:02:10.365 focus.step {'z': 39.28} -> ok (1343 ms)
+    z=39.2800 score=136.45
+02:02:11.911 focus.step {'z': 39.3} -> ok (1446 ms)
+    z=39.3000 score=146.34
+02:02:13.554 focus.step {'z': 39.32} -> ok (1243 ms)
+    z=39.3200 score=157.00
+02:02:14.997 focus.step {'z': 39.34} -> ok (1414 ms)
+    z=39.3400 score=167.57
+02:02:16.601 focus.step {'z': 39.36} -> ok (1570 ms)
+    z=39.3600 score=176.76
+02:02:18.370 focus.step {'z': 39.38} -> ok (1118 ms)
+    z=39.3800 score=175.08
+02:02:19.687 focus.step {'z': 39.4} -> ok (1292 ms)
+    z=39.4000 score=179.23
+02:02:21.177 focus.step {'z': 39.42} -> ok (1058 ms)
+    z=39.4200 score=175.47
+02:02:22.433 focus.step {'z': 39.44} -> ok (1242 ms)
+    z=39.4400 score=175.28
+02:02:23.871 focus.step {'z': 39.46} -> ok (1429 ms)
+    z=39.4600 score=176.14
+02:02:25.492 focus.step {'z': 39.48} -> ok (1180 ms)
+    z=39.4800 score=157.16
+02:02:26.870 focus.step {'z': 39.5} -> ok (1237 ms)
+    z=39.5000 score=157.72
+02:02:28.301 focus.step {'z': 39.52} -> ok (1101 ms)
+    z=39.5200 score=152.81
+02:02:29.556 focus.step {'z': 39.54} -> ok (1401 ms)
+    z=39.5400 score=142.80
+02:02:31.132 focus.step {'z': 39.56} -> ok (1178 ms)
+    z=39.5600 score=129.22
+02:02:32.503 focus.step {'z': 39.58} -> ok (1159 ms)
+    z=39.5800 score=114.79
+02:02:33.855 focus.step {'z': 39.6} -> ok (1484 ms)
+    z=39.6000 score=110.19
+02:02:35.529 focus.step {'z': 39.62} -> ok (1467 ms)
+    z=39.6200 score=99.12
+02:02:37.185 focus.step {'z': 39.64} -> ok (1209 ms)
+    z=39.6400 score=81.76
+homecheck 0: best 39.4, parabola 39.392732787368296
+02:02:38.586 motion.home {} -> ok (36066 ms)
+{"position": {"x": 93.9, "y": 160.2, "z": 42.7}, "homed": ["x", "y", "z"], "complete": true, "t_complete": 1796522594.6189408, "after_home": [93.9, 160.2, 42.7]}
+02:03:14.653 motion.move {'x': 93.9, 'y': 150.0} -> ok (390 ms)
+02:03:15.043 focus.step {'z': 39.04} -> ok (3569 ms)
+    z=39.0400 score=44.10
+02:03:18.768 focus.step {'z': 39.06} -> ok (1444 ms)
+    z=39.0600 score=47.52
+02:03:20.400 focus.step {'z': 39.08} -> ok (1578 ms)
+    z=39.0800 score=55.10
+02:03:22.183 focus.step {'z': 39.1} -> ok (1145 ms)
+    z=39.1000 score=60.51
+02:03:23.529 focus.step {'z': 39.12} -> ok (1201 ms)
+    z=39.1200 score=66.53
+02:03:24.932 focus.step {'z': 39.14} -> ok (1191 ms)
+    z=39.1400 score=79.44
+02:03:26.287 focus.step {'z': 39.16} -> ok (1217 ms)
+    z=39.1600 score=88.43
+02:03:27.704 focus.step {'z': 39.18} -> ok (1507 ms)
+    z=39.1800 score=99.81
+02:03:29.409 focus.step {'z': 39.2} -> ok (1081 ms)
+    z=39.2000 score=111.13
+02:03:30.693 focus.step {'z': 39.22} -> ok (1268 ms)
+    z=39.2200 score=124.64
+02:03:32.160 focus.step {'z': 39.24} -> ok (1137 ms)
+    z=39.2400 score=130.47
+02:03:33.500 focus.step {'z': 39.26} -> ok (1232 ms)
+    z=39.2600 score=147.13
+02:03:34.924 focus.step {'z': 39.28} -> ok (1260 ms)
+    z=39.2800 score=152.36
+02:03:36.379 focus.step {'z': 39.3} -> ok (1416 ms)
+    z=39.3000 score=164.38
+02:03:37.984 focus.step {'z': 39.32} -> ok (1162 ms)
+    z=39.3200 score=155.05
+02:03:39.316 focus.step {'z': 39.34} -> ok (1311 ms)
+    z=39.3400 score=164.03
+02:03:40.756 focus.step {'z': 39.36} -> ok (1249 ms)
+    z=39.3600 score=163.56
+02:03:42.231 focus.step {'z': 39.38} -> ok (1128 ms)
+    z=39.3800 score=158.04
+02:03:43.555 focus.step {'z': 39.4} -> ok (1193 ms)
+    z=39.4000 score=165.40
+02:03:44.946 focus.step {'z': 39.42} -> ok (1436 ms)
+    z=39.4200 score=160.66
+02:03:46.547 focus.step {'z': 39.44} -> ok (1235 ms)
+    z=39.4400 score=155.53
+02:03:47.983 focus.step {'z': 39.46} -> ok (1191 ms)
+    z=39.4600 score=148.17
+02:03:49.376 focus.step {'z': 39.48} -> ok (1159 ms)
+    z=39.4800 score=137.10
+02:03:50.730 focus.step {'z': 39.5} -> ok (1428 ms)
+    z=39.5000 score=132.67
+02:03:52.350 focus.step {'z': 39.52} -> ok (1310 ms)
+    z=39.5200 score=122.24
+02:03:53.855 focus.step {'z': 39.54} -> ok (1509 ms)
+    z=39.5400 score=112.15
+02:03:55.559 focus.step {'z': 39.56} -> ok (1175 ms)
+    z=39.5600 score=98.37
+02:03:56.933 focus.step {'z': 39.58} -> ok (1285 ms)
+    z=39.5800 score=84.68
+02:03:58.416 focus.step {'z': 39.6} -> ok (1211 ms)
+    z=39.6000 score=76.36
+02:03:59.828 focus.step {'z': 39.62} -> ok (1172 ms)
+    z=39.6200 score=66.12
+02:04:01.200 focus.step {'z': 39.64} -> ok (1171 ms)
+    z=39.6400 score=57.88
+homecheck 1: best 39.4, parabola 39.38335175647106
+02:04:02.573 motion.home {} -> ok (36058 ms)
+{"position": {"x": 93.9, "y": 160.2, "z": 42.7}, "homed": ["x", "y", "z"], "complete": true, "t_complete": 1796522678.592701, "after_home": [93.9, 160.2, 42.7]}
+02:04:38.631 motion.move {'x': 93.9, 'y': 150.0} -> ok (396 ms)
+02:04:39.028 focus.step {'z': 39.04} -> ok (3545 ms)
+    z=39.0400 score=41.19
+02:04:42.728 focus.step {'z': 39.06} -> ok (1407 ms)
+    z=39.0600 score=43.98
+02:04:44.338 focus.step {'z': 39.08} -> ok (1190 ms)
+    z=39.0800 score=49.86
+02:04:45.727 focus.step {'z': 39.1} -> ok (1469 ms)
+    z=39.1000 score=56.95
+02:04:47.406 focus.step {'z': 39.12} -> ok (1390 ms)
+    z=39.1200 score=62.85
+02:04:48.987 focus.step {'z': 39.14} -> ok (1455 ms)
+    z=39.1400 score=76.41
+02:04:50.647 focus.step {'z': 39.16} -> ok (1484 ms)
+    z=39.1600 score=85.84
+02:04:52.331 focus.step {'z': 39.18} -> ok (1342 ms)
+    z=39.1800 score=95.80
+02:04:53.844 focus.step {'z': 39.2} -> ok (1392 ms)
+    z=39.2000 score=109.56
+02:04:55.438 focus.step {'z': 39.22} -> ok (1073 ms)
+    z=39.2200 score=118.79
+02:04:56.705 focus.step {'z': 39.24} -> ok (1409 ms)
+    z=39.2400 score=135.54
+02:04:58.309 focus.step {'z': 39.26} -> ok (1342 ms)
+    z=39.2600 score=148.77
+02:04:59.850 focus.step {'z': 39.28} -> ok (1432 ms)
+    z=39.2800 score=158.93
+02:05:01.417 focus.step {'z': 39.3} -> ok (1255 ms)
+    z=39.3000 score=163.68
+02:05:02.872 focus.step {'z': 39.32} -> ok (1343 ms)
+    z=39.3200 score=159.13
+02:05:04.411 focus.step {'z': 39.34} -> ok (1529 ms)
+    z=39.3400 score=175.90
+02:05:06.137 focus.step {'z': 39.36} -> ok (1445 ms)
+    z=39.3600 score=177.01
+02:05:07.780 focus.step {'z': 39.38} -> ok (1381 ms)
+    z=39.3800 score=176.67
+02:05:09.359 focus.step {'z': 39.4} -> ok (1482 ms)
+    z=39.4000 score=174.38
+02:05:11.026 focus.step {'z': 39.42} -> ok (1409 ms)
+    z=39.4200 score=164.11
+02:05:12.629 focus.step {'z': 39.44} -> ok (1578 ms)
+    z=39.4400 score=161.43
+02:05:14.382 focus.step {'z': 39.46} -> ok (1537 ms)
+    z=39.4600 score=150.58
+02:05:16.119 focus.step {'z': 39.48} -> ok (1226 ms)
+    z=39.4800 score=145.56
+02:05:17.541 focus.step {'z': 39.5} -> ok (1166 ms)
+    z=39.5000 score=135.82
+02:05:18.901 focus.step {'z': 39.52} -> ok (1313 ms)
+    z=39.5200 score=113.76
+02:05:20.400 focus.step {'z': 39.54} -> ok (1272 ms)
+    z=39.5400 score=109.80
+02:05:21.870 focus.step {'z': 39.56} -> ok (1183 ms)
+    z=39.5600 score=96.44
+02:05:23.252 focus.step {'z': 39.58} -> ok (1161 ms)
+    z=39.5800 score=82.58
+02:05:24.596 focus.step {'z': 39.6} -> ok (1204 ms)
+    z=39.6000 score=74.93
+02:05:25.996 focus.step {'z': 39.62} -> ok (1285 ms)
+    z=39.6200 score=62.45
+02:05:27.465 focus.step {'z': 39.64} -> ok (1480 ms)
+    z=39.6400 score=56.92
+homecheck 2: best 39.36, parabola 39.37105737045466
+02:05:29.148 io.backlight {'state': 'off'} -> ok (16 ms)
+02:05:29.163 io.output {'name': 'led_fan', 'state': 'off'} -> ok (9 ms)
+LIGHT OFF at 02:05:29.172

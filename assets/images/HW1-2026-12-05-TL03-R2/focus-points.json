@@ -1,0 +1,137 @@
+[
+  {
+    "point": "c1",
+    "x": 93.9,
+    "y": 160.2,
+    "roi": [
+      2900,
+      100,
+      1024,
+      1024
+    ],
+    "coarse_best": 39.4,
+    "coarse_vertex": 39.37913433203696,
+    "fine_best": 39.38,
+    "fine_vertex": 39.35978191802198,
+    "still_z": 39.36,
+    "still": "/captures/tl03r2-focus-c1.raw",
+    "still_timing": {
+      "t_motion_complete": 1796521721.0737314,
+      "t_settle_end": 1796521721.2737315,
+      "t_exposure_start": 1796521721.2963884,
+      "settle_ms": 200,
+      "stationary_check_ms": 18.041882,
+      "capture_ms": 865.778717,
+      "write_ms": 1255.51683,
+      "total_ms": 2139.337429
+    }
+  },
+  {
+    "point": "c2",
+    "x": 15.0,
+    "y": 160.2,
+    "roi": [
+      1400,
+      600,
+      1024,
+      1024
+    ],
+    "coarse_best": 39.2,
+    "coarse_vertex": 39.20174188950554,
+    "fine_best": 39.2,
+    "fine_vertex": 39.20780142222012,
+    "still_z": 39.21,
+    "still": "/captures/tl03r2-focus-c2.raw",
+    "still_timing": {
+      "t_motion_complete": 1796521798.5164566,
+      "t_settle_end": 1796521798.7164564,
+      "t_exposure_start": 1796521798.863609,
+      "settle_ms": 200,
+      "stationary_check_ms": 17.318751,
+      "capture_ms": 839.449244,
+      "write_ms": 1347.791285,
+      "total_ms": 2204.55928
+    }
+  },
+  {
+    "point": "c3",
+    "x": 15.0,
+    "y": 30.0,
+    "roi": [
+      1516,
+      1008,
+      1024,
+      1024
+    ],
+    "coarse_best": 38.9,
+    "coarse_vertex": 38.941847029318446,
+    "fine_best": 38.94,
+    "fine_vertex": 38.95163217109793,
+    "still_z": 38.95,
+    "still": "/captures/tl03r2-focus-c3.raw",
+    "still_timing": {
+      "t_motion_complete": 1796521875.6248205,
+      "t_settle_end": 1796521875.8248205,
+      "t_exposure_start": 1796521876.0041358,
+      "settle_ms": 200,
+      "stationary_check_ms": 17.924475,
+      "capture_ms": 953.978125,
+      "write_ms": 1245.440802,
+      "total_ms": 2217.343402
+    }
+  },
+  {
+    "point": "c4",
+    "x": 93.9,
+    "y": 30.0,
+    "roi": [
+      1516,
+      1008,
+      1024,
+      1024
+    ],
+    "coarse_best": 39.5,
+    "coarse_vertex": 39.50791442798355,
+    "fine_best": 39.52,
+    "fine_vertex": 39.503032522075934,
+    "still_z": 39.5,
+    "still": "/captures/tl03r2-focus-c4.raw",
+    "still_timing": {
+      "t_motion_complete": 1796521952.0586293,
+      "t_settle_end": 1796521952.2586293,
+      "t_exposure_start": 1796521952.3766253,
+      "settle_ms": 200,
+      "stationary_check_ms": 17.302022,
+      "capture_ms": 850.408039,
+      "write_ms": 1252.433185,
+      "total_ms": 2120.143246
+    }
+  },
+  {
+    "point": "centre",
+    "x": 54.5,
+    "y": 95.1,
+    "roi": [
+      1516,
+      1008,
+      1024,
+      1024
+    ],
+    "coarse_best": 39.2,
+    "coarse_vertex": 39.20028652473974,
+    "fine_best": 39.2,
+    "fine_vertex": 39.209707872729766,
+    "still_z": 39.21,
+    "still": "/captures/tl03r2-focus-centre.raw",
+    "still_timing": {
+      "t_motion_complete": 1796522030.775118,
+      "t_settle_end": 1796522030.9751182,
+      "t_exposure_start": 1796522031.3090627,
+      "settle_ms": 200,
+      "stationary_check_ms": 36.235181,
+      "capture_ms": 1157.055892,
+      "write_ms": 1240.391346,
+      "total_ms": 2433.682419
+    }
+  }
+]
