@@ -40,7 +40,7 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 |---|---|---|---|
 | [CR-MFDIG-01](CR-MFDIG-01.md) | Camera Stack & Capture Node Hardware Compatibility | — | In Progress |
 | [DN-MFDIG-02](DN-MFDIG-02.md) | Hardware 1 capture-node Docker image | — | USB identification and stationary CSI capture verified on HW1 |
-| [DN-MFDIG-05](DN-MFDIG-05.md) | Historical Capture and Processing Design Trade Studies | — | Historical / Superseded |
+| [DN-MFDIG-05](DN-MFDIG-05.md) | Historical Capture and Processing Design Trade Studies | — | Historical / Superseded where indicated |
 | [DN-MFDIG-06](DN-MFDIG-06.md) | Historical Capture Controls, Scan Geometry and Autofocus Decisions | — | Historical / Superseded |
 | [DN-MFDIG-07](DN-MFDIG-07.md) | Historical Klipper, Moonraker and Mainsail Migration Proposal | — | Historical / Superseded |
 | [DN-MFDIG-08](DN-MFDIG-08.md) | Historical OctoPi Camera Stack Troubleshooting and Preview Trade Study | — | Historical / Superseded |
