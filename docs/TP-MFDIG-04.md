@@ -1,6 +1,8 @@
 # TP-MFDIG-04 — Capture-node command socket bench qualification
 
 **Status:** Draft, 2026-12-04  
+Revised 2026-12-06: CS-15 memory soak added (architect).
+
 **Paired log:** [TL-MFDIG-04](TL-MFDIG-04.md)  
 **Design:** [Command socket](../capture-node/agent/server/README.md), [motion interface](../capture-node/agent/motion/README.md), [camera](../capture-node/agent/camera/README.md)
 
@@ -28,6 +30,7 @@ Use HW1 as recorded in [TL-MFDIG-03](TL-MFDIG-03.md). Clear the stage. Before th
 | CS-12 | `sweep` across the measured focus window on a fiche with fine text. Then run `still.full` at the best Z. On images where `still.full` writes a raw tile, convert it on the workstation with `tools/raw2png.py`. | Score curve and parabola peak recorded. Full tile is readable at the peak, which feeds BL-01 in TP-MFDIG-03. |
 | CS-13 | Run `free -m` and record container memory before and during a Picamera2 session and during `still.full`. | Peak memory and CMA use recorded, with no OOM |
 | CS-14 | Images with `positions.after_home` support only. Set it in `node.yaml` (HW1: near the first image). Run a full `motion.home`, then `motion.home axes=["Z"]`, then `motion.home after_home=false`. Separately, send `motion.stop` from a second client during the post-home travel. | The full home ends at the configured position, confirmed by a fresh position report, and returns it in `after_home`. The partial home and `after_home=false` do not travel. The stop aborts the travel with `STOPPED`. |
+| CS-15 | Memory soak. With the camera configuration under test, take 200 tiles in a serpentine grid with `focus.step` and `still.full` at each, the light at P128 and the blower on. Log memory with `mem-sample.sh` throughout. | No allocation error, OOM or failed capture. CmaFree stays at or above 20 MB, more than one raw frame (18.6 MB). Agent RSS at tile 200 is within 16 MiB of tile 20. Host available memory stays at or above 300 MiB. Timing recorded. |
 
 ## Disposition
 
