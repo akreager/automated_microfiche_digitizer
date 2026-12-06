@@ -1,8 +1,8 @@
 # DN-MFDIG-16 — Scan job, dataset and node supervision contract
 
-**Status:** Proposed. Nothing here is implemented or qualified. The decisions in §2 are the operator's; everything else is a proposal until the operator accepts it and a test log qualifies it.
+**Status:** Proposed. Nothing here is implemented or qualified. The decisions in §2 are the operator's; everything else is a proposal until the operator accepts it and a test log qualifies it. Revised 2026-12-06 with the results of TL-MFDIG-03 R2 (§17).
 
-**Author:** Claude (architect role), from the 2026-12-05 architecture audit and TL-MFDIG-04 R1 and R2.
+**Author:** Claude (architect role), from the 2026-12-05 architecture audit, TL-MFDIG-04 R1 and R2, and TL-MFDIG-03 R2.
 
 ## 1. Purpose and scope
 
@@ -93,21 +93,24 @@ The server sends the job as one JSON object in `job.submit`. The node stores it 
     "orientation_deg": 0,
     "notes": ""
   },
-  "region_mm": { "x": [48.8, 139.1], "y": [12.0, 160.0] },
+  "region_mm": { "x": [11.3, 97.6], "y": [27.2, 163.0] },
   "tiles": [
-    { "tile_id": "r000c000", "row": 0, "col": 0, "x": 52.5, "y": 157.3 },
-    { "tile_id": "r000c001", "row": 0, "col": 1, "x": 59.2, "y": 157.3 }
+    { "tile_id": "r000c000", "row": 0, "col": 0, "x": 93.9, "y": 160.2 },
+    { "tile_id": "r000c001", "row": 0, "col": 1, "x": 87.3, "y": 160.2 }
   ],
   "order": "as_listed",
-  "focus": { "mode": "plane", "points_xy": [[55.0, 20.0], [130.0, 20.0], [55.0, 150.0], [130.0, 150.0], [93.9, 85.0]],
-             "z_start": 39.2, "window_mm": 0.6, "step_mm": 0.02, "roi": null },
+  "focus": { "mode": "map",
+             "points_xy": [[15.0, 30.0], [54.5, 30.0], [93.9, 30.0],
+                           [15.0, 95.1], [54.5, 95.1], [93.9, 95.1],
+                           [15.0, 160.2], [54.5, 160.2], [93.9, 160.2]],
+             "z_start": 39.25, "window_mm": 1.2, "coarse_step_mm": 0.1, "fine_mm": 0.4, "step_mm": 0.02, "roi": null },
   "light": { "level": 128 },
-  "camera": { "payload": "raw", "exposure_us": 7990, "analogue_gain": 1.0, "colour_gains": [2.543, 2.149] },
+  "camera": { "payload": "raw", "exposure_us": 15980, "analogue_gain": 1.0, "colour_gains": [2.543, 2.149] },
   "limits": { "max_duration_s": 7200, "max_pause_s": 1800 }
 }
 ```
 
-The positions, fiche ID and region above are illustrative, not measured. HW1 X travel is 126 mm, so the 148 mm fiche axis lies along Y.
+The fiche ID and tile positions above are illustrative. The region and the focus grid follow the HW1 frame area measured in TL-MFDIG-03 R2 (§7.5), and the camera values are the ones adopted there. HW1 X travel is 126 mm, so the 148 mm fiche axis lies along Y.
 
 ### 6.2 Fields
 
@@ -130,7 +133,7 @@ The positions, fiche ID and region above are illustrative, not measured. HW1 X t
 The node rejects a job, with a structured error, if:
 
 - it is already running a job, or holds a staged dataset with the same `job_id`;
-- any tile, focus point or focus window lies outside the soft limits;
+- any tile, focus point or focus window lies outside the soft limits, or a focus sweep would leave the node's calibrated focus window (§7.5);
 - the free space in staging is below 1.2 × (tile count × payload bytes);
 - a required field is missing or the schema version is unknown;
 - the controller is faulted, or the relay is off and cannot be switched on.
@@ -139,13 +142,27 @@ Nothing moves before validation passes.
 
 ### 6.4 Focus modes
 
+A focus sweep at a point is two-stage: a coarse sweep over `window_mm` centred on `z_start` in `coarse_step_mm` steps, then a fine sweep over `fine_mm` centred on the coarse best in `step_mm` steps. The peak is the parabola vertex of the fine sweep.
+
 | Mode | Behaviour | When |
 |---|---|---|
-| `fixed` | One Z for every tile, given in `z_start`. | Only if the corner measurement shows the fiche flat within the focus peak. |
-| `plane` | Before the first tile, run a `focus.step` sweep at each `points_xy`, fit Z = aX + bY + c by least squares, and use the plane for every tile. Record every sweep and the fit residuals. | Proposed default. |
-| `per_tile` | Sweep at every tile. | Fallback; it multiplies scan time. |
+| `fixed` | One Z for every tile, given in `z_start`. | Only if every focus peak lies within the tolerance of their mean. Not on HW1. |
+| `plane` | Sweep at each `points_xy`, fit Z = aX + bY + c by least squares, and use the plane for every tile. | Only if the plane residuals stay within the tolerance. Not on HW1. |
+| `map` | Sweep at each `points_xy`, which must form a rectangular grid of at least 2 × 2 covering every tile. Interpolate Z for each tile bilinearly within its grid cell. Record every sweep, and for each interior or edge node the difference between its peak and the value interpolated from its neighbours without it. | Proposed default: a 3 × 3 grid. |
+| `per_tile` | Sweep at every tile. | Fallback if `map` fails its own check; it multiplies scan time. |
 
-Every final Z move approaches from below (`focus.backlash_mm`). The sweep window must exclude the dust plane near Z 40.5 on HW1 (TL-MFDIG-04 finding 4). R2 found the peak at Z 39.169 at Y 150.0 and Z 39.22 at Y 160.2. Two points 10 mm apart cannot show a tilt, but if that 0.05 mm were a tilt it would be about 0.75 mm across 148 mm: wider than the 0.4 mm focus peak. The default stays `plane` until the corner measurement (Q5).
+**Tolerance.** Half the smallest 90 % focus depth, where the 90 % depth is the Z range in which the focus score stays at or above 90 % of its peak. TL-MFDIG-03 R2 measured depths of 150–198 µm at 16 periods and P128, so the tolerance is 75 µm. If a `map` node misses its interpolated value by more than the tolerance, the node runs the job `per_tile` and says so in `dataset.json`.
+
+**Evidence (TL-MFDIG-03 R2, one fiche).**
+- The five peaks at the corner frames and the centre spread 551 µm, so `fixed` fails.
+- Plane residuals reach 113 µm in a twist, with diagonally opposite corners on the same side, so `plane` fails.
+- A bilinear surface through the four corners predicts the centre within 45 µm cold and 72 µm warm. That is inside the tolerance, but it is one check. A 3 × 3 grid halves the cell size; TP-MFDIG-05 qualifies it with extra sweeps between nodes.
+
+**When to map.** Focus rose about 0.11 mm between the first, cold sweep and the warm ones, partly from warming and partly across a restart and home; R2 could not separate the two. Once warm, focus moved at most 34 µm over 10 minutes, and two re-homes moved it 9 and 12 µm. The node therefore maps in `preparing`, after a warm-up with the light and blower on, ending when TH0 rises less than 0.2 °C a minute or after `warmup_max_s` (placeholders; R2 settled near 35 °C at P128). Whether one map can serve a whole session, as the operator suggested for Q5, depends on whether the surface comes from the machine or from each fiche (Q9).
+
+**Cost.** A two-stage sweep is about 34 `focus.step`s of about 1 s each, so a 3 × 3 map takes about 5 minutes. At 3.5 s per tile, the 351 tiles of the HW1 frame area take about 20 minutes. `per_tile`, even with a 7-step sweep, would add about 40 minutes.
+
+Every final Z move approaches from below (`focus.backlash_mm`). Sweeps stay inside the calibrated focus window, which keeps out the dust plane: a faint maximum at Z 40.1 in TL-MFDIG-03 R2, and near Z 40.5 in TL-MFDIG-04 finding 4.
 
 ## 7. Dataset
 
@@ -169,7 +186,7 @@ Every final Z move approaches from below (`focus.backlash_mm`). The sweep window
 | `dataset.json` | At start; rewritten at finish | `mfdig.dataset/1`: state, start and end times, node ID, agent version (git commit and image digest), node-config SHA-256, controller firmware string, camera model and sensor mode, calibration snapshot (§7.5), tile counts, pause log, fault if any. |
 | `tiles/<tile_id>.<ext>` | Per tile | The payload (§7.3). Written to a temporary name, synced, then renamed. |
 | `tiles.jsonl` | Per tile, after its payload is synced | One `mfdig.tile/1` record per line (§7.4). |
-| `focus.jsonl` | During focus | Each sweep: position, Z values, scores, peak, and the fitted plane with residuals. |
+| `focus.jsonl` | During focus | Each sweep: position, Z values, scores, peak and 90 % depth; then the fitted plane or map with its residuals or leave-one-out checks, and the TH0 reading at each sweep. |
 | `telemetry.jsonl` | Throughout | TH0 readings, blower level, light level and state, pause and resume events, link changes. |
 | `SHA256SUMS` | Last | SHA-256 of every other file, in `sha256sum` format. |
 
@@ -187,7 +204,7 @@ Reasons:
 - The data is linear. DN-MFDIG-15's flat-field correction needs linear data, and the ISP's YUV output is gamma-encoded, sharpened and denoised.
 - The server can correct the lateral colour fringes seen in the R2 tile channel by channel, or use only green.
 
-Cost: about 18.6 MB per tile, against about 12.3 MB for `y8`. A full HW1 fiche (434 tiles at 10 % overlap, from the audit) is about 8.1 GB. Two staged fiches need about 16 GB, which sets the staging card size.
+Cost: about 18.6 MB per tile, against about 12.3 MB for `y8`. With the scale measured in TL-MFDIG-03 R2 and 10 % overlap, the HW1 frame area (about 86 × 136 mm) takes 13 × 27 = 351 tiles, about 6.5 GB. The whole 105 × 148 mm fiche takes 16 × 30 = 480 tiles, about 8.9 GB (Q10). Two staged fiches need 13–18 GB, which sets the staging card size.
 
 `y8` (the ISP luma plane, 4056 × 3040 bytes) stays selectable for experiments. It is gamma-encoded and processed, so it is not the archival default.
 
@@ -206,12 +223,33 @@ To verify on HW1: that the raw buffer has the recorded stride and packing, the t
 | `exposure` | Delivered `exposure_us`, `analogue_gain`, `digital_gain`, `colour_gains`, sensor black level, `frames_discarded`. |
 | `light` | Level and the time it last switched on. |
 | `thermal` | Latest TH0 reading with its age, and the blower level. |
-| `focus` | Z used, and its source: `fixed`, `plane` or `sweep` (with peak score). |
+| `focus` | Z used, and its source: `fixed`, `plane`, `map` or `sweep` (with peak score). |
 | `metadata` | The camera's per-frame metadata dictionary, unmodified. |
 
 ### 7.5 Calibration snapshot
 
-`dataset.json` carries the node calibration in force, each value with its source document and a `measured` or `placeholder` flag: steps/mm per axis, px/mm in X and Y, camera rotation to the machine axes, X and Y lost motion, Z backlash, settle time, the PWM period and line time, soft limits and the focus results. The server's registration uses them as priors. Today several are placeholders (TL-MFDIG-04 finding 7); a dataset must say so rather than hide it.
+`dataset.json` carries the node calibration in force, each value with its source document and a `measured` or `placeholder` flag. The server's tile planning and registration use these values as priors. The node config has no place for most of them yet: the job-runner work adds a `calibration` section to the config schema, with the same value, source and flag for each entry.
+
+HW1 values on 2026-12-06:
+
+| Value | HW1 | Flag and source |
+|---|---|---|
+| Steps/mm | X and Y 93, Z 1097.5 | Configured in firmware. Z counts match (TL-MFDIG-04 R2); X and Y not checked against a reference. |
+| Image scale | X 554.4 px/mm (1.804 µm/px), Y 542.8 px/mm (1.842 µm/px) | Measured, TL-MFDIG-03 R2 mosaic. Replaces R1's 548 and 570; R1's Y scale was 5 % high. |
+| Field of view | 7.32 × 5.60 mm | From the scale |
+| Axis directions in the image | Machine X axis −0.71°, Y axis −1.19° | Measured, TL-MFDIG-03 R2. The axes are 0.48° out of square, so the prior is an affine map with two scales, rotation and shear, not a rotation alone. |
+| Lost motion | X 0.04–0.09 mm, depending on move history; Y 0.01–0.02 mm | Measured, TL-MFDIG-03 R2 |
+| Stage residual | RMS 19.6 µm, largest 48.5 µm, after the affine and lost-motion fit | Measured, TL-MFDIG-03 R2 |
+| Registration search window | ±155 px in X, ±29 px in Y about the calibrated prediction | TL-MFDIG-03 R2: twice the sum of the largest residual and the fitted lost motion |
+| Z backlash | 0.2 mm | Placeholder |
+| Settle time | 200 ms | Placeholder |
+| PWM period, line time | 998 µs, 27.6 µs | Measured, TL-MFDIG-04 R2 |
+| Exposure | 16 periods: 15 980 µs requested, 15 972 µs delivered, gain 1.0 | Measured, TL-MFDIG-03 R2 |
+| Soft limits | X 0–126, Y 0–176, Z 0–100 mm | Firmware travel, placeholder for X and Y |
+| Focus window | Z 38.6–39.9 mm | Measured, TL-MFDIG-03 R2. It cannot become `limits.z` while `positions.after_home` is at Z 42.7, so it is a separate value. |
+| Fiche frame area (Q7) | Tile centres X 15.0–93.9, Y 30.0–160.2; imaged area about X 11.3–97.6, Y 27.2–163.0 | Operator's rough corner frames, confirmed by eye in TL-MFDIG-03 R2 |
+
+Several values are still placeholders (TL-MFDIG-04 finding 7); a dataset must say so rather than hide it.
 
 ## 8. Transfer and acknowledgement (D4)
 
@@ -287,6 +325,8 @@ Two proposals beyond the operator's rule, for the operator to accept or reject:
 
 On HW1 the case light is PWM-dimmed with a 998 µs period and the sensor floors exposures to 27.6 µs lines (TL-MFDIG-04 R2). The node config gains an optional `illumination.pwm_period_us`. When it is set, the node rejects a job whose delivered exposure is not within one line time of a whole number of periods. For HW2, DN-MFDIG-15 already prefers continuous illumination; with DC drive the field is left unset.
 
+TL-MFDIG-03 R2 adopted 16 periods at P128: 15 980 µs requested, 15 972 µs delivered. Against 8 periods the signal doubled, no site clipped (highest raw value 2819 DN of 4095 in 23 tiles) and the banding residual was 0.085 %.
+
 ## 10. Commands and events added to the node protocol
 
 | Command | Params | Notes |
@@ -357,7 +397,8 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 - `handoff-still-full-locked.md`: `still.full` should write the §7.3 payload and a JSON sidecar, not a PNG (D1). Viewing images are made on the workstation. The one-shot `capture` stays as the CS-02 bring-up regression.
 - `io.backlight` and `led_fan` become supervisor requests (§9.1). Clients stop switching the blower themselves.
 - `MotionController` gains temperature parsing in the Marlin dialect and a relay drop on serial loss while energized.
-- A new test plan, TP-MFDIG-05 with TL-MFDIG-05, qualifies the job and supervisor: offline first, with the simulators extended to emit scripted TH0 ramps and to inject each §12 failure; then a 3 × 3 vertical slice on HW1.
+- A new test plan, TP-MFDIG-05 with TL-MFDIG-05, qualifies the job and supervisor: offline first, with the simulators extended to emit scripted TH0 ramps and to inject each §12 failure; then a 3 × 3 vertical slice on HW1. On HW1 it also qualifies `map` focus with sweeps between grid nodes, and answers Q9 with two fiches and one reseat.
+- The server's registration starts from the §7.5 affine prior and search window, not from R1's scales.
 
 ## 15. Open questions
 
@@ -367,10 +408,12 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 | Q2 | On server-link loss, the operator wrote "turn it off": this note reads that as the light. Should the blower also stop at once? | Light off at once; blower follows its curve until cool (§9.5). |
 | Q3 | Thresholds: report interval, blower curve points, minimum running level, light-on floor, link timeout, light idle and warm-up times, max pause. | Placeholders here; measure on HW1. |
 | Q4 | HW2 temperature source under grblHAL. | Decide with the HW2 backlight and controller I/O map. |
-| Q5 | Default focus mode. | `plane`, pending focus peaks at four corners and the centre. |
+| Q5 | Default focus mode. | Revised 2026-12-06: `map` on a 3 × 3 grid, after warm-up (§6.4). TL-MFDIG-03 R2 ruled out `fixed` and `plane`. |
 | Q6 | Thermal hold: pause and resume automatically below a lower threshold instead of only cutting off at 55 °C? | Not in v1. The light-on floor should keep TH0 near 38 °C at 50 %. |
-| Q7 | How the server learns the fiche's machine-frame region: fixture stops on HW1, overview camera on HW2. | Fixture measurement on HW1, recorded in the node calibration. |
+| Q7 | How the server learns the fiche's machine-frame region: fixture stops on HW1, overview camera on HW2. | Fixture measurement on HW1, recorded in the node calibration. Rough frame area recorded 2026-12-06 (§7.5). |
 | Q8 | Server-side retention and backup of `datasets/`. | Decide with the processing-server design. |
+| Q9 | Does the focus surface come from the machine (glass, holder, gantry) or from each fiche? | Map two fiches and one reseat in TP-MFDIG-05. If the surface repeats within 75 µm after one offset, map once per warm session and check one point per fiche; otherwise map every fiche. |
+| Q10 | Does a scan cover the frame area only, or the whole fiche with its eye-readable header? | Frame area plus the header strip, once its position on HW1 is measured. |
 
 ## 16. Answers from the operator
 
@@ -386,3 +429,14 @@ Allen Kreager - 2026-12-05
 | Q6 | Agree with proposal |
 | Q7 | Agree with proposal. Considering adding a USB webcam to HW1 to test the overview camera prior to HW2 build. |
 | Q8 | Agree with proposal |
+
+## 17. Changes after TL-MFDIG-03 R2, 2026-12-06
+
+TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mosaic on HW1. This revision folds its results in:
+
+- §6.4: `map` focus replaces `plane` as the proposed default, with a tolerance, a leave-one-out check, a warm-up before mapping, and a two-stage sweep. This changes the proposal the operator answered for Q5; it needs his acceptance.
+- §6.1 and §9.6: the 16-period exposure.
+- §6.3: sweeps stay inside the calibrated focus window.
+- §7.3: tile counts and staging size from the measured scale.
+- §7.5: the HW1 calibration table, and a `calibration` section for the node config.
+- §15: Q5 and Q7 updated; Q9 and Q10 added.
