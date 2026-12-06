@@ -156,7 +156,7 @@ A focus sweep at a point is two-stage: a coarse sweep over `window_mm` centred o
 **Evidence (TL-MFDIG-03 R2, one fiche).**
 - The five peaks at the corner frames and the centre spread 551 µm, so `fixed` fails.
 - Plane residuals reach 113 µm in a twist, with diagonally opposite corners on the same side, so `plane` fails.
-- A bilinear surface through the four corners predicts the centre within 45 µm cold and 72 µm warm. That is inside the tolerance, but it is one check. A 3 × 3 grid halves the cell size; TP-MFDIG-05 qualifies it with extra sweeps between nodes.
+- A bilinear surface through the four corners predicts the centre within 45 µm cold and 72 µm warm. That is inside the tolerance, but it is one check. A 3 × 3 grid halves the cell size; the planned TP-MFDIG-05 will test it with extra sweeps between nodes.
 
 **When to map.** Focus rose about 0.11 mm between the first, cold sweep and the warm ones, partly from warming and partly across a restart and home; R2 could not separate the two. Once warm, focus moved at most 34 µm over 10 minutes, and two re-homes moved it 9 and 12 µm. The node therefore maps in `preparing`, after a warm-up with the light and blower on, ending when TH0 rises less than 0.2 °C a minute or after `warmup_max_s` (placeholders; R2 settled near 35 °C at P128). Whether one map can serve a whole session, as the operator suggested for Q5, depends on whether the surface comes from the machine or from each fiche (Q9).
 
@@ -397,7 +397,7 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 - `handoff-still-full-locked.md`: `still.full` should write the §7.3 payload and a JSON sidecar, not a PNG (D1). Viewing images are made on the workstation. The one-shot `capture` stays as the CS-02 bring-up regression.
 - `io.backlight` and `led_fan` become supervisor requests (§9.1). Clients stop switching the blower themselves.
 - `MotionController` gains temperature parsing in the Marlin dialect and a relay drop on serial loss while energized.
-- A new test plan, TP-MFDIG-05 with TL-MFDIG-05, qualifies the job and supervisor: offline first, with the simulators extended to emit scripted TH0 ramps and to inject each §12 failure; then a 3 × 3 vertical slice on HW1. On HW1 it also qualifies `map` focus with sweeps between grid nodes, and answers Q9 with two fiches and one reseat.
+- The planned pair TP-MFDIG-05 and TL-MFDIG-05 will test the job and supervisor: offline first, with the simulators extended to emit scripted TH0 ramps and to inject each §12 failure; then a 3 × 3 vertical slice on HW1. On HW1 it also qualifies `map` focus with sweeps between grid nodes, and answers Q9 with two fiches and one reseat.
 - The server's registration starts from the §7.5 affine prior and search window, not from R1's scales.
 
 ## 15. Open questions
@@ -412,7 +412,7 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 | Q6 | Thermal hold: pause and resume automatically below a lower threshold instead of only cutting off at 55 °C? | Not in v1. The light-on floor should keep TH0 near 38 °C at 50 %. |
 | Q7 | How the server learns the fiche's machine-frame region: fixture stops on HW1, overview camera on HW2. | Fixture measurement on HW1, recorded in the node calibration. Rough frame area recorded 2026-12-06 (§7.5). |
 | Q8 | Server-side retention and backup of `datasets/`. | Decide with the processing-server design. |
-| Q9 | Does the focus surface come from the machine (glass, holder, gantry) or from each fiche? | Map two fiches and one reseat in TP-MFDIG-05. If the surface repeats within 75 µm after one offset, map once per warm session and check one point per fiche; otherwise map every fiche. |
+| Q9 | Does the focus surface come from the machine (glass, holder, gantry) or from each fiche? | Map two fiches and one reseat in the planned TP-MFDIG-05. If the surface repeats within 75 µm after one offset, map once per warm session and check one point per fiche; otherwise map every fiche. |
 | Q10 | Does a scan cover the frame area only, or the whole fiche with its eye-readable header? | Frame area plus the header strip, once its position on HW1 is measured. |
 
 ## 16. Answers from the operator

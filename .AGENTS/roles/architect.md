@@ -57,7 +57,7 @@ From DN-MFDIG-16 §2 (2026-12-05) and later:
 
 ## Open work, roughly in order
 
-1. **TP-MFDIG-05 and TL-MFDIG-05.** Write them, then hand off the DN-MFDIG-16 node side:
+1. **Planned TP-MFDIG-05 and TL-MFDIG-05.** Write them, then hand off the DN-MFDIG-16 node side:
    - `job.*` and `dataset.*` commands and the staging layout;
    - `map` focus and the supervisor;
    - a `calibration` config section.

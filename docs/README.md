@@ -34,6 +34,10 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | `TP` | Test Plan | Test objectives, scope, procedure, and pass/fail criteria. |
 | `TL` | Test Log | Companion data-collection document to a Test Plan. Always paired 1:1 with a TP of the same number. |
 
+## Planned documents
+
+TP-MFDIG-05 and TL-MFDIG-05 are reserved for job and supervisor qualification, including focus mapping and repeatability ([DN-MFDIG-16](DN-MFDIG-16.md)). Neither has been issued. Move the pair into the register when written.
+
 ## Document Register
 
 | Document | Title | Paired With | Status |

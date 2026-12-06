@@ -58,7 +58,7 @@ The architect's handoff sets the detail and the order.
    - a `calibration` config section;
    - `illumination.pwm_period_us`.
 
-   Extend the simulators first, with scripted TH0 ramps and failure injection (TP-MFDIG-05).
+   Extend the simulators first, with scripted TH0 ramps and failure injection (planned TP-MFDIG-05).
 2. **Camera memory:** CMA headroom, with `cma-384` or `buffer_count` 1, then a soak of about 200 tiles.
 3. **Speed:** select frames by sensor timestamp instead of a fixed discard count, and overlap the tile write with the next move.
 
