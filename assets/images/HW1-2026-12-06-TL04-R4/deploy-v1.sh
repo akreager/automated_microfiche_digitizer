@@ -36,4 +36,3 @@ ssh -t "$pi" "set -e
     tail -n 3 \$log"
 python3 capture-node/tools/mfdig-cli.py --host 192.168.0.150 call camera.status | \
     python3 -c 'import sys,json; s=json.load(sys.stdin); print(s); sys.exit(0 if s.get("buffer_count")==1 and s["backend"]=="picamera2" else 1)'
-
