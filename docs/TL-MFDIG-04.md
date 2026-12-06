@@ -1,6 +1,6 @@
 # TL-MFDIG-04 — Capture-node command socket bench log
 
-**Status:** R3 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on. In run R3 on 2026-12-05, on the image from `577d388`, ten CS-10 stops ran with no stall, so finding 2 is fixed. `still.full` saved unencoded raw tiles with sidecars under the locked controls, with banding at the predicted 0.03 % level. CS-13 was recorded again.
+**Status:** R4 in progress. V1 failed the free CMA screen. V2 and the 200-tile soak are pending. R3 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on. In run R3 on 2026-12-05, on the image from `577d388`, ten CS-10 stops ran with no stall, so finding 2 is fixed. `still.full` saved unencoded raw tiles with sidecars under the locked controls, with banding at the predicted 0.03 % level. CS-13 was recorded again.
 
 **Paired plan:** [TP-MFDIG-04](TP-MFDIG-04.md)
 
@@ -298,3 +298,51 @@ Finding 2 is fixed. `still.full` now uses the locked controls, which answers fin
 - Decide whether `still.full` should wait `settle_ms` after its own stationary check when the machine has not just moved. That wait costs 200 ms per tile.
 - Measure how far tiles move over time, with the light on and off, before stitching relies on commanded positions (finding 11).
 - Watch CmaFree and the agent's RSS through the first long run of tiles, because the open session leaves less than 0.4 MB of CMA free.
+
+## HW1, 2026-12-06, run R4 — camera memory and 200-tile soak
+
+R4 in progress. V1 failed the free CMA screen. V2 and the 200-tile soak are pending. Times below are UTC. Allen handled privileged deployment. Codex used SSH and the command socket. The [run directory](../assets/images/HW1-2026-12-06-TL04-R4/) contains the driver, analysis code, host records, call and memory logs, configurations and checksums. Large evidence is under `~/Documents/mfdig/evidence/HW1-2026-12-06-TL04-R4/`. [SHA256SUMS.evidence](../assets/images/HW1-2026-12-06-TL04-R4/SHA256SUMS.evidence) identifies each copied file.
+
+| Run parameter | Value |
+|---|---|
+| Image | `mfdig-capture:node` built from `6f36c74`, ARM64, archive config digest `sha256:3a0d475e11d40811d1045c3335de251d601799d52e5cbc848618ae67a4779586`. Verified the running buffer setting over the socket. |
+| Archive SHA-256, both hosts | `bc5a07351fe47494a74771022575ea9b469f1e97b165b167ff01ebda938e89f2` |
+| Original node.yaml SHA-256 | `34241d80fc8cb235e416eaa8e13f91e92b17bd814802ebfd639ba418ec9aa884`, TL-03 R2 at 16 periods. Exposure 15980 µs, analogue gain 1, colour gains [2.543, 2.149]. |
+| Host | Pi 3B+, kernel `6.18.65+rpt-rpi-v8`. Initial overlay `dtoverlay=vc4-kms-v3d`. Each preflight records free space, CMA and configuration. |
+| Offline checks | 100 capture-node tests passed in 39.781 s. Eight workstation procedure tests passed after the timing correction in `dec046f`. |
+
+The first V1 attempt reached the 600 s warm-up limit and completed the sweeps. The workstation driver then looked for `capture_ms` outside `timing` in the first ROI reply. It shut down before any grid tile. The corrected attempt started with a new home and warm-up. The first attempt's calls, console and memory samples are retained separately. Both V1 attempts share `serve-TL04R4-1.log`.
+
+At (54.5, 95.1) mm the fine-text ROI was (1516, 1008, 1024, 1024) from TL-03 R2. The coarse sweep ended at 40.2 mm to respect the exclusive 40.3 mm dust bound. The fine sweep covered ±0.2 mm in 0.02 mm steps. Each grid began from (17, 37) mm. Each tile used a 256 × 256 focus step from below and a locked full still. The blower was commanded to 255 before P128 illumination. The driver monitored the 30 s TH0 reports, with a 45 °C cutoff. Light and blower switch times appear in the call logs, with the most recent TH0 report for each tile. Sampling was detached and bracketed the captures. Timing columns are workstation round trips, except the node's ROI capture time.
+
+### V1 — 256 MiB CMA, 1 buffer
+
+Overlay `dtoverlay=vc4-kms-v3d`. Configuration SHA-256 `d3ce4bd426c001bc685bd86b4c13f4a5e4b11c7a7e1f71d1c446564efff8a187`. Service log `logs/serve-TL04R4-1.log`. TH0 went from 33.54 °C before illumination to 36.79 °C at the rate threshold. Fine peak 39.1201 mm. Grid 19:05:25.558–19:06:44.720. Largest gap between tiles 0.000 s. See [V1 summary](../assets/images/HW1-2026-12-06-TL04-R4/V1-summary.json) for session opening timestamps.
+
+| 20-tile screen | Observed | Limit |
+|---|---:|---:|
+| Minimum free CMA | 0 KiB | ≥20 MB |
+| Median full still | 2.557 s | ≤2.6 s |
+| Median focus step | 1.019 s | ≤1.2 s |
+| Call errors / allocation log matches | 0 / 0 | 0 |
+| 10 warm ROI captures, median | 1206.4 ms | R1 finding 3 measured 890 ms |
+| Screen result | Fail | All four limits |
+
+| Memory during capture blocks | Observed |
+|---|---|
+| Lowest free CMA | 0 KiB at 19:05:44.480 |
+| RSS at tile 20 / 100 / 200, nearest sample to reply | 212192 / — / — KiB |
+| Host used / lowest available | 393–492 / 412 MiB |
+| Kernel OOM kill counter before / after | 0 / 0 |
+
+| Grid call | Median (s) | 95th percentile (s) |
+|---|---:|---:|
+| move | 0.318 | 0.410 |
+| step | 1.019 | 1.321 |
+| full | 2.557 | 2.602 |
+
+20 tiles in 79.16 s, 15.16 tiles/min. Each sidecar matched the Pi payload SHA-256, 4056 × 3040 SBGGR12_CSI2P, stride 6112 and 18,580,480 bytes. Scanning every payload gave a maximum of 3060 DN and 0 saturated pixels. Five distributed payloads were copied and independently decoded with `raw2png.load()`. Their hashes, all sidecars and `V1-pi.sha256` are in the evidence manifest.
+
+| Test | Disposition |
+|---|---|
+| CS-15 | R4 in progress. V1 failed the free CMA screen. V2 and the 200-tile soak are pending. |

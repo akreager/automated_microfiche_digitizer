@@ -1,0 +1,56 @@
+{
+  "tiles": 20,
+  "seconds": 79.1614339351654,
+  "tiles_per_minute": 15.15889670445865,
+  "cma_min_kib": 0,
+  "cma_min_epoch": 1796583944.4807038,
+  "rss_kib": {
+    "20": 212192
+  },
+  "used_mib": [
+    393,
+    492
+  ],
+  "available_min_mib": 412,
+  "memory_pass": false,
+  "median_p95": {
+    "move_s": [
+      0.3184378364821896,
+      0.41029949629446494
+    ],
+    "step_s": [
+      1.0186732155270875,
+      1.3206284887855875
+    ],
+    "full_s": [
+      2.55667437548982,
+      2.602056832029484
+    ]
+  },
+  "session_open_lines": [
+    "2026-12-06T18:57:02.864 INFO mfdig.camera: camera session opened (picamera2)",
+    "2026-12-06T19:03:55.292 INFO mfdig.camera: camera session opened (picamera2)"
+  ],
+  "possible_errors": [],
+  "call_errors": [],
+  "screen": [
+    {
+      "kind": "screen",
+      "t": 1796584006.1332612,
+      "cma_kib": 0,
+      "full_s": 2.55667437548982,
+      "step_s": 1.0186732155270875,
+      "errors": "",
+      "passed": false
+    }
+  ],
+  "max_dn": 3060,
+  "clipped": 0,
+  "samples": [
+    "tl04r4-v1-r00c00",
+    "tl04r4-v1-r00c04",
+    "tl04r4-v1-r00c09",
+    "tl04r4-v1-r01c00",
+    "tl04r4-v1-r01c05"
+  ]
+}
