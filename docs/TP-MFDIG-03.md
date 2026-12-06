@@ -4,6 +4,8 @@
 **Paired log:** [TL-MFDIG-03](TL-MFDIG-03.md)  
 **Design rationale:** [DN-MFDIG-15](DN-MFDIG-15.md)
 
+**Record update (2026-12-06)** — The BL-01 result in [TL-03](TL-MFDIG-03.md) records a pass through the locked Picamera2 node session. The standalone procedure below remains unchanged pending architect review.
+
 | ID | Procedure | Completion evidence |
 |---|---|---|
 | BL-01 | On assembled HW1, install the intended Pi 3B+ and capture a stationary fine-text tile through the microscope lens using standalone CSI capture. Include clear base and a dense region. | Open the saved image and confirm full resolution (4056 × 3040) and actual encoding. Retain image, OS, command, exposure, gain and Z. Log failures before changing the setup. |
