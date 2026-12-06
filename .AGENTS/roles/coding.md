@@ -38,6 +38,10 @@ MFDIG digitizes microfiche. A motion stage carries an IMX477 HQ camera over a ba
 
 ## Build and deploy
 
+Allen prefers **one operator-run workstation script** for building and deploying the capture image (2026-12-06). Use [the R4 V1 deployment script](../../assets/images/HW1-2026-12-06-TL04-R4/deploy-v1.sh) as the example. It selects the R4 one-buffer test configuration. For each new deployment, prepare a copy adapted to the intended node, configuration, image tag, run ID and expected status. Preserve the original with its run evidence.
+
+Give the operator one `bash` command with the absolute script path. Build the ARM64 archive from the committed source, transfer it with the configuration and launcher, and verify SHA-256 on both hosts before replacing the running service. Back up the previous configuration and use a fresh numbered log. Leave sudo and password entry to the operator. Verify the restarted service over the socket, including its expected camera settings and relay-off state, before bench work. Keep power-on, homing and captures separate from deployment.
+
 - **Build:** on the amd64 workstation with buildx for arm64, as `capture-node/README.md` describes. Put the tarball in `~/Documents/mfdig/docker_builds/`.
 - **Pi:**
   - the operator loads the image with sudo; agents can't;
