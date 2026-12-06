@@ -2,6 +2,7 @@
 
 ## Start here
 
+- If the operator gave you a role, read its brief in `.AGENTS/roles/` first.
 - Read `README.md`, `docs/README.md`, and the README for the component you are
   changing. Use the documentation register to find the active design note,
   compatibility report, and qualification plan for the task.
