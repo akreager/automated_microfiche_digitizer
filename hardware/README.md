@@ -29,6 +29,8 @@ See [USB-PD power architecture](../docs/DN-MFDIG-13.md) and [power qualification
 
 ## Optical bring-up
 
-On December 3, 2026, the assembled HW1 saved two full-resolution stationary stills. The operator needs Z-axis control to bring fine text into focus and finish BL-01. See the [test log and original PNGs](../docs/TL-MFDIG-03.md).
+On December 3, 2026, the assembled HW1 saved two full-resolution stationary stills. See the [test log and original PNGs](../docs/TL-MFDIG-03.md).
+
+On December 5, [TL-03 R2](../docs/TL-MFDIG-03.md) recorded a BL-01 pass with focused fine text through the node session. [TL-04 R3](../docs/TL-MFDIG-04.md) qualified the command socket for HW1 bench use with CS-11 waived by the operator.
 
 Measure the existing HW1 light box before modifying it. Both scanners use a through-lit light box with a supervised blower; the edge-lit tracing pad was dropped on 2026-12-05. The final comparison is an SK6812 RGBW array lighting a local patch against a constant-current full panel. See the [backlight design note](../docs/DN-MFDIG-15.md) and [bench procedure](../docs/TP-MFDIG-03.md).

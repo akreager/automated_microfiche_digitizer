@@ -116,7 +116,7 @@ The Raspberry Pi 3B+ using the CSI interface and the legacy `raspistill` tool is
 
 On 2026-12-03, the HW1 Pi running Raspberry Pi OS Lite loaded `mfdig-capture:hw1` and saved two stationary 4056 × 3040 PNGs. Both originals decoded as 8-bit RGB. libcamera `v0.8.0+rpt20261104` identified the CSI-connected IMX477 on the VC4 pipeline and reported receipt of the full-resolution still. The same container image returned the Marlin identity and `ok` over USB in a separate `M115` invocation. [Run log and original images](TL-MFDIG-03.md#hw1-2026-12-03--first-stationary-captures)
 
-This verifies headless still acquisition and saved-file decoding on the tested HW1. The operator lacked a way to position Z for focus during this run. A readable fine-text tile with recorded settings is still required for BL-01. The exact Pi OS release and kernel were not recorded.
+This verifies headless still acquisition and saved-file decoding on the tested HW1. The operator lacked a way to position Z for focus during this run. A readable fine-text tile with recorded settings was still required at that point for BL-01. The exact Pi OS release and kernel were not recorded.
 
 ---
 
@@ -153,9 +153,10 @@ The processing server is the single point of operator interaction for all nodes.
 
 ## 6. Open Items
 
+Item 1 closed on 2026-12-05. [TL-03 R2](TL-MFDIG-03.md) records the BL-01 pass and the capture method deviation. [TL-04 R3](TL-MFDIG-04.md) qualified the command socket for HW1 bench use with CS-11 waived by the operator.
+
 | # | Item | Priority |
 |---|---|---|
-| 1 | Complete BL-01 on HW1 with operator-controlled Z. Save a focused fine-text tile with clear base and a dense region, and record OS release, command, exposure, gain and Z in [TL-MFDIG-03](TL-MFDIG-03.md). | High |
 | 2 | Verify `rpicam-still` lossless PNG output on Pi 5 standalone app (no OctoPrint) | Medium |
 | 3 | Measure actual tile transfer time RPi 3B+ → Optiplex over LAN for a full-res PNG | Medium |
 | 4 | Confirm Arducam UVC adapter functions as expected for preview use on Linux (V4L2) | Low |

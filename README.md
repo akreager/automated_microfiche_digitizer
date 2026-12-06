@@ -2,7 +2,9 @@
 
 A custom RepRap-derived system for automated microfiche digitization.
 
-On December 3, 2026, the assembled HW1 saved its first two 4056 × 3040 PNGs from the CSI camera. The same Pi Docker image queried Marlin over USB. The next bench milestone is to jog Z and capture readable fiche text. [Test log and original images](docs/TL-MFDIG-03.md#hw1-2026-12-03--first-stationary-captures)
+On December 3, 2026, the assembled HW1 saved its first two 4056 × 3040 PNGs from the CSI camera. The same Pi Docker image queried Marlin over USB. [Test log and original images](docs/TL-MFDIG-03.md#hw1-2026-12-03--first-stationary-captures)
+
+On December 5, [TL-03 R2](docs/TL-MFDIG-03.md) recorded a BL-01 pass with focused fine text through the node session. [TL-04 R3](docs/TL-MFDIG-04.md) qualified the command socket for HW1 bench use with CS-11 waived by the operator.
 
 ## Components
 
