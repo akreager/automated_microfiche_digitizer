@@ -1,0 +1,46 @@
+== 8 periods ==
+  a: requested 7990 us, delivered 7986 us = 8.0020 periods; 8 x 998 = 7984 us, off by +2.0 us (within one line); gain 1.0, digital 1.00045; sha256 ok
+    B  max  742  99.9th   669.0  clipped 0
+    Gb max 1410  99.9th  1268.0  clipped 0
+    Gr max 1429  99.9th  1270.0  clipped 0
+    R  max  718  99.9th   648.0  clipped 0
+  b: requested 7990 us, delivered 7986 us = 8.0020 periods; 8 x 998 = 7984 us, off by +2.0 us (within one line); gain 1.0, digital 1.00045; sha256 ok
+    B  max  735  99.9th   669.0  clipped 0
+    Gb max 1428  99.9th  1268.0  clipped 0
+    Gr max 1419  99.9th  1270.0  clipped 0
+    R  max  719  99.9th   648.0  clipped 0
+  gap patch (1200, 1780, 1600, 320) (green, half-res sites): mean 22.33 DN above black, temporal noise 2.497 DN, SNR 8.94; spatial SD of the mean 2.07 DN
+  temporal noise by level (green, two-frame mean, flat sites only; bins with >= 2000 sites):
+       10-20    DN: n   142916  mean    18.9  noise   2.29  SNR    8.3
+       20-40    DN: n  1637543  mean    25.2  noise   2.56  SNR    9.8
+       40-80    DN: n   101024  mean    47.1  noise   3.23  SNR   14.6
+      800-1000  DN: n     5152  mean   915.3  noise  14.15  SNR   64.7
+     1000-1200  DN: n     2146  mean  1042.5  noise  15.26  SNR   68.3
+  levels: mean 123.43, 99th 843.5, 99.9th 1010.4, max 1142.5 DN above black (two-frame green)
+  banding, tl03r2-exp08-b.raw / tl03r2-exp08-a.raw: rms 0.873 %; 36.145 rows 0.050 %, R2 neighbour median 0.055 % (0.039, 0.060, 0.050, 0.095); 20-60 rows median 0.043 %, 90th percentile 0.081 %, maximum 0.110 % at 50.70 rows; shift -0.04 rows, -0.01 columns
+== 16 periods ==
+  a: requested 15980 us, delivered 15972 us = 16.0040 periods; 16 x 998 = 15968 us, off by +4.0 us (within one line); gain 1.0, digital 1.00045; sha256 ok
+    B  max 1210  99.9th  1071.0  clipped 0
+    Gb max 2534  99.9th  2269.0  clipped 0
+    Gr max 2575  99.9th  2272.0  clipped 0
+    R  max 1157  99.9th  1029.0  clipped 0
+  b: requested 15980 us, delivered 15972 us = 16.0040 periods; 16 x 998 = 15968 us, off by +4.0 us (within one line); gain 1.0, digital 1.00045; sha256 ok
+    B  max 1207  99.9th  1071.4  clipped 0
+    Gb max 2552  99.9th  2270.4  clipped 0
+    Gr max 2554  99.9th  2274.0  clipped 0
+    R  max 1161  99.9th  1030.0  clipped 0
+  gap patch (1200, 1780, 1600, 320) (green, half-res sites): mean 44.97 DN above black, temporal noise 3.190 DN, SNR 14.10; spatial SD of the mean 3.08 DN
+  temporal noise by level (green, two-frame mean, flat sites only; bins with >= 2000 sites):
+       20-40    DN: n    55910  mean    38.6  noise   2.94  SNR   13.1
+       40-80    DN: n  1551672  mean    49.4  noise   3.33  SNR   14.8
+       80-160   DN: n    49557  mean    95.3  noise   4.68  SNR   20.4
+     1600-2000  DN: n     5907  mean  1837.7  noise  20.26  SNR   90.7
+     2000-2400  DN: n     2049  mean  2071.2  noise  21.05  SNR   98.4
+  levels: mean 246.87, 99th 1706.0, 99.9th 2011.0, max 2254.0 DN above black (two-frame green)
+  banding, tl03r2-exp16-b.raw / tl03r2-exp16-a.raw: rms 0.939 %; 36.145 rows 0.085 %, R2 neighbour median 0.043 % (0.046, 0.040, 0.039, 0.081); 20-60 rows median 0.058 %, 90th percentile 0.111 %, maximum 0.174 % at 25.23 rows; shift -0.22 rows, -0.03 columns
+== 16 against 8 periods ==
+  image shift of exp16-a against exp08-a: +4.43 rows, +2.17 columns (full-resolution pixels), peak 0.440
+  signal above black, green two-frame mean, whole tile: mean 123.43 -> 246.87 (x2.000); 50th 29.0 -> 58.2 (x2.009); 90th 454.0 -> 902.5 (x1.988); 99th 843.5 -> 1706.0 (x2.023); 99.9th 1010.4 -> 2011.0 (x1.990)
+  registered sites above 200 DN at 8 periods: median ratio 1.979 (n 524370)
+  wrote exp08-exp16-crop-1to1.png: crop (1150, 150, 1200, 900) of exp08-a (left) and the same text in exp16-a, offset +2, +4 (right), each scaled to its own 99.9th percentile
+  wrote exp08-exp16-crop-1to1-small.png: crop (1450, 580, 600, 450) of exp08-a (left) and the same text in exp16-a, offset +2, +4 (right), each scaled to its own 99.9th percentile

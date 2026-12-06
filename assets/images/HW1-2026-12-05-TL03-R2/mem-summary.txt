@@ -1,0 +1,11 @@
+8420 samples, 01:14:57 to 02:07:48 UTC
+light on (UTC)        samples  host used (MiB)  lowest available  CmaFree (kB)        agent RSS (MiB)
+01:18:57-01:19:38   none
+01:32:25-01:32:34   none
+01:35:39-01:36:17   none
+01:47:23-01:53:53     1108  491-510              393 MiB      46872-60232           224   (from 01:47:39)
+01:54:52-01:56:20      517  426-506              398 MiB      96-121236          224   (from 01:54:53)
+01:57:05-02:01:06     1496  427-502              402 MiB      58112-127392          224   (from 01:57:05)
+02:01:49-02:05:29     1042  423-502              402 MiB      60688-133380          224   (from 02:01:49)
+outside the light-on blocks: host used 386-506 MiB, CmaFree 49732-129964 kB
+samples with CmaFree 0 kB: 0

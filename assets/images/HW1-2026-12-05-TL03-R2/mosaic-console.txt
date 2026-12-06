@@ -1,0 +1,113 @@
+01:54:52.887 session.claim {} -> ok (7 ms)
+01:54:52.894 io.output {'name': 'led_fan', 'state': 'on'} -> ok (7 ms)
+01:54:52.902 io.backlight {'state': 'on'} -> ok (13 ms)
+LIGHT ON at 01:54:52.915
+01:54:52.915 motion.move {'x': 93.9, 'y': 150.0} -> ok (1536 ms)
+01:54:54.451 focus.step {'z': 39.08} -> ok (3507 ms)
+    z=39.0800 score=45.12
+01:54:58.223 focus.step {'z': 39.1} -> ok (1421 ms)
+    z=39.1000 score=50.40
+01:54:59.848 focus.step {'z': 39.12} -> ok (1126 ms)
+    z=39.1200 score=54.02
+01:55:01.177 focus.step {'z': 39.14} -> ok (1207 ms)
+    z=39.1400 score=60.20
+01:55:02.584 focus.step {'z': 39.16} -> ok (1496 ms)
+    z=39.1600 score=71.33
+01:55:04.291 focus.step {'z': 39.18} -> ok (1483 ms)
+    z=39.1800 score=78.54
+01:55:05.954 focus.step {'z': 39.2} -> ok (1277 ms)
+    z=39.2000 score=91.92
+01:55:07.425 focus.step {'z': 39.22} -> ok (1434 ms)
+    z=39.2200 score=105.16
+01:55:09.058 focus.step {'z': 39.24} -> ok (1250 ms)
+    z=39.2400 score=113.51
+01:55:10.508 focus.step {'z': 39.26} -> ok (1407 ms)
+    z=39.2600 score=128.19
+01:55:12.110 focus.step {'z': 39.28} -> ok (1266 ms)
+    z=39.2800 score=140.37
+01:55:13.577 focus.step {'z': 39.3} -> ok (1527 ms)
+    z=39.3000 score=150.55
+01:55:15.305 focus.step {'z': 39.32} -> ok (1159 ms)
+    z=39.3200 score=160.90
+01:55:16.638 focus.step {'z': 39.34} -> ok (1239 ms)
+    z=39.3400 score=163.75
+01:55:18.061 focus.step {'z': 39.36} -> ok (1183 ms)
+    z=39.3600 score=175.89
+01:55:19.442 focus.step {'z': 39.38} -> ok (1504 ms)
+    z=39.3800 score=184.94
+01:55:21.145 focus.step {'z': 39.4} -> ok (1352 ms)
+    z=39.4000 score=191.14
+01:55:22.683 focus.step {'z': 39.42} -> ok (1256 ms)
+    z=39.4200 score=186.92
+01:55:24.135 focus.step {'z': 39.44} -> ok (1193 ms)
+    z=39.4400 score=173.82
+01:55:25.517 focus.step {'z': 39.46} -> ok (1446 ms)
+    z=39.4600 score=175.51
+01:55:27.163 focus.step {'z': 39.48} -> ok (1270 ms)
+    z=39.4800 score=166.55
+m22 fine sweep: best 39.4, parabola 39.39944620963485; fixed Z 39.4 for the mosaic
+01:55:28.593 motion.move {'x': 84.24, 'y': 142.2} -> ok (605 ms)
+01:55:29.198 motion.move {'x': 87.24, 'y': 145.2} -> ok (255 ms)
+01:55:29.453 focus.step {'z': 39.4} -> ok (1271 ms)
+01:55:30.759 still.full {'path': 'tl03r2-m11.raw'} -> ok (2097 ms)
+  m11: dX 1 dY 1 z 39.4 move 255 ms step 1271 ms capture 837.46942 ms write 1227.336736 ms
+01:55:32.856 motion.move {'x': 93.9, 'y': 145.2} -> ok (336 ms)
+01:55:33.192 focus.step {'z': 39.4} -> ok (908 ms)
+01:55:34.108 still.full {'path': 'tl03r2-m12.raw'} -> ok (2050 ms)
+  m12: dX 1 dY 1 z 39.4 move 336 ms step 908 ms capture 800.009348 ms write 1217.50981 ms
+01:55:36.159 motion.move {'x': 100.56, 'y': 145.2} -> ok (321 ms)
+01:55:36.481 focus.step {'z': 39.4} -> ok (1308 ms)
+01:55:37.821 still.full {'path': 'tl03r2-m13.raw'} -> ok (2197 ms)
+  m13: dX 1 dY 1 z 39.4 move 322 ms step 1309 ms capture 909.031887 ms write 1246.854718 ms
+01:55:40.019 motion.move {'x': 100.56, 'y': 150.0} -> ok (293 ms)
+01:55:40.312 focus.step {'z': 39.4} -> ok (952 ms)
+01:55:41.308 still.full {'path': 'tl03r2-m23.raw'} -> ok (2023 ms)
+  m23: dX 1 dY 1 z 39.4 move 294 ms step 953 ms capture 754.90907 ms write 1238.019613 ms
+01:55:43.332 motion.move {'x': 93.9, 'y': 150.0} -> ok (323 ms)
+01:55:43.656 focus.step {'z': 39.4} -> ok (1260 ms)
+01:55:44.956 still.full {'path': 'tl03r2-m22.raw'} -> ok (1990 ms)
+  m22: dX -1 dY 1 z 39.4 move 324 ms step 1263 ms capture 737.539759 ms write 1221.120038 ms
+01:55:46.947 motion.move {'x': 87.24, 'y': 150.0} -> ok (317 ms)
+01:55:47.264 focus.step {'z': 39.4} -> ok (972 ms)
+01:55:48.282 still.full {'path': 'tl03r2-m21.raw'} -> ok (2062 ms)
+  m21: dX -1 dY 1 z 39.4 move 317 ms step 972 ms capture 749.616929 ms write 1278.655541 ms
+01:55:50.344 motion.move {'x': 87.24, 'y': 154.8} -> ok (284 ms)
+01:55:50.629 focus.step {'z': 39.4} -> ok (1082 ms)
+01:55:51.756 still.full {'path': 'tl03r2-m31.raw'} -> ok (2333 ms)
+  m31: dX -1 dY 1 z 39.4 move 285 ms step 1082 ms capture 997.01182 ms write 1255.317431 ms
+01:55:54.089 motion.move {'x': 93.9, 'y': 154.8} -> ok (321 ms)
+01:55:54.411 focus.step {'z': 39.4} -> ok (914 ms)
+01:55:55.360 still.full {'path': 'tl03r2-m32.raw'} -> ok (2166 ms)
+  m32: dX 1 dY 1 z 39.4 move 321 ms step 914 ms capture 842.645986 ms write 1291.47155 ms
+01:55:57.527 motion.move {'x': 100.56, 'y': 154.8} -> ok (325 ms)
+01:55:57.852 focus.step {'z': 39.4} -> ok (931 ms)
+01:55:58.821 still.full {'path': 'tl03r2-m33.raw'} -> ok (1997 ms)
+  m33: dX 1 dY 1 z 39.4 move 325 ms step 931 ms capture 748.800611 ms write 1214.735061 ms
+01:56:00.818 motion.move {'x': 90.9, 'y': 150.0} -> ok (397 ms)
+01:56:01.215 motion.move {'x': 93.9, 'y': 150.0} -> ok (242 ms)
+01:56:01.458 focus.step {'z': 39.4} -> ok (1114 ms)
+01:56:02.610 still.full {'path': 'tl03r2-m22-xm.raw'} -> ok (2531 ms)
+  m22-xm: dX 1 dY -1 z 39.4 move 242 ms step 1114 ms capture 1067.08443 ms write 1275.21087 ms
+01:56:05.141 motion.move {'x': 96.9, 'y': 150.0} -> ok (255 ms)
+01:56:05.396 motion.move {'x': 93.9, 'y': 150.0} -> ok (241 ms)
+01:56:05.638 focus.step {'z': 39.4} -> ok (1011 ms)
+01:56:06.686 still.full {'path': 'tl03r2-m22-xp.raw'} -> ok (2357 ms)
+  m22-xp: dX -1 dY -1 z 39.4 move 242 ms step 1012 ms capture 883.188161 ms write 1264.277226 ms
+01:56:09.044 motion.move {'x': 93.9, 'y': 147.0} -> ok (263 ms)
+01:56:09.307 motion.move {'x': 93.9, 'y': 150.0} -> ok (240 ms)
+01:56:09.548 focus.step {'z': 39.4} -> ok (990 ms)
+01:56:10.574 still.full {'path': 'tl03r2-m22-ym.raw'} -> ok (2021 ms)
+  m22-ym: dX -1 dY 1 z 39.4 move 241 ms step 990 ms capture 741.563256 ms write 1243.36349 ms
+01:56:12.595 motion.move {'x': 93.9, 'y': 153.0} -> ok (442 ms)
+01:56:13.038 motion.move {'x': 93.9, 'y': 150.0} -> ok (249 ms)
+01:56:13.287 focus.step {'z': 39.4} -> ok (844 ms)
+01:56:14.151 still.full {'path': 'tl03r2-m22-yp.raw'} -> ok (2093 ms)
+  m22-yp: dX -1 dY -1 z 39.4 move 249 ms step 845 ms capture 791.033145 ms write 1273.425947 ms
+01:56:16.244 motion.move {'x': 84.24, 'y': 142.2} -> ok (447 ms)
+01:56:16.692 motion.move {'x': 87.24, 'y': 145.2} -> ok (352 ms)
+01:56:17.044 focus.step {'z': 39.4} -> ok (1100 ms)
+01:56:18.187 still.full {'path': 'tl03r2-m11-repeat.raw'} -> ok (2099 ms)
+  m11-repeat: dX 1 dY 1 z 39.4 move 352 ms step 1101 ms capture 811.685824 ms write 1255.060644 ms
+01:56:20.287 io.backlight {'state': 'off'} -> ok (11 ms)
+01:56:20.298 io.output {'name': 'led_fan', 'state': 'off'} -> ok (6 ms)
+LIGHT OFF at 01:56:20.304

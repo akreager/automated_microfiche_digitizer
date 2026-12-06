@@ -1,0 +1,117 @@
+pair            predicted (px)        measured (px)         -predicted        strength  ratio  overlap (px)
+       m11->m12        (  3649.7,     -0.0)  ( 3691.31,   -46.00)  ( +41.63,  -46.00)    0.271   17.0    364.7
+       m12->m13        (  3649.7,     -0.0)  ( 3687.35,   -44.70)  ( +37.67,  -44.70)    0.145    7.3    368.6
+       m21->m22        (  3649.7,     -0.0)  ( 3726.19,   -45.88)  ( +76.51,  -45.88)    0.254   20.2    329.8
+       m22->m23        (  3649.7,     -0.0)  ( 3608.62,   -44.85)  ( -41.06,  -44.85)    0.160    8.4    447.4
+       m31->m32        (  3649.7,     -0.0)  ( 3655.76,   -48.35)  (  +6.08,  -48.35)    0.242   15.5    400.2
+       m32->m33        (  3649.7,     -0.0)  ( 3677.25,   -45.48)  ( +27.57,  -45.48)    0.119    8.7    378.7
+       m11->m21        (     0.0,  -2736.0)  (  -11.09, -2604.28)  ( -11.09, +131.72)    0.271    9.8    435.7
+       m21->m31        (     0.0,  -2736.0)  (  -53.85, -2604.61)  ( -53.85, +131.39)    0.299   16.5    435.4
+       m12->m22        (     0.0,  -2736.0)  (   23.86, -2604.03)  ( +23.86, +131.97)    0.370   27.5    436.0
+       m22->m32        (     0.0,  -2736.0)  ( -125.01, -2607.48)  (-125.01, +128.52)    0.262   16.1    432.5
+       m13->m23        (     0.0,  -2736.0)  (  -54.40, -2603.30)  ( -54.40, +132.70)    0.161   16.8    436.7
+       m23->m33        (     0.0,  -2736.0)  (  -55.92, -2605.75)  ( -55.92, +130.25)    0.191   19.2    434.2
+       m12->m22-xm     (     0.0,  -2736.0)  (  -17.99, -2616.88)  ( -17.99, +119.12)    0.326   22.9    423.1
+       m21->m22-xm     (  3649.7,     -0.0)  ( 3684.52,   -58.11)  ( +34.84,  -58.11)    0.265   18.1    371.5
+       m23->m22-xm     ( -3649.7,     -0.0)  (-3650.79,    32.21)  (  -1.11,  +32.21)    0.188   11.2    405.2
+       m32->m22-xm     (     0.0,   2736.0)  (   82.74,  2594.70)  ( +82.74, -141.30)    0.268   17.0    445.3
+       m12->m22-xp     (     0.0,  -2736.0)  (    4.04, -2617.32)  (  +4.04, +118.68)    0.345   29.8    422.7
+       m21->m22-xp     (  3649.7,     -0.0)  ( 3706.29,   -58.29)  ( +56.61,  -58.29)    0.247   19.2    349.7
+       m23->m22-xp     ( -3649.7,     -0.0)  (-3628.85,    32.06)  ( +20.83,  +32.06)    0.196   11.7    427.2
+       m32->m22-xp     (     0.0,   2736.0)  (  104.63,  2594.70)  (+104.63, -141.30)    0.272   16.4    445.3
+       m12->m22-ym     (     0.0,  -2736.0)  (    4.68, -2609.00)  (  +4.68, +127.00)    0.277   16.9    431.0
+       m21->m22-ym     (  3649.7,     -0.0)  ( 3707.23,   -50.32)  ( +57.55,  -50.32)    0.240   19.2    348.8
+       m23->m22-ym     ( -3649.7,     -0.0)  (-3628.12,    40.25)  ( +21.56,  +40.25)    0.208   10.4    427.9
+       m32->m22-ym     (     0.0,   2736.0)  (  106.10,  2601.70)  (+106.10, -134.30)    0.331   17.9    438.3
+       m12->m22-yp     (     0.0,  -2736.0)  (    4.94, -2614.90)  (  +4.94, +121.10)    0.261   24.1    425.1
+       m21->m22-yp     (  3649.7,     -0.0)  ( 3706.83,   -54.18)  ( +57.15,  -54.18)    0.225   12.6    349.2
+       m23->m22-yp     ( -3649.7,     -0.0)  (-3629.06,    36.66)  ( +20.62,  +36.66)    0.154    9.6    426.9
+       m32->m22-yp     (     0.0,   2736.0)  (  105.95,  2596.60)  (+105.95, -139.40)    0.320   17.9    443.4
+m11-repeat->m12        (  3649.7,     -0.0)  ( 3694.40,   -43.52)  ( +44.72,  -43.52)    0.240   17.8    361.6
+m11-repeat->m21        (     0.0,  -2736.0)  (   -8.08, -2601.54)  (  -8.08, +134.46)    0.331   12.1    438.5
+       m22->m22-xm     (     0.0,      0.0)  (  -42.05,   -12.47)  same commanded position      0.505   29.2
+       m22->m22-xp     (     0.0,      0.0)  (  -20.07,   -12.79)  same commanded position      0.456   45.8
+       m22->m22-ym     (     0.0,      0.0)  (  -19.45,    -4.49)  same commanded position      0.418   39.4
+       m22->m22-yp     (     0.0,      0.0)  (  -19.93,    -8.39)  same commanded position      0.457   33.7
+       m11->m11-repeat (     0.0,      0.0)  (   -3.36,    -2.44)  same commanded position      0.413   13.3
+
+pair closure after least squares: RMS 0.55 px, max 1.41 px over 35 pairs
+
+scale: X 554.37 px/mm (1.804 um/px), Y 542.79 px/mm (1.842 um/px); Y/X 0.9791
+rotation: machine X axis -0.705 deg, machine Y axis -1.185 deg in the image (positive = clockwise as displayed); mean -0.945 deg, shear (non-orthogonality) -0.481 deg
+lost motion: X +90.5 um (+50.2 px), Y +18.9 um (+10.3 px); components across the axis 0.9 px (X), 16.5 px (Y)
+tile       X (mm)    Y (mm)  dX dY   placement (px)          fit residual (px)   (um)
+m11          87.24   145.20  +1 +1  (     0.00,      0.00)  ( -0.36,  +0.91)     1.8
+m12          93.90   145.20  +1 +1  (  3691.22,    -45.76)  ( -0.96,  +0.56)     2.0
+m13         100.56   145.20  +1 +1  (  7378.56,    -91.16)  ( -5.44,  +0.58)     9.9
+m23         100.56   150.00  +1 +1  (  7324.14,  -2695.16)  ( -5.96,  +1.43)    11.1
+m22          93.90   150.00  -1 +1  (  3715.34,  -2650.15)  (+26.86,  +0.70)    48.5
+m21          87.24   150.00  -1 +1  (   -11.15,  -2604.43)  ( -7.81,  +1.01)    14.2
+m31          87.24   154.80  -1 +1  (   -65.21,  -5208.78)  ( -7.97,  +1.50)    14.6
+m32          93.90   154.80  +1 +1  (  3590.33,  -5256.89)  ( +5.94,  -0.86)    10.8
+m33         100.56   154.80  +1 +1  (  7267.90,  -5301.63)  ( -8.31,  -0.20)    15.0
+m22-xm       93.90   150.00  +1 -1  (  3673.26,  -2662.59)  (+18.67,  -0.80)    33.7
+m22-xp       93.90   150.00  -1 -1  (  3695.18,  -2662.81)  ( -9.60,  -1.34)    17.5
+m22-ym       93.90   150.00  -1 +1  (  3696.06,  -2654.85)  ( +7.59,  -4.00)    15.5
+m22-yp       93.90   150.00  -1 -1  (  3695.72,  -2659.32)  ( -9.06,  +2.14)    16.8
+m11-repeat   87.24   145.20  +1 +1  (    -3.21,     -2.52)  ( -3.57,  -1.61)     7.1
+residual stage error: RMS 19.6 um, max 48.5 um (10.83 px RMS, 26.87 px max), 14 tiles, 10 parameters
+without m22: X 553.93 px/mm, Y 542.78 px/mm, X axis -0.706 deg, Y axis -1.146 deg, lost motion X +73.6 um, Y +18.4 um; residual RMS 13.0 um, max 31.5 um
+m22 revisits: xp - xm (+21.92, -0.22) px = +39.5 um lost motion in X; yp - ym (-0.34, -4.47) px = +8.2 um in Y
+  m22-xm - m22: (-42.08, -12.43) px, dX +1 dY -1 (m22: dX -1 dY +1)
+  m22-xp - m22: (-20.16, -12.65) px, dX -1 dY -1 (m22: dX -1 dY +1)
+  m22-ym - m22: (-19.28, -4.70) px, dX -1 dY +1 (m22: dX -1 dY +1)
+  m22-yp - m22: (-19.62, -9.17) px, dX -1 dY -1 (m22: dX -1 dY +1)
+m11 repeat: direct shift (-3.36, -2.44) px = (-6.1, -4.5) um; least-squares placement (-3.21, -2.52) px
+
+actual overlap (px), neighbours of the nine tiles:
+  m11|m12:  364.8 px in x (9.0 %), offset in y -45.8 px
+  m12|m13:  368.7 px in x (9.1 %), offset in y -45.4 px
+  m21|m22:  329.5 px in x (8.1 %), offset in y -45.7 px
+  m22|m23:  447.2 px in x (11.0 %), offset in y -45.0 px
+  m31|m32:  400.5 px in x (9.9 %), offset in y -48.1 px
+  m32|m33:  378.4 px in x (9.3 %), offset in y -44.7 px
+  m11/m21:  435.6 px in y (14.3 %), offset in x -11.2 px
+  m21/m31:  435.6 px in y (14.3 %), offset in x -54.1 px
+  m12/m22:  435.6 px in y (14.3 %), offset in x +24.1 px
+  m22/m32:  433.3 px in y (14.3 %), offset in x -125.0 px
+  m13/m23:  436.0 px in y (14.3 %), offset in x -54.4 px
+  m23/m33:  433.5 px in y (14.3 %), offset in x -56.2 px
+  x overlaps 329.5-447.2 px; y overlaps 433.3-436.0 px
+search window: max |residual| (26.9, 4.0) px + lost motion (50.2, 10.3) px = (77.0, 14.3) px; with a 2x margin, +/-155 px in x and +/-29 px in y about the calibrated prediction
+  without the calibration, against R1's 548 and 570 px/mm and no rotation: largest pair error 132.7 px
+
+seams, (mean green A / mean green B) - 1 over the registered overlap, before flat-field:
+  m11|m12: -0.65 % (means 332.3 and 334.5 DN, 259086 sites)
+  m12|m13: -1.39 % (means 176.8 and 179.3 DN, 262064 sites)
+  m21|m22: +0.80 % (means 372.4 and 369.5 DN, 233773 sites)
+  m22|m23: -1.44 % (means 224.0 and 227.3 DN, 321624 sites)
+  m31|m32: +1.87 % (means 291.3 and 286.0 DN, 285696 sites)
+  m32|m33: -1.81 % (means 683.0 and 695.5 DN, 269690 sites)
+  m11/m21: -1.22 % (means 382.3 and 387.0 DN, 422940 sites)
+  m21/m31: -1.39 % (means 251.4 and 254.9 DN, 418530 sites)
+  m12/m22: -1.00 % (means 199.7 and 201.7 DN, 421680 sites)
+  m22/m32: -1.50 % (means 234.9 and 238.5 DN, 409013 sites)
+  m13/m23: -0.95 % (means 337.2 and 340.4 DN, 418530 sites)
+  m23/m33: -1.22 % (means 301.8 and 305.6 DN, 416328 sites)
+
+timing per tile (ms): move, focus.step round trip, still.full capture_ms and write_ms
+  m11        move   255.3  step  1271.4  capture   837.5  write  1227.3  still total  2082.6
+  m12        move   336.3  step   908.2  capture   800.0  write  1217.5  still total  2038.3
+  m13        move   321.7  step  1308.7  capture   909.0  write  1246.9  still total  2175.1
+  m23        move   293.5  step   952.7  capture   754.9  write  1238.0  still total  2010.9
+  m22        move   323.8  step  1262.6  capture   737.5  write  1221.1  still total  1976.2
+  m21        move   317.2  step   972.1  capture   749.6  write  1278.7  still total  2046.4
+  m31        move   284.7  step  1082.1  capture   997.0  write  1255.3  still total  2270.8
+  m32        move   321.3  step   914.5  capture   842.6  write  1291.5  still total  2152.4
+  m33        move   325.2  step   931.1  capture   748.8  write  1214.7  still total  1981.0
+  m22-xm     move   242.5  step  1114.0  capture  1067.1  write  1275.2  still total  2361.5
+  m22-xp     move   241.9  step  1012.0  capture   883.2  write  1264.3  still total  2164.8
+  m22-ym     move   240.7  step   990.5  capture   741.6  write  1243.4  still total  2003.0
+  m22-yp     move   249.3  step   844.6  capture   791.0  write  1273.4  still total  2081.8
+  m11-repeat move   352.0  step  1101.1  capture   811.7  write  1255.1  still total  2085.1
+  nine tiles, from the move to m11 to the reply of m33's still.full: 31.6 s; sums: move 2.8 s, step 9.6 s, still.full 18.7 s
+
+preview: 2875 x 2086 px at 1/4 scale, white 1922 DN, 3214198 bytes
+  moved to /home/allen/Documents/mfdig/evidence/HW1-2026-12-05-TL03-R2/mosaic-preview-quarter.png (over 1 MB)
+  seam crop: mosaic-seam-m22-m23-quarter.png (m22|m23, 600 x 400 at 1/4 scale)

@@ -1,0 +1,35 @@
+point    X (mm)   Y (mm)  coarse best  fine best  vertex(5)  vertex(>=80%)  peak score  90% band (mm)        depth (mm)  coarse local maxima
+c1        93.90   160.20       39.40      39.38    39.3598        39.3815       45.31  39.275-39.470           0.195  39.4 (46.0)
+c2        15.00   160.20       39.20      39.20    39.2078         39.208       45.25  39.108-39.306           0.198  39.2 (45.5)
+c3        15.00    30.00       38.90      38.94    38.9516        38.9456       88.88  38.858-39.035           0.177  38.9 (87.2), 40.1 (19.8)
+c4        93.90    30.00       39.50      39.52    39.5030        39.5107      114.61  39.437-39.587           0.150  39.5 (113.0)
+centre    54.50    95.10       39.20      39.20    39.2097        39.2023       69.07  39.111-39.293           0.182  39.2 (70.4)
+
+ROI centres in machine mm (used for the fit): c1 (96.43, 161.79), c2 (14.79, 160.92), c3 (15.00, 30.00), c4 (93.90, 30.00), centre (54.50, 95.10)
+
+peaks: mean 39.2464 mm, spread (max - min) 551.4 um, SD 205.2 um, largest deviation from the mean 294.8 um
+plane Z = aX + bY + c: a +4.339 um/mm, b +0.388 um/mm, c 38.9711 mm
+residuals (um): c1 -92.3, c2 +110.2, c3 -96.1, c4 +112.9, centre -34.7; RMS 93.7, max |112.9| (5 points, 3 parameters: 2 degrees of freedom)
+tilt over the points' span (81.6 x 131.8 mm): X +354.2 um, Y +51.1 um, plane range over the span corners 405.3 um
+extrapolated to a 105 x 148 mm fiche: X +455.5 um, Y +57.4 um, corner to corner 512.9 um
+
+focus depth (90 % band): min 150 um, median 182 um, max 198 um; tolerance = half the smallest = 75 um
+Q5 rule: every peak within the tolerance of the mean: False; plane residuals within it: False -> per_tile
+
+drift: fine re-sweeps at the end of the session, warm bed (fine sweep, 90 % band midpoint in brackets)
+point    first pass (UTC, TH0)                    re-sweep (UTC, TH0)                      change
+c1       39.3598 [39.373] 01:48:07-01:48:38 27.7-30.5 C   39.3905 [39.419] 02:00:20-02:01:04 35.0-35.7 C    +30.7 um [ +46.3]
+c2       39.2078 [39.207] 01:49:25-01:49:55 31.3-32.4 C   39.2419 [39.239] 01:59:32-02:00:16 35.4-35.6 C    +34.1 um [ +32.0]
+c3       38.9516 [38.947] 01:50:42-01:51:12 32.4-33.5 C   38.9749 [38.979] 01:58:44-01:59:28 34.9-35.6 C    +23.2 um [ +31.8]
+c4       39.5030 [39.512] 01:51:59-01:52:28 33.9-34.6 C   39.5095 [39.530] 01:57:55-01:58:40 34.5-35.2 C     +6.5 um [ +17.8]
+centre   39.2097 [39.202] 01:53:15-01:53:47 34.6-35.1 C   39.2063 [39.210] 01:57:07-01:57:52 33.0-34.9 C     -3.4 um [  +8.4]
+warm re-sweeps: spread 534.7 um; plane a +4.215 um/mm, b +0.523 um/mm, c 38.9831 mm; residuals (um) c1 -83.7, c2 +112.3, c3 -87.2, c4 +114.9, centre -56.3; Q5 rule -> per_tile
+bilinear Z = c0 X + c1 Y + c2 + c3 XY through the four corners (first pass): centre predicted 39.2548, measured 39.2097, residual -45.1 um
+bilinear Z = c0 X + c1 Y + c2 + c3 XY through the four corners (warm): centre predicted 39.2784, measured 39.2063, residual -72.1 um
+
+focus at the fine-text tile (X 93.9, Y 150.0, ROI 1238, 88, 1024, 1024) through the session
+  exp08-fine        01:18:59-01:19:30 TH0 23.1-27.4 C   peak 39.2826, 90 % band 39.214-39.357 (midpoint 39.286, width 143 um); home 1 (trigger phase 936), 8 periods
+  mosaic-m22-fine   01:54:54-01:55:27 TH0 32.2-34.5 C   peak 39.3994, 90 % band 39.352-39.469 (midpoint 39.411, width 117 um); home 2 (824), 16 periods
+  homecheck-0-fine  02:01:50-02:02:37 TH0 33.5-35.3 C   peak 39.3927, 90 % band 39.325-39.478 (midpoint 39.401, width 153 um); home 2 (824), 16 periods
+  homecheck-1-fine  02:03:16-02:04:01 TH0 35.3-35.7 C   peak 39.3834, 90 % band 39.259-39.463 (midpoint 39.361, width 204 um); home 3 (200), 16 periods
+  homecheck-2-fine  02:04:40-02:05:27 TH0 34.6-35.8 C   peak 39.3711, 90 % band 39.322-39.440 (midpoint 39.381, width 118 um); home 4 (24), 16 periods
