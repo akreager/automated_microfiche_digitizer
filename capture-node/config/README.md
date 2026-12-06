@@ -6,7 +6,7 @@ The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../ag
 
 | File | Status |
 |---|---|
-| [`hw1-marlin.yaml`](hw1-marlin.yaml) | HW1 proposal. Port, baud, relay polarity and backlight command come from the bench record. The backlight `on_level` of 128 (50 %) and the LED blower on FAN0 (`led_fan`) are from the operator, 2026-12-04. The post-home position near the first image of the fiche is from the operator. Limits, feeds, backlash, settle and boot delay are placeholders. Camera exposure is unset. |
+| [`hw1-marlin.yaml`](hw1-marlin.yaml) | HW1 proposal. Port, baud, relay polarity and backlight command come from the bench record. The backlight `on_level` of 128 (50 %) and the LED blower on FAN0 (`led_fan`) are from the operator, 2026-12-04. The post-home position near the first image of the fiche is from the operator. Limits, feeds, backlash, settle and boot delay are placeholders. Camera exposure is unset here by design; the file points to the 16-period values adopted in TL-MFDIG-03 R2, which the HW1 `node.yaml` uses. |
 | [`hw2-grblhal.example.yaml`](hw2-grblhal.example.yaml) | Example only. It shows that the firmware switch is a config change. |
 | [`offline-sim.yaml`](offline-sim.yaml) | Simulators, fake relay and fake camera for offline work |
 

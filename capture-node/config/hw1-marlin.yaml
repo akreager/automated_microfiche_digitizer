@@ -48,8 +48,10 @@ controller:
 # Z: according to the operator, the lens cannot reach the fiche anywhere in
 # Z travel. Homed Z=0 is about 2 mm from the fiche surface, and the firmware
 # soft endstops are on (operator, 2026-12-04, TL-MFDIG-04 R1). The full
-# firmware range is the safe window. Narrow it to the measured focus window
-# for unattended sweeps.
+# firmware range is the safe window. TL-MFDIG-03 R2 measured the focus window
+# as Z 38.6-39.9 (peaks 38.95-39.51 across the fiche, dust maximum at 40.1).
+# limits.z cannot be narrowed to it while after_home is at Z 42.7; the job
+# runner will check sweeps against a separate focus window (DN-MFDIG-16 7.5).
 limits:
   x: [0, 126]
   y: [0, 176]
@@ -69,7 +71,9 @@ feeds:
 # after_home: where a full motion.home ends (send after_home=false to stay).
 # The operator gave this point as near the first image of the fiche
 # (2026-12-04). TL-MFDIG-04 R1 measured that frame at about X 89.6-98.2,
-# Y 154.1-160.9, with the fiche in focus at Z 39.22.
+# Y 154.1-160.9, with the fiche in focus at Z 39.22. The frame in the opposite
+# corner is at about X 15, Y 30 (operator, 2026-12-05; TL-MFDIG-03 R2).
+# The R2 corner sweeps found focus between Z 38.95 and 39.51.
 positions:
   after_home: [93.9, 160.2, 42.7]
 
@@ -95,9 +99,10 @@ camera:
   # Measure these on each node. Use an exposure that is a whole number of
   # case-light PWM periods, or rows band: TL-MFDIG-04 R2 measured a period
   # of 998 us (1.002 kHz) and a line time of 27.6 us, which the sensor floors
-  # exposures to. For reference, R2 ran HW1 at on_level 128 with 7990 us
-  # (7986 us delivered, 8 periods), gain 1.0 and [2.543, 2.149]. The R1
-  # values (42000 us, gain 4.0, [2.44, 2.30] at P10) saturate at 128.
+  # exposures to. TL-MFDIG-03 R2 adopted 16 periods for HW1 at on_level 128:
+  # 15980 us (15972 us delivered), gain 1.0 and [2.543, 2.149], with no
+  # clipping and twice the signal of TL-MFDIG-04 R2's 7990 us (8 periods).
+  # The R1 values (42000 us, gain 4.0, [2.44, 2.30] at P10) saturate at 128.
   exposure_us: null
   analogue_gain: null
   colour_gains: null       # [red, blue]
