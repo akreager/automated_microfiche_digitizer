@@ -69,7 +69,7 @@ class Procedure(unittest.TestCase):
                     return ''.join(f'{t+i/10} used=450 avail=455 cmafree={cma} rss=200000\n' for i in range(-100,2))
                 return ''
             results={'system.status':dict(node_id='hw1',relay=dict(on=False),motion=dict(fault=None),camera=dict(backend='picamera2',buffer_count=1)),
-                     'relay.status':dict(on=False),'still.roi':dict(capture_ms=100)}
+                     'relay.status':dict(on=False),'still.roi':dict(timing=dict(capture_ms=100))}
             calls=[]
             def call(cmd,**params):
                 calls.append((cmd,params))

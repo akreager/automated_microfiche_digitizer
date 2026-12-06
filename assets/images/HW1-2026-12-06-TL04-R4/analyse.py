@@ -47,7 +47,7 @@ def collect(variant):
         ((HERE if len(data)<=1000000 else evidence)/path.split('/')[-1]).write_bytes(data)
         return data.decode()
     serve=fetch(log)
-    mem=fetch(f'logs/{name}-mem.txt')
+    mem=fetch(f'logs/{name}-grid-mem.txt')
     labels=[label for label,_ in grid()][:len(tiles)]
     require(labels and labels==[t['label'] for t in tiles],'empty or unordered grid')
     names=[f'{name}-{label}' for label in labels]

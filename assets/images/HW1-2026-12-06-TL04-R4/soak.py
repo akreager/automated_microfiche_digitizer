@@ -106,7 +106,7 @@ class Monitor(threading.Thread):
 def run(variant, log):
     require(re.fullmatch(r'serve-TL04R4-\d+\.log',log),'invalid log')
     name = 'tl04r4-'+variant.lower()
-    mem = f'logs/{name}-mem.txt'
+    mem = f'logs/{name}-grid-mem.txt'
     log = 'logs/'+log
     count,cma = (1,256) if variant=='V1' else (2,384)
     pre = remote(f'test -r {log} && test ! -e {mem} && df -Pk captures && grep Cma /proc/meminfo && sha256sum node.yaml && date +%s.%N')
@@ -190,7 +190,7 @@ def run(variant, log):
             best=sweep('coarse',[i/10 for i in range(380,403)])
             fine=[round(best+i*.02,3) for i in range(-10,11)]
             peak=sweep('fine',fine)
-            rois=[call('still.roi',roi=[1772,1264,512,512],format='y8')[0]['capture_ms'] for _ in range(10)]
+            rois=[call('still.roi',roi=[1772,1264,512,512],format='y8')[0]['timing']['capture_ms'] for _ in range(10)]
             record('roi',ms=rois,median_ms=statistics.median(rois))
             light(0)
             fan(0)
