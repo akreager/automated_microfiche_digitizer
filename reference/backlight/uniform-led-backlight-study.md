@@ -1,5 +1,7 @@
 # Building a uniform LED backlight for gantry-mounted microfiche scanning
 
+**Project note, 2026-12-05.** The project dropped the edge-lit tracing pad that this study recommends first. Its 1:1 pitch-to-diffuser rule, its LED-array guidance and "Fix existing setup" still apply to the through-lit box. See [DN-MFDIG-15](../../docs/DN-MFDIG-15.md). The study below is kept as written.
+
 **A $12 LED tracing pad with flat-field correction will likely outperform a custom-built backlight for this application.** The combination of edge-lit light guide plate technology, software-based uniformity correction, and the fact that only a small tile is captured at a time means that an off-the-shelf A5 tracing pad achieves sufficient uniformity for ORB/AKAZE feature matching and mosaic stitching — at a fraction of the weight, cost, and complexity of a custom solution. That said, if raw hardware uniformity matters (or flat-field correction isn't viable), a COB LED strip panel with a properly spaced diffuser stack offers the best DIY path to **>95% uniformity** for under $30.
 
 The core insight is that the stitching pipeline's real vulnerability isn't feature matching failure from illumination gradients — it's visible brightness seams at tile boundaries. Flat-field correction eliminates this entirely, making hardware perfection less critical than many builders assume.

@@ -31,4 +31,4 @@ See [USB-PD power architecture](../docs/DN-MFDIG-13.md) and [power qualification
 
 On December 3, 2026, the assembled HW1 saved two full-resolution stationary stills. The operator needs Z-axis control to bring fine text into focus and finish BL-01. See the [test log and original PNGs](../docs/TL-MFDIG-03.md).
 
-Measure the existing HW1 light box before modifying it. HW2 is in design. Compare the intact white tracing pad with RGB edge lighting before selecting a permanent backlight. See the [backlight design note](../docs/DN-MFDIG-15.md) and [bench procedure](../docs/TP-MFDIG-03.md).
+Measure the existing HW1 light box before modifying it. Both scanners use a through-lit light box with a supervised blower; the edge-lit tracing pad was dropped on 2026-12-05. The final comparison is an SK6812 RGBW array lighting a local patch against a constant-current full panel. See the [backlight design note](../docs/DN-MFDIG-15.md) and [bench procedure](../docs/TP-MFDIG-03.md).

@@ -46,14 +46,14 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | [DN-MFDIG-12](DN-MFDIG-12.md) | Container Deployment Architecture | — | Active Direction / Details Pending |
 | [DN-MFDIG-13](DN-MFDIG-13.md) | HW2 USB-PD Power Architecture | — | Active Direction / Pending Qualification |
 | [DN-MFDIG-14](DN-MFDIG-14.md) | Historical HW1 Marlin Baseline, A8 Conversion and Capture-Node Operator Interface Discussion | — | Historical / Superseded where indicated |
-| [DN-MFDIG-15](DN-MFDIG-15.md) | HW1 Illumination Baseline and HW2 Backlight Options | — | Proposed / Pending Measurement |
+| [DN-MFDIG-15](DN-MFDIG-15.md) | HW1 Illumination Baseline and Through-Lit Backlight Candidates | — | Proposed / Pending Measurement. Edge-lit option dropped 2026-12-05 |
 | [DN-MFDIG-16](DN-MFDIG-16.md) | Scan job, dataset and node supervision contract | — | Proposed |
 | [CR-MFDIG-02](CR-MFDIG-02.md) | SKR Pico Firmware Compatibility | — | In Progress |
 | [TP-MFDIG-01](TP-MFDIG-01.md) | Motion Controller Qualification | TL-MFDIG-01 | Draft |
 | [TL-MFDIG-01](TL-MFDIG-01.md) | Motion Controller Qualification Test Log | TP-MFDIG-01 | Not Started |
 | [TP-MFDIG-02](TP-MFDIG-02.md) | HW2 USB-PD Power Qualification | TL-MFDIG-02 | Draft |
 | [TL-MFDIG-02](TL-MFDIG-02.md) | HW2 USB-PD Power Qualification Test Log | TP-MFDIG-02 | Not Started |
-| [TP-MFDIG-03](TP-MFDIG-03.md) | Assembled Capture and Backlight Comparison | TL-MFDIG-03 | Draft |
+| [TP-MFDIG-03](TP-MFDIG-03.md) | Assembled Capture and Backlight Comparison | TL-MFDIG-03 | Draft, revised 2026-12-05 |
 | [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | In progress. First full-resolution stills saved, BL-01 focus pending |
 | [TP-MFDIG-04](TP-MFDIG-04.md) | Capture-Node Command Socket Bench Qualification | TL-MFDIG-04 | Draft |
 | [TL-MFDIG-04](TL-MFDIG-04.md) | Capture-Node Command Socket Bench Log | TP-MFDIG-04 | R3 complete. HW1 bench use qualified, CS-11 waived by operator. Finding 2 fixed; `still.full` saves raw tiles under the locked controls |

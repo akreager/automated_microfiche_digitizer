@@ -1,5 +1,7 @@
 # Automated Microfiche Digitizer — Engineering handoff
 
+**Update, 2026-12-05.** The edge-lit tracing-pad retrofit under "HW2 backlight proposal" was dropped. Both scanners use a through-lit light box; see [DN-MFDIG-15](../../docs/DN-MFDIG-15.md). The HW1 baseline steps and the case for green still apply. The rest of this file is kept as written.
+
 **Update, 2026-12-03.** The assembled HW1 Pi 3B+ saved two full-resolution IMX477 stills. Z-axis control and a focused fine-text tile are the next steps. The original handoff follows below. See the [bench log and images](../../docs/TL-MFDIG-03.md).
 
 ## Build status

@@ -30,8 +30,8 @@ Copy this block for each configuration. Keep photos, images and measurement tabl
 | Camera, lens, OS, command, encoding and decoded dimensions | |
 | Fiche ID, polarity, orientation and clear reference material | |
 | Focus Z, measured FOV, XY limits and overlap | |
-| Source, injection edges, LED pitch, diffuser stack and gaps | |
-| Supply voltage, channel currents, drive mode and warm-up time | |
+| Source and white variant, LED pitch and layout, lit patch and channel values, diffuser stack and gaps | |
+| Supply voltage, channel currents, drive mode, warm-up time, TH0 and blower level | |
 | Exposure, gain, color/processing settings and sensor patch bounds | |
 | Required text feature and time budget | |
 | Image, calibration and measurement locations | |
@@ -41,7 +41,7 @@ Copy this block for each configuration. Keep photos, images and measurement tabl
 | BL-01 First assembled tile | Not run | |
 | BL-02 As-built geometry | Not run | |
 | BL-03 HW1 five-point baseline | Not run | |
-| BL-04 Candidate screening | Not run | |
+| BL-04 Through-lit source screening | Not run | |
 | BL-05 Uniformity map and drift | Not run | |
 | BL-06 Text and dense-region comparison | Not run | |
 | BL-07 Mosaic and warm repeat | Not run | |
