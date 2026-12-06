@@ -326,7 +326,7 @@ Overlay `dtoverlay=vc4-kms-v3d`. Configuration SHA-256 `d3ce4bd426c001bc685bd86b
 | Median focus step | 1.019 s | ≤1.2 s |
 | Call errors / allocation log matches | 0 / 0 | 0 |
 | 10 warm ROI captures, median | 1206.4 ms | R1 finding 3 measured 890 ms |
-| Screen result | Fail | All four limits |
+| Screen result | Fail on free CMA only | The other three limits passed |
 
 | Memory during capture blocks | Observed |
 |---|---|
@@ -354,7 +354,7 @@ Overlay `dtoverlay=vc4-kms-v3d,cma-384`. Configuration SHA-256 `3a89710562c1719b
 | Median focus step | 0.949 s | ≤1.2 s |
 | Call errors / allocation log matches | 0 / 0 | 0 |
 | 10 warm ROI captures, median | 756.2 ms | R1 finding 3 measured 890 ms |
-| Screen result | Fail | All four limits |
+| Screen result | Fail on free CMA only | The other three limits passed |
 
 | Memory during capture blocks | Observed |
 |---|---|
@@ -377,6 +377,14 @@ Overlay `dtoverlay=vc4-kms-v3d,cma-384`. Configuration SHA-256 `3a89710562c1719b
 
 Counting only memory samples between the first grid move and the last full reply, V1 was below 20,000,000 bytes in 217 of 233 samples, first on tile 1. V2 was below it in 20 of 205 samples, first on tile 9. Both minima occurred during the grid. Each grid stayed in one camera session. The Z home-phase warning appeared on all three homes (trigger phases 584, 1000 and 216). No home retry was needed.
 
+### Architect review after R4
+
+12. **Free CMA counts page cache, not camera headroom.** With the relay off and the camera closed, V2 had 37.6 MiB of 384 MiB free at preflight, and V1's first attempt 7.8 MiB of 256 MiB. During the V2 grid, free CMA fell 13–20 MiB at each `still.full`, about one tile written to page cache, then recovered in steps (3.0 → 49.7 → 92.3 MiB over two tiles) as the kernel migrated pages out. No allocation failed. The camera allocates its buffers when the session opens, so the measure of headroom is the kernel's `cma_alloc_fail` count and session reopens under a full cache, not free CMA. The architect withdrew the free-CMA criterion on 2026-12-06 (TP-MFDIG-04 CS-15 revision). Judged by the revised criterion, the R4 screens show no allocation failure in the service log; the kernel counter was not read.
+
+Page migration is the architect’s interpretation of the samples. R4 did not trace page ownership or migration.
+
 **Disposition after R4.** Neither candidate meets the specified headroom. Both 20-tile screens completed without allocation errors or OOM kills. The 200-tile soak, RSS comparison at tile 200 and post-soak focus drift remain unmeasured. No setting was adopted in the shipped HW1 YAML. Both the buffer count and the boot reservation changed between trials, and V2 followed a reboot. The difference cannot be attributed to either setting alone.
 
 HW1 remains configured for the V2 trial (384 MiB CMA and two buffers). The original overlay is backed up in `/boot/firmware/config.txt.before-TL04R4` and the original node config in `~/mfdig-hw1-transfer/node-before-TL04R4-1.yaml`. The final socket check shows the relay off, camera idle, no axes homed and no motion fault. The 40 screen tiles and their sidecars remain on the Pi. Only five payloads per variant were retained on the workstation. The handoff stops after the two failed screens, pending architect review. TP-05 Phase A has not begun.
+
+HW1 stays on V2 for R5, which was faster than V1 in every timing (architect review, 2026-12-06). The grid move median was an exception (0.321 s on V2 and 0.318 s on V1).
