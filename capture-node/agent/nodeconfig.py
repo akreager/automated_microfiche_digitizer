@@ -97,6 +97,7 @@ class CameraConfig:
     default_roi_size: tuple = (512, 512)
     max_frames_per_capture: int = 12
     fake: dict = field(default_factory=dict)
+    buffer_count: int = 2
 
 
 @dataclass(frozen=True)
@@ -274,6 +275,8 @@ def from_dict(data, source="<memory>"):
     camera = _build(CameraConfig, camera_raw, "camera",
                     numbers=("exposure_us", "analogue_gain", "idle_timeout_s", "max_frames_per_capture"),
                     positive=("exposure_us", "analogue_gain", "idle_timeout_s", "max_frames_per_capture"))
+    if type(camera.buffer_count) is not int or not 1 <= camera.buffer_count <= 4:
+        raise ConfigError("camera.buffer_count must be an integer from 1 to 4")
     if camera.backend not in CAMERA_BACKENDS:
         raise ConfigError(f"camera.backend must be one of {', '.join(CAMERA_BACKENDS)}")
     if camera.colour_gains is not None and (

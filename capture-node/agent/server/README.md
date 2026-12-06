@@ -42,7 +42,7 @@ If the controlling client disconnects while motion is in progress, the node stop
 | `motion.stop` | none | Bypasses every lock and the line queue |
 | `io.backlight` | `state?: on/off` or `level?: 0–255` | Exactly one. Sends the lines from `controller.outputs.backlight`. With a level template, `on` sends `on_level` and `level` 0 sends the `off` lines. The result reports `state`, `level` (null without a template), `sent` and the controller's `reply`. |
 | `io.output` | `name`, `state?` or `level?` | Any configured output, the same way |
-| `camera.status` | none | Read-only. Backend, mode and locked exposure. |
+| `camera.status` | none | Read-only. Backend, mode, configured `buffer_count` and locked exposure. |
 | `still.roi` | `roi?, format?=y8, discard_frames?` | Uncompressed crop taken now, with no motion |
 | `still.full` | `path?, settle_ms?, discard_frames?` | Full 4056 × 3040 raw Bayer tile and a JSON sidecar, saved under the staging directory with nothing sent over the socket. See [still.full](#stillfull). |
 | `focus.step` | `z, settle_ms?, discard_frames?, roi?, format?=y8, approach?=from_below` | Composite step described below |
@@ -81,7 +81,7 @@ On HW1 the raw stream is `SBGGR12_CSI2P`, 4056 × 3040, with rows 6112 bytes apa
 | `format` | `kind: raw`, `fourcc`, `width`, `height`, `stride`, `bytes`, `bit_depth`, `bayer` (for example `BGGR`) and `packing` (`CSI2P`: two 12-bit pixels in three bytes) |
 | `commanded`, `confirmed` | The last commanded target and the fresh reported position, in machine mm. Null with no axis homed. |
 | `timing` | `t_motion_complete`, `t_settle_end` and `t_exposure_start`, each as `utc` and `boottime_ns`, and `settle_ms` |
-| `exposure` | Delivered `exposure_us`, `analogue_gain`, `digital_gain` and `colour_gains`; `black_level` per Bayer site in raw DN, in libcamera's R, Gr, Gb, B order; `frames_discarded`; `timestamp_source`; and the `requested` locked controls |
+| `exposure` | Configured Picamera2 `buffer_count`. Delivered `exposure_us`, `analogue_gain`, `digital_gain` and `colour_gains`; `black_level` per Bayer site in raw DN, in libcamera's R, Gr, Gb, B order; `frames_discarded`; `timestamp_source`; and the `requested` locked controls |
 | `metadata` | The frame's Picamera2 metadata, unmodified |
 
 The reply carries `path`, `sidecar`, `bytes`, `sha256`, `format`, `position`, `exposure_us` and `gain` as delivered, `frames_discarded`, `t_start`, `t_saved`, and a `timing` block like `focus.step`'s, with `capture_ms` and `write_ms`. The rpicam fallback cannot deliver the raw buffer without encoding it, so with that backend `still.full` returns `CAMERA_ERROR`.

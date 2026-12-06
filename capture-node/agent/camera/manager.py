@@ -138,6 +138,7 @@ class CameraManager:
             "backend": self.backend,
             "mode": self.mode,
             "sensor_size": list(self.config.sensor_size),
+            "buffer_count": self.config.buffer_count,
             "locked_controls": locked,
             "idle_timeout_s": self.config.idle_timeout_s,
             "default_roi": self.normalize_roi(None),

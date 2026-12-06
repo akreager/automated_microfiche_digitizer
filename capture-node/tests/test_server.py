@@ -19,7 +19,7 @@ from mfdig_client import NodeError
 
 class ServerContract:
     dialect = None
-    extra = {}
+    extra = {'camera': {'buffer_count': 1}}
 
     def setUp(self):
         self.sim = support.simulator(self.dialect)
@@ -165,6 +165,8 @@ class ServerContract:
                          ("tile.raw", len(data), result["sha256"], fmt))
         # The locked controls from the config, as requested and as delivered.
         self.assertEqual((result["exposure_us"], result["gain"]), (2000, 1.0))
+        self.assertEqual(record["exposure"]["buffer_count"], 1)
+        self.assertEqual(self.client.call("camera.status")[0]["buffer_count"], 1)
         self.assertEqual(record["exposure"]["requested"],
                          {"exposure_us": 2000, "analogue_gain": 1.0, "colour_gains": [1.5, 1.5]})
         self.assertEqual(record["exposure"]["black_level"], [256.0] * 4)

@@ -74,7 +74,7 @@ class Picamera2Session:
                 main={"size": size, "format": "YUV420"},
                 # A full-size raw stream forces the unbinned 4056x3040 sensor mode.
                 raw={"size": size},
-                buffer_count=2,
+                buffer_count=config.buffer_count,
                 queue=False,
                 controls=self._controls,
             )

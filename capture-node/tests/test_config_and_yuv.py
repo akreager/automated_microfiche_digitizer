@@ -12,6 +12,18 @@ from agent.errors import CommandError
 
 
 class ConfigTests(unittest.TestCase):
+    def test_camera_buffer_count(self):
+        def count(**camera):
+            return support.config("marlin", "/dev/null", camera=camera).camera.buffer_count
+
+        self.assertEqual(count(), 2)
+        for value in range(1, 5):
+            with self.subTest(value=value):
+                self.assertEqual(count(buffer_count=value), value)
+        for value in (0, 5, 1.0, 1.5, True, False, "2", None):
+            with self.subTest(value=value), self.assertRaisesRegex(nodeconfig.ConfigError, r"camera\.buffer_count"):
+                count(buffer_count=value)
+
     def test_shipped_configs_load(self):
         for name in ("hw1-marlin.yaml", "hw2-grblhal.example.yaml", "offline-sim.yaml"):
             with self.subTest(name=name):

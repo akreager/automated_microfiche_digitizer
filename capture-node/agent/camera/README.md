@@ -17,4 +17,4 @@ There is no preview or streaming mode. ROIs are cropped in NumPy from the full f
 
 A frame counts only if its first row began exposing after the requested time. That time is `SensorTimestamp − ExposureTime`, on `CLOCK_BOOTTIME`. The frame's metadata must also show the locked exposure and gain in effect.
 
-Not yet measured on the Pi 3B+: Picamera2 in the container, ROI latency (target under 500 ms for 512 × 512 y8), CMA headroom for two full-resolution buffers, and fallback latency. See [TP-MFDIG-04](../../../docs/TP-MFDIG-04.md).
+The Picamera2 session requests `camera.buffer_count` buffer sets (1–4, default 2). Read the configured count in `camera.status` or `exposure.buffer_count` in a still sidecar. With two sets HW1 dropped two frames that predated each ROI request, giving a median of 890 ms for 512 × 512 y8 in R1. In R3 free contiguous memory reached zero. See [TL-04, finding 3 and CS-13](../../../docs/TL-MFDIG-04.md). Sustained headroom and fallback latency remain unqualified.

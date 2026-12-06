@@ -137,6 +137,7 @@ def still_record(ctx, path, frame, digest, commanded, confirmed, timing):
             "analogue_gain": metadata.get("AnalogueGain"),
             "digital_gain": metadata.get("DigitalGain"),
             "colour_gains": metadata.get("ColourGains"),
+            "buffer_count": camera.buffer_count,
             "black_level": _black_levels(metadata, frame.format.get("bit_depth")),
             "frames_discarded": frame.frames_discarded,
             "timestamp_source": frame.timestamp_source,

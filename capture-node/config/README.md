@@ -4,6 +4,8 @@ Node configuration files are machine-specific and mounted into the capture conta
 
 The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../agent/nodeconfig.py). The file has these sections: `node`, `server`, `controller` (dialect, serial port, baud, timeouts, output map with optional 0–255 level templates), `limits`, `feeds`, `relay`, `focus`, `camera`, `staging` and `positions` (named machine positions; so far only `after_home`, where a full `motion.home` ends). Software settings such as timeouts and the port have defaults. Machine values have none: soft limits, feeds and locked camera exposure must be written in the file.
 
+Set `camera.buffer_count` to an integer from 1 to 4 to request that many buffer sets for the Picamera2 still session. Omitting it requests 2. The count affects memory use and ROI latency ([TL-04 finding 3](../../docs/TL-MFDIG-04.md)).
+
 | File | Status |
 |---|---|
 | [`hw1-marlin.yaml`](hw1-marlin.yaml) | HW1 proposal. Port, baud, relay polarity and backlight command come from the bench record. The backlight `on_level` of 128 (50 %) and the LED blower on FAN0 (`led_fan`) are from the operator, 2026-12-04. The post-home position near the first image of the fiche is from the operator. Limits, feeds, backlash, settle and boot delay are placeholders. Camera exposure is unset here by design; the file points to the 16-period values adopted in TL-MFDIG-03 R2, which the HW1 `node.yaml` uses. |
