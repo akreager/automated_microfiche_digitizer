@@ -1,0 +1,55 @@
+{
+  "node_id": "hw1",
+  "relay": {
+    "on": false,
+    "controller_connected": false
+  },
+  "motion": {
+    "dialect": "marlin",
+    "connected": false,
+    "firmware": "Marlin 2.1.2.1 (Dec 16 2023 22:16:45)",
+    "homed": [],
+    "fault": null,
+    "planned": null,
+    "confirmed": null,
+    "moving": false
+  },
+  "camera": {
+    "backend": "picamera2",
+    "mode": "idle",
+    "sensor_size": [
+      4056,
+      3040
+    ],
+    "buffer_count": 2,
+    "locked_controls": {
+      "exposure_us": 15980,
+      "analogue_gain": 1.0,
+      "colour_gains": [
+        2.543,
+        2.149
+      ]
+    },
+    "idle_timeout_s": 30,
+    "default_roi": [
+      1772,
+      1264,
+      512,
+      512
+    ],
+    "last_capture": {
+      "roi": [
+        0,
+        0,
+        4056,
+        3040
+      ],
+      "format": "raw",
+      "exposure_start_ns": 882758010000
+    }
+  },
+  "session": {
+    "claimed": true,
+    "you_control": true
+  }
+}

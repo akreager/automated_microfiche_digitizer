@@ -1,6 +1,6 @@
 # TL-MFDIG-04 — Capture-node command socket bench log
 
-**Status:** R4 in progress. V1 failed the free CMA screen. V2 and the 200-tile soak are pending. R3 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on. In run R3 on 2026-12-05, on the image from `577d388`, ten CS-10 stops ran with no stall, so finding 2 is fixed. `still.full` saved unencoded raw tiles with sidecars under the locked controls, with banding at the predicted 0.03 % level. CS-13 was recorded again.
+**Status:** R4 stopped after both screens failed the 20 MB free CMA criterion. CS-15 failed at screening. The 200-tile soak was not run. R3 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on. In run R3 on 2026-12-05, on the image from `577d388`, ten CS-10 stops ran with no stall, so finding 2 is fixed. `still.full` saved unencoded raw tiles with sidecars under the locked controls, with banding at the predicted 0.03 % level. CS-13 was recorded again.
 
 **Paired plan:** [TP-MFDIG-04](TP-MFDIG-04.md)
 
@@ -301,7 +301,7 @@ Finding 2 is fixed. `still.full` now uses the locked controls, which answers fin
 
 ## HW1, 2026-12-06, run R4 — camera memory and 200-tile soak
 
-R4 in progress. V1 failed the free CMA screen. V2 and the 200-tile soak are pending. Times below are UTC. Allen handled privileged deployment. Codex used SSH and the command socket. The [run directory](../assets/images/HW1-2026-12-06-TL04-R4/) contains the driver, analysis code, host records, call and memory logs, configurations and checksums. Large evidence is under `~/Documents/mfdig/evidence/HW1-2026-12-06-TL04-R4/`. [SHA256SUMS.evidence](../assets/images/HW1-2026-12-06-TL04-R4/SHA256SUMS.evidence) identifies each copied file.
+R4 stopped after both screens failed the 20 MB free CMA criterion. CS-15 failed at screening. The 200-tile soak was not run. Times below are UTC. Allen handled privileged deployment. Codex used SSH and the command socket. The [run directory](../assets/images/HW1-2026-12-06-TL04-R4/) contains the driver, analysis code, host records, call and memory logs, configurations and checksums. Large evidence is under `~/Documents/mfdig/evidence/HW1-2026-12-06-TL04-R4/`. [SHA256SUMS.evidence](../assets/images/HW1-2026-12-06-TL04-R4/SHA256SUMS.evidence) identifies each copied file.
 
 | Run parameter | Value |
 |---|---|
@@ -343,6 +343,40 @@ Overlay `dtoverlay=vc4-kms-v3d`. Configuration SHA-256 `d3ce4bd426c001bc685bd86b
 
 20 tiles in 79.16 s, 15.16 tiles/min. Each sidecar matched the Pi payload SHA-256, 4056 × 3040 SBGGR12_CSI2P, stride 6112 and 18,580,480 bytes. Scanning every payload gave a maximum of 3060 DN and 0 saturated pixels. Five distributed payloads were copied and independently decoded with `raw2png.load()`. Their hashes, all sidecars and `V1-pi.sha256` are in the evidence manifest.
 
+### V2 — 384 MiB CMA, 2 buffers
+
+Overlay `dtoverlay=vc4-kms-v3d,cma-384`. Configuration SHA-256 `3a89710562c1719b3553d0abc7f94df35cada5580ef45bf2a0b3bf45ec9e66b4`. Service log `logs/serve-TL04R4-2.log`. TH0 went from 29.04 °C before illumination to 36.45 °C at the rate threshold. Fine peak 39.1363 mm. Grid 19:24:09.356–19:25:18.121. Largest gap between tiles 0.000 s. See [V2 summary](../assets/images/HW1-2026-12-06-TL04-R4/V2-summary.json) for session opening timestamps.
+
+| 20-tile screen | Observed | Limit |
+|---|---:|---:|
+| Minimum free CMA | 3096 KiB | ≥20 MB |
+| Median full still | 2.131 s | ≤2.6 s |
+| Median focus step | 0.949 s | ≤1.2 s |
+| Call errors / allocation log matches | 0 / 0 | 0 |
+| 10 warm ROI captures, median | 756.2 ms | R1 finding 3 measured 890 ms |
+| Screen result | Fail | All four limits |
+
+| Memory during capture blocks | Observed |
+|---|---|
+| Lowest free CMA | 3096 KiB at 19:24:44.848 |
+| RSS at tile 20 / 100 / 200, nearest sample to reply | 211168 / — / — KiB |
+| Host used / lowest available | 359–471 / 434 MiB |
+| Kernel OOM kill counter before / after | 0 / 0 |
+
+| Grid call | Median (s) | 95th percentile (s) |
+|---|---:|---:|
+| move | 0.321 | 0.366 |
+| step | 0.949 | 1.129 |
+| full | 2.131 | 2.298 |
+
+20 tiles in 68.77 s, 17.45 tiles/min. Each sidecar matched the Pi payload SHA-256, 4056 × 3040 SBGGR12_CSI2P, stride 6112 and 18,580,480 bytes. Scanning every payload gave a maximum of 3091 DN and 0 saturated pixels. Five distributed payloads were copied and independently decoded with `raw2png.load()`. Their hashes, all sidecars and `V2-pi.sha256` are in the evidence manifest.
+
 | Test | Disposition |
 |---|---|
-| CS-15 | R4 in progress. V1 failed the free CMA screen. V2 and the 200-tile soak are pending. |
+| CS-15 | R4 stopped after both screens failed the 20 MB free CMA criterion. CS-15 failed at screening. The 200-tile soak was not run. |
+
+Counting only memory samples between the first grid move and the last full reply, V1 was below 20,000,000 bytes in 217 of 233 samples, first on tile 1. V2 was below it in 20 of 205 samples, first on tile 9. Both minima occurred during the grid. Each grid stayed in one camera session. The Z home-phase warning appeared on all three homes (trigger phases 584, 1000 and 216). No home retry was needed.
+
+**Disposition after R4.** Neither candidate meets the specified headroom. Both 20-tile screens completed without allocation errors or OOM kills. The 200-tile soak, RSS comparison at tile 200 and post-soak focus drift remain unmeasured. No setting was adopted in the shipped HW1 YAML. Both the buffer count and the boot reservation changed between trials, and V2 followed a reboot. The difference cannot be attributed to either setting alone.
+
+HW1 remains configured for the V2 trial (384 MiB CMA and two buffers). The original overlay is backed up in `/boot/firmware/config.txt.before-TL04R4` and the original node config in `~/mfdig-hw1-transfer/node-before-TL04R4-1.yaml`. The final socket check shows the relay off, camera idle, no axes homed and no motion fault. The 40 screen tiles and their sidecars remain on the Pi. Only five payloads per variant were retained on the workstation. The handoff stops after the two failed screens, pending architect review. TP-05 Phase A has not begun.
