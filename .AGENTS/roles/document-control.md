@@ -64,6 +64,5 @@ Links starting with `/` are relative to the repo root, as GitHub reads them. Hea
 
 ## Known items, 2026-12-06
 
-- **TP-MFDIG-03 BL-01:** it still says "standalone CSI capture". The pass in TL-MFDIG-03 R2 records the deviation. Whether to change the procedure is the architect's call.
 - **`capture-node/README.md` build section:** it names the 2026-12-03 bring-up release image. Check it still matches how images are built and loaded now.
 - **These briefs:** check their "as of" lines against the register after each merge.
