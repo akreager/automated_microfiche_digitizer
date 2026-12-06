@@ -21,6 +21,10 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | `MFDIG` | Project identifier — fixed |
 | `NN` | Two-digit sequence number, zero-padded |
 
+### Design note numbering history
+
+[CR-MFDIG-01](CR-MFDIG-01.md) cited DN-MFDIG-01 and DN-MFDIG-04. Neither original was located in the project files or available Git history on 2026-12-06. [DN-MFDIG-05](DN-MFDIG-05.md) explains why numbering began at 05 in `9c89576`. The author left 02 and 03 available. Commit `d2dd75c` assigned 02 after 15 had been issued. DN-MFDIG-03 remains unassigned. Keep existing IDs and continue after the highest issued number.
+
 ## Document Type Codes
 
 | Code | Type | Description |

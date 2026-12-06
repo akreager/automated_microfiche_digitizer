@@ -166,8 +166,8 @@ The processing server is the single point of operator interaction for all nodes.
 
 | Document | Title |
 |---|---|
-| DN-MFDIG-01 | Architecture & Component Decisions |
-| DN-MFDIG-04 | OctoPrint Evaluation & Migration Rationale |
+| DN-MFDIG-01 (original not located, [numbering history](README.md#design-note-numbering-history)) | Architecture & Component Decisions |
+| DN-MFDIG-04 (original not located, [numbering history](README.md#design-note-numbering-history)) | OctoPrint Evaluation & Migration Rationale |
 
 ---
 
