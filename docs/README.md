@@ -64,7 +64,7 @@ TP-MFDIG-05 and TL-MFDIG-05 are reserved for job and supervisor qualification, i
 | [TP-MFDIG-03](TP-MFDIG-03.md) | Assembled Capture and Backlight Comparison | TL-MFDIG-03 | Draft, revised 2026-12-05 |
 | [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | In progress. BL-01 passed in R2; 16-period exposure adopted; R2 concluded `per_tile`. See the subsequent [Q5 decision](DN-MFDIG-16.md#16-answers-from-the-operator) approving `map`.  BL-07 HW1 mosaic baseline recorded |
 | [TP-MFDIG-04](TP-MFDIG-04.md) | Capture-Node Command Socket Bench Qualification | TL-MFDIG-04 | Draft |
-| [TL-MFDIG-04](TL-MFDIG-04.md) | Capture-Node Command Socket Bench Log | TP-MFDIG-04 | R4 stopped after both screens failed the 20 MB free CMA criterion. CS-15 failed at screening. The 200-tile soak was not run. R3 bench qualification remains in force, with CS-11 waived. |
+| [TL-MFDIG-04](TL-MFDIG-04.md) | Capture-Node Command Socket Bench Log | TP-MFDIG-04 | CS-15 failed in R5. The motion completion check timed out on tile 77 after 76 full tiles. The CMA failure counter stayed at zero. Session reopens remain untested. R3 bench qualification remains in force, with CS-11 waived. |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*

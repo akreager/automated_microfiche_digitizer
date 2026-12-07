@@ -1,6 +1,6 @@
 # TL-MFDIG-04 — Capture-node command socket bench log
 
-**Status:** R4 stopped after both screens failed the 20 MB free CMA criterion. CS-15 failed at screening. The 200-tile soak was not run. R3 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on. In run R3 on 2026-12-05, on the image from `577d388`, ten CS-10 stops ran with no stall, so finding 2 is fixed. `still.full` saved unencoded raw tiles with sidecars under the locked controls, with banding at the predicted 0.03 % level. CS-13 was recorded again.
+**Status:** CS-15 failed in R5. The motion completion check timed out on tile 77 after 76 full tiles. The CMA failure counter stayed at zero. Session reopens remain untested. R3 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on. In run R3 on 2026-12-05, on the image from `577d388`, ten CS-10 stops ran with no stall, so finding 2 is fixed. `still.full` saved unencoded raw tiles with sidecars under the locked controls, with banding at the predicted 0.03 % level. CS-13 was recorded again.
 
 **Paired plan:** [TP-MFDIG-04](TP-MFDIG-04.md)
 
@@ -388,3 +388,71 @@ Page migration is the architect’s interpretation of the samples. R4 did not tr
 HW1 remains configured for the V2 trial (384 MiB CMA and two buffers). The original overlay is backed up in `/boot/firmware/config.txt.before-TL04R4` and the original node config in `~/mfdig-hw1-transfer/node-before-TL04R4-1.yaml`. The final socket check shows the relay off, camera idle, no axes homed and no motion fault. The 40 screen tiles and their sidecars remain on the Pi. Only five payloads per variant were retained on the workstation. The handoff stops after the two failed screens, pending architect review. TP-05 Phase A has not begun.
 
 HW1 stays on V2 for R5, which was faster than V1 in every timing (architect review, 2026-12-06). The grid move median was an exception (0.321 s on V2 and 0.318 s on V1).
+
+## HW1, 2026-12-06, run R5: 200-tile soak on V2
+
+| Test | Result | Evidence |
+|---|---|---|
+| CS-15 | **Fail (procedure interrupted)** | 76/200 tiles. The workstation timed out awaiting `focus.step` on tile 77. No full capture was requested at that position. The counters cover the partial grid only. |
+
+### Run block
+
+| Field | Entry |
+|---|---|
+| Date and operator | 2026-12-06 local (EST), Allen attending, Codex driving. UTC 2026-12-06 23:45:58 preflight through 2026-12-07 00:03:27 shutdown. |
+| Source | `claude/camera-memory`, driver `43a25f5`, plan `4b2a40c`. Nine procedure tests passed before motion. The 100 capture-node tests passed in 39.704 s after the run. |
+| Host and controller | Pi 3B+, kernel `6.18.65+rpt-rpi-v8`, Marlin 2.1.2.1, 22,958,344 KiB available on staging at preflight. Z home warning, selected phase 896 and trigger phase 1000. One home. |
+| Existing image | R4 deployment from `6f36c74`. `mfdig-node-TL04R4-6f36c74.tar` SHA-256 `bc5a07351fe47494a74771022575ea9b469f1e97b165b167ff01ebda938e89f2` on workstation and Pi. No build, deployment, service restart or reboot. |
+| Config | `node.yaml` SHA-256 `3a89710562c1719b3553d0abc7f94df35cada5580ef45bf2a0b3bf45ec9e66b4`, R4 V2. `CmaTotal` 393216 KiB, two buffers, 15980 µs, gain 1, colour gains [2.543, 2.149]. |
+| Heat and focus | TH0 23.29 °C before illumination, 36.59 °C at the 600 s warm-up limit (rate threshold unmet), maximum reported 37.42 °C. Blower 255 before light P128. Centre (54.5, 95.1) mm, fitted fine peak 39.11616 mm. |
+| Grid | 10 × 20 serpentine from (20, 40) mm, pitch (6.6, 5) mm, Z 39.116 mm. Complete through `r07c04`. |
+| Logs | [R5 evidence in git](../assets/images/HW1-2026-12-06-TL04-R5/). Service log is the R5 suffix of `logs/serve-TL04R4-2.log` starting at byte offset 152639. `V2.jsonl` records every call with its start and reply/error time, including light and blower requests. |
+
+### Memory through the interrupted run
+
+3,464 samples bracket relay-on through the final relay status, with a largest interval of 0.310 s. The end column follows the idle camera close and relay drop. The [analysis](../assets/images/HW1-2026-12-06-TL04-R5/V2-summary.json) excludes later samples.
+
+| Metric | Start | End | Observation |
+|---|---:|---:|---|
+| `cma_alloc_success` | 30 | 49 | +19 |
+| `cma_alloc_fail` | 0 | 0 | Unchanged throughout |
+| `oom_kill` | 0 | 0 | Unchanged throughout |
+| Host used (MiB) | 387 | 401 | 384–489 |
+| Host available (MiB) | 518 | 504 | Minimum 416, limit ≥300 |
+| Cached (KiB) | 473004 | 439468 | 439356 at tile 76 |
+| CmaFree (KiB) | 70668 | 75148 | Minimum 0, descriptive only |
+| Agent RSS (KiB) | 211172 | 214012 | 213960 at tile 20, 213984 at tile 76 (nearest samples). Tile 200 comparison unavailable. |
+
+No `CAMERA_ERROR` or allocation error in the R5 service log. Allen supplied the [filtered kernel log](../assets/images/HW1-2026-12-06-TL04-R5/operator-dmesg.txt) after shutdown. It records the 384 MiB reservation and no allocation failure. Chat formatting has been removed.
+
+| Session reopens | Before reopen (CmaFree / Cached) | Reply / capture time |
+|---|---|---|
+| 0/10 attempted | Unmeasured | Unmeasured |
+
+One session served the sweeps and partial grid. It closed on idle during the stall. The post-grid drift sweep was never reached.
+
+| Completed grid calls (76 of each) | Median (s) | 95th percentile (s) |
+|---|---:|---:|
+| XY move | 0.319 | 0.491 |
+| Focus step | 0.970 | 1.105 |
+| Full still | 2.114 | 2.341 |
+
+76 tiles in 263.258 s (17.32 tiles/min), excluding the stall. Median warm ROI capture time was 745.0 ms over ten calls before the grid.
+
+### Finding 13 — no motion completion reply on tile 77
+
+| UTC, December 7 | Observation |
+|---|---|
+| 00:02:23.106 | XY move for `r07c03` completed with fresh reported (39.80, 75.00, 39.12) mm. |
+| 00:02:23.128–.129 | Marlin acknowledged `G1 Z39.116 F180`. The agent logged `TX M400`. No subsequent `ok` or position check appears. The 76 earlier barriers following the same Z command had a median reply time of 2 ms and a maximum of 519 ms. |
+| 00:02:37.939 / 00:03:07.939 | TH0 reports continued at 37.32 and 37.42 °C. Camera session closed at 00:02:52.078. No exposure was initiated for the pending step. |
+| 00:03:23.170 | The workstation's 60 s socket timeout expired before the configured 120 s node motion timeout. The light-off call waited behind the motion lock and timed out after 4 s. No light-off line reached the controller log. Separate blower-off and report-off calls were skipped. |
+| 00:03:27.216 | `relay.off` removed controller power. The pending step ended with `DISCONNECTED` during shutdown. The driver confirmed relay off. A [fresh socket check](../assets/images/HW1-2026-12-06-TL04-R5/final-status.json) also showed camera idle, controller disconnected, no axes homed and no motion fault. |
+
+The log establishes the missing acknowledgement at the node. It cannot establish whether the controller received the barrier or sent a reply. The position after the Z command is unconfirmed. A focused offline regression could withhold the barrier reply while continuing TH0 reports and verify exposure inhibition and independent relay shutdown.
+
+### Evidence and disposition
+
+All 76 sidecars matched the Pi payload SHA-256 and expected raw format and byte count. The pixel scan covered all 76 payloads (maximum 3085 DN, 0 saturated pixels). Five distributed raw samples were independently decoded and verified. Their hashes, all sidecars and `V2-pi.sha256` are in [SHA256SUMS.evidence](../assets/images/HW1-2026-12-06-TL04-R5/SHA256SUMS.evidence) for `~/Documents/mfdig/evidence/HW1-2026-12-06-TL04-R5/`. All 76 R5 and 40 R4 payloads remain on the Pi.
+
+**Disposition after R5.** Stopped on the call error. No retry or change of settings. HW1 remains on V2 for testing with the relay off. The shipped configuration remains unchanged. The 200-tile memory criterion and ten reopens are unqualified. TP-05 Phase A awaits architect review under the handoff stop rule.
