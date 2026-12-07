@@ -34,10 +34,6 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | `TP` | Test Plan | Test objectives, scope, procedure, and pass/fail criteria. |
 | `TL` | Test Log | Companion data-collection document to a Test Plan. Always paired 1:1 with a TP of the same number. |
 
-## Planned documents
-
-TP-MFDIG-05 and TL-MFDIG-05 are reserved for job and supervisor qualification, including focus mapping and repeatability ([DN-MFDIG-16](DN-MFDIG-16.md)). Neither has been issued. Move the pair into the register when written.
-
 ## Document Register
 
 | Document | Title | Paired With | Status |
@@ -65,6 +61,8 @@ TP-MFDIG-05 and TL-MFDIG-05 are reserved for job and supervisor qualification, i
 | [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | In progress. BL-01 passed in R2; 16-period exposure adopted; R2 concluded `per_tile`. See the subsequent [Q5 decision](DN-MFDIG-16.md#16-answers-from-the-operator) approving `map`.  BL-07 HW1 mosaic baseline recorded |
 | [TP-MFDIG-04](TP-MFDIG-04.md) | Capture-Node Command Socket Bench Qualification | TL-MFDIG-04 | Draft |
 | [TL-MFDIG-04](TL-MFDIG-04.md) | Capture-Node Command Socket Bench Log | TP-MFDIG-04 | CS-15 failed in R5. The motion completion check timed out on tile 77 after 76 full tiles. The CMA failure counter stayed at zero. Session reopens remain untested. R3 bench qualification remains in force, with CS-11 waived. |
+| [TP-MFDIG-05](TP-MFDIG-05.md) | Scan job and node supervision qualification | TL-MFDIG-05 | Draft. Phase A ready to run. Phase B outline |
+| [TL-MFDIG-05](TL-MFDIG-05.md) | Scan job and node supervision qualification log | TP-MFDIG-05 | Not started |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*
