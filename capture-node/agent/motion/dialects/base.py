@@ -19,6 +19,7 @@ class Kind(enum.Enum):
     RESET = "reset"      # controller restarted (boot banner)
     BUSY = "busy"        # keepalive while a long command runs
     STATUS = "status"    # realtime status report
+    TEMPERATURE = "temperature"  # an unsolicited temperature report; never a reply
     INFO = "info"        # anything else, kept as reply text
 
 
@@ -118,6 +119,27 @@ class Dialect(ABC):
 
     def parse_identity(self, lines):
         return " ".join(lines) or None
+
+    # Temperature input for the supervisor (DN-MFDIG-16 9.2). None where the
+    # firmware has no light-bed sensor (grblHAL on HW2, Q4).
+
+    def temperature_report(self, interval_s):
+        """A line that makes the firmware report temperatures every interval_s
+        (0 stops the reports), or None."""
+        return None
+
+    def temperature_query(self):
+        """A line whose reply carries a temperature reading, or None."""
+        return None
+
+    def parse_temperature(self, line):
+        """The light-bed reading (°C) in a report or a query's reply, or None."""
+        return None
+
+    def stepper_idle_timeout(self, seconds):
+        """A line that sets the idle time after which the firmware drops the
+        steppers' holding current (0: never), or None (DN-MFDIG-16 11)."""
+        return None
 
     def set_output(self, name, state, outputs):
         """Resolve a named output state to lines through the config map."""

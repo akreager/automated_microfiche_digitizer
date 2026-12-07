@@ -35,10 +35,29 @@ class MarlinDialectTests(unittest.TestCase):
             "start": Kind.RESET,
             "echo:Case light: on": Kind.INFO,
             "X:1.00 Y:2.00 Z:3.00 E:0.00 Count X:93 Y:186 Z:3292": Kind.INFO,
+            "C:36.59 /0.00 @:0": Kind.TEMPERATURE,
+            "T:20.00 /0.00 B:21.50 /0.00 @:0 B@:0": Kind.TEMPERATURE,
+            "T0:20.00 /0.00 C:30.10 /0.00": Kind.TEMPERATURE,
+            "ok C:29.61 /0.00 @:0": Kind.OK,
+            "Cap:TOGGLE_LIGHTS:1": Kind.INFO,
         }
         for line, kind in cases.items():
             with self.subTest(line=line):
                 self.assertIs(self.d.classify(line)[0], kind)
+
+    def test_temperature_lines(self):
+        # HW1 reads TH0 as the chamber sensor (TL-MFDIG-04 R1 and R2).
+        self.assertEqual(self.d.classify("C:36.59 /0.00 @:0"), (Kind.TEMPERATURE, 36.59))
+        self.assertEqual(self.d.parse_temperature("ok C:29.61 /0.00 @:0"), 29.61)
+        self.assertEqual(self.d.parse_temperature("T0:20.00 /0.00 C:-1.5 /0.00"), -1.5)
+        self.assertIsNone(self.d.parse_temperature("T:20.00 /0.00 B:21.50 /0.00 @:0"))
+        self.assertIsNone(self.d.parse_temperature("ok"))
+        self.assertIsNone(self.d.parse_temperature("Cap:TOGGLE_LIGHTS:1"))
+        self.assertEqual(self.d.temperature_report(2), "M155 S2")
+        self.assertEqual(self.d.temperature_report(0), "M155 S0")
+        self.assertEqual(self.d.temperature_query(), "M105")
+        self.assertEqual(self.d.stepper_idle_timeout(0), "M84 S0")
+        self.assertEqual(self.d.stepper_idle_timeout(120), "M84 S120")
 
     def test_m114_parsing(self):
         status = self.d.parse_position(["echo:noise", "X:10.00 Y:-2.50 Z:12.35 E:0.00 Count X:930 Y:-232 Z:13554"])
@@ -65,7 +84,7 @@ class MarlinDialectTests(unittest.TestCase):
         self.assertEqual(self.d.sync_marker(12), ("M118 MFDIGSYNC12", "MFDIGSYNC12"))
         self.assertIs(self.d.classify("MFDIGSYNC12")[0], Kind.INFO)
         for line in ("M400", "M114", "M105", "M115", "G90", "M355 S0", "M355 S1 P128", "M106 P0 S255",
-                     "M107 P0", "M107", "M155 S2"):
+                     "M107 P0", "M107", "M155 S2", "M84 S0", "M84 S120"):
             with self.subTest(line=line):
                 self.assertTrue(self.d.idempotent(line))
         for line in ("G1 Z39.116 F180", "G0 X1", "G28", "G28 Z", "G92 Z0", "M84", "G91", "G21",
@@ -123,6 +142,13 @@ class GrblHalDialectTests(unittest.TestCase):
     def test_no_lost_reply_recovery(self):
         self.assertIsNone(self.d.sync_marker(1))
         self.assertFalse(self.d.idempotent("G4 P0"))
+
+    def test_no_temperature_input(self):
+        # HW2's temperature source is open (DN-MFDIG-16 Q4).
+        self.assertIsNone(self.d.temperature_report(2))
+        self.assertIsNone(self.d.temperature_query())
+        self.assertIsNone(self.d.parse_temperature("C:30.00 /0.00"))
+        self.assertIsNone(self.d.stepper_idle_timeout(0))
 
 
 if __name__ == "__main__":

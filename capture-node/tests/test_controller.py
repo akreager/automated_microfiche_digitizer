@@ -183,6 +183,42 @@ class MarlinControllerTests(ControllerContract, unittest.IsolatedAsyncioTestCase
 
     # ---------------------------------------- lost replies (TL-MFDIG-04 finding 13)
 
+    async def test_temperature_report_is_never_a_reply(self):
+        # DN-MFDIG-16 9.2: a report arriving while a line is in flight.
+        readings = []
+        self.motion.temperature_listener = readings.append
+        self.sim.hold = True
+        query = asyncio.create_task(self.motion._send("M115"))
+        await asyncio.sleep(0.05)
+        self.sim.write_line("C:30.00 /0.00 @:0")
+        await asyncio.sleep(0.1)
+        self.assertFalse(query.done(), "the report was taken as the reply")
+        self.sim.hold = False
+        lines = await query
+        self.assertNotIn("C:30.00 /0.00 @:0", lines)
+        self.assertTrue(lines[0].startswith("FIRMWARE_NAME:Marlin"))
+        self.assertEqual(readings, [30.0])
+        self.assertEqual(self.motion.lost_replies, 0)
+
+    async def test_query_and_reports_reach_the_listener(self):
+        readings = []
+        self.motion.temperature_listener = readings.append
+        self.sim.th0_model.value = 29.61
+        await self.motion.query_temperature()
+        self.assertEqual(readings, [29.61], "M105's reading rides on its ok line")
+        await self.motion.report_temperature(0.05)
+        await self.motion.home()
+        self.sim.drop_ok["M400"] = 1
+        await self.motion.move({"z": 1.0})
+        self.assertGreater(len(readings), 5)
+        [event] = [data for name, data in self.events if data.get("kind") == "lost_reply"]
+        self.assertTrue(event["recovered"], "reports during a recovery upset it")
+        moved = self.sim.received.index("G1 Z1 F600")
+        self.assertEqual(self.sim.received[moved + 1:moved + 4], ["M400", "M400", "M118 MFDIGSYNC1"])
+        await self.motion.set_stepper_idle_timeout(0)
+        self.assertEqual(self.sim.stepper_timeout_s, 0.0)
+        await self.motion.report_temperature(0)
+
     async def test_connect_proves_the_sync_marker(self):
         self.assertIn("M118 MFDIGSYNC0", self.sim.received)
         self.assertLess(self.sim.received.index("M118 MFDIGSYNC0"), self.sim.received.index("M115"))

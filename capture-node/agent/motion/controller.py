@@ -16,6 +16,8 @@ Rules carried from AGENTS.md and DN-MFDIG-11:
   behind a sync marker that the firmware echoes in order. An idempotent line
   is resent first and resolved by the resend's reply; any other line latches
   LOST_REPLY, because its outcome is unknown.
+- A temperature report is never a reply (DN-MFDIG-16 9.2). Readings, from
+  reports or from a query's ok line, go to temperature_listener.
 """
 
 import asyncio
@@ -87,7 +89,7 @@ class _Recovery:
                 self.replies.append((self._lines, self._error))
                 self._lines, self._error = [], None
         elif self.marker_seen:
-            pass        # for example a temperature report between the echo and its ok
+            pass        # a line between the echo and its ok is not a reply
         elif kind is Kind.INFO and line == self.echo:
             self.marker_seen = True
         elif kind is Kind.ERROR:
@@ -131,6 +133,7 @@ class MotionController:
         self._recovery = None
         self._sync_n = 0
         self.lost_replies = 0   # recoveries run since the agent started
+        self.temperature_listener = None    # called with each reading in °C
 
     # ----------------------------------------------------------------- state
 
@@ -292,6 +295,12 @@ class MotionController:
         if self._booting:
             return
         kind, detail = self.dialect.classify(line)
+        if kind is Kind.TEMPERATURE or kind is Kind.OK:
+            reading = detail if kind is Kind.TEMPERATURE else self.dialect.parse_temperature(line)
+            if reading is not None:
+                self._temperature(reading)
+            if kind is Kind.TEMPERATURE:
+                return      # never part of the reply in flight or of a recovery
         recovery = self._recovery
         if recovery is not None and not recovery.done.done() and kind not in (Kind.ALARM, Kind.RESET):
             if kind is Kind.BUSY:
@@ -352,6 +361,15 @@ class MotionController:
                     waiter.set_result(line)
         elif tx is not None:
             tx.lines.append(line)
+
+    def _temperature(self, reading):
+        listener = self.temperature_listener
+        if listener is None:
+            return
+        try:
+            listener(reading)
+        except Exception:
+            log.exception("temperature listener failed")
 
     # --------------------------------------------------------------- writing
 
@@ -736,6 +754,25 @@ class MotionController:
         # losing position.
         self._expect_reset = True
         self._write_now(self.dialect.hold_cancel_bytes())
+
+    # -------------------------------------------- supervisor lines (no lock)
+
+    async def _dialect_line(self, line, what):
+        if line is None:
+            raise CommandError(errors.CONTROLLER_ERROR, f"the {self.dialect.name} dialect has no {what}")
+        return await self._send(line)
+
+    async def report_temperature(self, interval_s):
+        """Start the firmware's temperature reports every interval_s (0 stops them)."""
+        return await self._dialect_line(self.dialect.temperature_report(interval_s), "temperature reports")
+
+    async def query_temperature(self):
+        """Ask for a reading now. It reaches temperature_listener."""
+        return await self._dialect_line(self.dialect.temperature_query(), "temperature query")
+
+    async def set_stepper_idle_timeout(self, seconds):
+        """Set when the firmware drops the steppers' holding current (0: never)."""
+        return await self._dialect_line(self.dialect.stepper_idle_timeout(seconds), "stepper idle timeout")
 
     async def set_output(self, name, state=None, level=None):
         """Send a configured output's lines for a named state, or for a level
