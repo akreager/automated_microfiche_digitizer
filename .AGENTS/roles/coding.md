@@ -18,7 +18,7 @@ MFDIG digitizes microfiche. A motion stage carries an IMX477 HQ camera over a ba
 | `capture-node/agent/staging/publish.py` | Atomic, exclusive publish: temporary file, fsync, link, directory fsync. |
 | `capture-node/tools/` | `mfdig-cli.py` (`call`, `step`, `sweep`), `raw2png.py` (workstation viewer), `hw-smoke.py`. |
 | `capture-node/tests/` | unittest suite with fake Marlin, grblHAL and controller. The fake Marlin can drop, delay or hold replies and refuse `M118`. `support.py` runs every test at HW1's reply timing scaled by 1/10. |
-| `capture-node/config/` | `hw1-marlin.yaml` is shipped. Its camera controls stay null, and `test_shipped_configs_load` checks that. Also `hw2-grblhal.example.yaml` and `offline-sim.yaml`. |
+| `capture-node/config/` | `hw1-marlin.yaml` is shipped. Its camera controls stay null, and `test_shipped_configs_load` checks that. It sets `buffer_count: 2`, which needs HW1's `cma-384` overlay (TL-04 R6). Also `hw2-grblhal.example.yaml` and `offline-sim.yaml`. |
 | `processing-server/` | Skeleton READMEs only. |
 
 ## Rules the code must keep
@@ -63,8 +63,7 @@ The architect's handoff sets the detail and the order.
    - `illumination.pwm_period_us`.
 
    Extend the simulators first, with scripted TH0 ramps and failure injection (planned TP-MFDIG-05).
-2. **Camera memory:** CMA headroom, with `cma-384` or `buffer_count` 1, then a soak of about 200 tiles.
-3. **Speed:** select frames by sensor timestamp instead of a fixed discard count, and overlap the tile write with the next move.
+2. **Speed:** select frames by sensor timestamp instead of a fixed discard count, and overlap the tile write with the next move.
 
 ## Working rules
 

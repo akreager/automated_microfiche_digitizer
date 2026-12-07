@@ -112,6 +112,11 @@ camera:
   exposure_us: null
   analogue_gain: null
   colour_gains: null       # [red, blue]
+  # Two buffer sets with dtoverlay=vc4-kms-v3d,cma-384 (384 MiB CMA) in
+  # /boot/firmware/config.txt. TL-MFDIG-04 R5/R6: CS-15 passed in R6, with
+  # 200 tiles and ten session reopens under a full page cache and no CMA
+  # allocation failure. Needs the 384 MiB pool (capture-node/README.md).
+  buffer_count: 2
   idle_timeout_s: 30
   default_roi_size: [512, 512]
 

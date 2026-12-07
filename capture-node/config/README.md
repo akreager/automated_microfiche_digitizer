@@ -6,7 +6,7 @@ The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../ag
 
 `controller.reply_silence_s` (default 5 s) is how long a Marlin line may go without an `ok` or a `busy` keepalive before the node starts a lost-reply recovery. It must be at least 4 s, twice Marlin's 2 s keepalive. `controller.light_off_timeout_s` (default 10 s) bounds a backlight off: unacknowledged by then, the node drops the relay. It must exceed `reply_silence_s` plus 2 s, so a recovery can finish first. See the [command socket](../agent/server/README.md#lost-replies) and TL-MFDIG-04 finding 13.
 
-Set `camera.buffer_count` to an integer from 1 to 4 to request that many buffer sets for the Picamera2 still session. Omitting it requests 2. The count affects memory use and ROI latency ([TL-04 finding 3](../../docs/TL-MFDIG-04.md)).
+Set `camera.buffer_count` to an integer from 1 to 4 to request that many buffer sets for the Picamera2 still session. Omitting it requests 2. The count affects memory use and ROI latency ([TL-04 finding 3](../../docs/TL-MFDIG-04.md)). `hw1-marlin.yaml` sets 2, which needs HW1's 384 MiB CMA pool (TL-04 R6, CS-15).
 
 | File | Status |
 |---|---|

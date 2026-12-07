@@ -33,6 +33,7 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(hw1.relay.active_high, "HW1's GPIO22 relay is active-low")
         self.assertEqual(hw1.controller.baud, 250000)
         self.assertIsNone(hw1.camera.exposure_us, "exposure must be measured, not defaulted")
+        self.assertEqual(hw1.camera.buffer_count, 2, "adopted after TL-MFDIG-04 R6")
         self.assertIn("after_home", hw1.positions)
         backlight = hw1.controller.outputs["backlight"]
         self.assertEqual((backlight.on_level, backlight.states["on"]), (128, ["M355 S1 P128"]))

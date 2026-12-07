@@ -154,3 +154,5 @@ See [motion interface](agent/motion/README.md), [firmware decision](../docs/DN-M
 ## Deployment
 
 The HW1 one-shot image runs on the Pi 3B+ for USB identification and CSI still capture. Automated motion, focus, and complete-batch operation still require qualification. [Deployment architecture](../docs/DN-MFDIG-12.md)
+
+HW1 boots with `dtoverlay=vc4-kms-v3d,cma-384` in `/boot/firmware/config.txt`, a 384 MiB CMA pool, and runs the camera with two buffer sets (`camera.buffer_count: 2` in `config/hw1-marlin.yaml`). Check `CmaTotal: 393216 kB` in `/proc/meminfo` after a reboot. R4 screened this setting against 256 MiB with one buffer. CS-15 passed on it in R6: 200 tiles and ten session reopens under a full page cache, with no CMA allocation failure. [TL-04 R4 to R6](../docs/TL-MFDIG-04.md#hw1-2026-12-06-run-r6-200-tile-soak-on-v2-with-lost-reply-recovery)
