@@ -16,7 +16,7 @@ A plain TCP interface inside the capture agent. A workstation client, first the 
 | Failure | `{"id": 17, "ok": false, "error": {"code": "NOT_HOMED", "message": "...", "details": {...}}}` |
 | Event | `{"event": "relay", "data": {"on": true}, "t": 1733321234.12}`, with no `id` |
 
-Requests on one connection run concurrently and replies can arrive out of order, so match them by `id`. Commands that share a lock still run one at a time. Events are `relay`, `controller`, `disconnected`, `alarm`, `homed` and `session`.
+Requests on one connection run concurrently and replies can arrive out of order, so match them by `id`. Commands that share a lock still run one at a time. Events are `relay`, `controller`, `disconnected`, `alarm`, `homed` and `session`. A `controller` event with `"kind": "lost_reply"` reports each [lost-reply recovery](#lost-replies): `line`, `resent`, `surplus_oks`, `ms` (from the line's write to the end of recovery) and `recovered`.
 
 ### Sessions
 
@@ -30,9 +30,9 @@ If the controlling client disconnects while motion is in progress, the node stop
 
 | Command | Params | Notes |
 |---|---|---|
-| `system.ping` / `system.info` / `system.status` / `system.list_commands` | none | Read-only. `info` reports the dialect, firmware string, Picamera2 version and sensor size. |
+| `system.ping` / `system.info` / `system.status` / `system.list_commands` | none | Read-only. `info` reports the dialect, firmware string, Picamera2 version and sensor size. `status` reports `motion.lost_replies`, the lost-reply recoveries run since the agent started. |
 | `session.claim` / `session.release` | `token?` | |
-| `relay.on` / `relay.off` | none | `on` energizes the relay, waits `relay.boot_delay_s`, opens serial and initializes. It does not home. `off` closes serial first, then drops the relay. |
+| `relay.on` / `relay.off` | none | `on` energizes the relay, waits `relay.boot_delay_s`, opens serial and initializes. On Marlin, initializing includes `M118 MFDIGSYNC0`, which must be echoed or `on` fails with `CONTROLLER_ERROR`. It does not home. `off` closes serial first, then drops the relay. |
 | `relay.status` | none | Read-only |
 | `motion.home` | `axes?` (`["Z"]`, default all), `after_home?=true` | Also the explicit recovery from a latched fault. When all three axes home and the config sets `positions.after_home`, the node then moves there in the same stop epoch and reports the target as `after_home: [x, y, z]`. A partial home, or `after_home=false`, stays where homing left the machine, and `after_home` is null. |
 | `motion.jog` | `axis, distance, feed?, wait?=true` | Relative move. Soft limits are checked on the node. |
@@ -40,7 +40,7 @@ If the controlling client disconnects while motion is in progress, the node stop
 | `motion.wait_idle` | `timeout_s?` | Completion barrier, then a fresh position check |
 | `motion.position` | none | Confirmed position once homed. Before homing, the controller's report flagged `confirmed: false`. |
 | `motion.stop` | none | Bypasses every lock and the line queue |
-| `io.backlight` | `state?: on/off` or `level?: 0–255` | Exactly one. Sends the lines from `controller.outputs.backlight`. With a level template, `on` sends `on_level` and `level` 0 sends the `off` lines. The result reports `state`, `level` (null without a template), `sent` and the controller's `reply`. |
+| `io.backlight` | `state?: on/off` or `level?: 0–255` | Exactly one. Sends the lines from `controller.outputs.backlight`. With a level template, `on` sends `on_level` and `level` 0 sends the `off` lines. The result reports `state`, `level` (null without a template), `sent` and the controller's `reply`. On and levels above 0 take the motion lock. Off does not wait for it: its line queues behind any line in flight and must be acknowledged within `controller.light_off_timeout_s`, or the node drops the relay and replies `LIGHT_OFF_TIMEOUT` (DN-MFDIG-16 §9.4). |
 | `io.output` | `name`, `state?` or `level?` | Any configured output, the same way |
 | `camera.status` | none | Read-only. Backend, mode, configured `buffer_count` and locked exposure. |
 | `still.roi` | `roi?, format?=y8, discard_frames?` | Uncompressed crop taken now, with no motion |
@@ -107,6 +107,8 @@ To view a tile, copy both files to the workstation and run `tools/raw2png.py <na
 | `OUT_OF_LIMITS` | Target or feed outside the configured limits. Nothing was sent. |
 | `FAULTED` | A fault is latched. Motion and capture are inhibited until `motion.home` or a relay cycle. |
 | `TIMEOUT`, `CONTROLLER_ERROR`, `POSITION_MISMATCH`, `DISCONNECTED` | Controller failure. These latch a fault. |
+| `LOST_REPLY` | A reply was lost and could not be recovered: the line was not idempotent, so it was not resent, or neither it nor its resend was answered before the sync marker. Its outcome is unknown. Latches a fault. |
+| `LIGHT_OFF_TIMEOUT` | A backlight off was not acknowledged within `controller.light_off_timeout_s`, was rejected, or could not be sent. The node dropped the relay, which cuts the light's power. Latched until `relay.on`. |
 | `STOPPED` | `motion.stop` (or the watchdog) aborted this command |
 | `UNKNOWN_OUTPUT` | The output or state is not in `controller.outputs`, or a level was asked of an output with no level template |
 | `CAMERA_ERROR`, `CAMERA_NOT_CONFIGURED`, `FILE_EXISTS` | Camera and staging |
@@ -114,7 +116,11 @@ To view a tile, copy both files to the workstation and run `tools/raw2png.py <na
 
 ## Faults
 
-An alarm, unexpected reset, disconnect, timeout, rejected motion line or position mismatch latches a fault. The node then clears homed state, aborts work in flight, emits an `alarm` event and refuses motion and capture. It never unlocks, resumes or rehomes on its own. Recovery is an explicit `motion.home`, or `relay.off` followed by `relay.on` and a home.
+An alarm, unexpected reset, disconnect, timeout, unrecovered lost reply, rejected motion line, position mismatch or light-off timeout latches a fault. The node then clears homed state, aborts work in flight, emits an `alarm` event and refuses motion and capture. It never unlocks, resumes or rehomes on its own. Recovery is an explicit `motion.home`, or `relay.off` followed by `relay.on` and a home.
+
+### Lost replies
+
+TL-MFDIG-04 R5 lost one Marlin reply in about 1,400 barriers (finding 13). On Marlin, a line that gets no `ok` and no `busy` keepalive for `controller.reply_silence_s` starts a recovery. If the line is idempotent (`M400`, `M114`, `M105`, `M115`, `G90`, `M355`, `M106`, `M107` or `M155`), the node resends it. It then sends `M118 MFDIGSYNC<n>`. Marlin runs lines in order, so the echoed marker proves that every earlier line has run. The resend's reply resolves the line, including `M114`'s position, and any surplus `ok` before the marker is discarded and counted. A line that is not idempotent, such as a move, is not resent: the marker's arrival latches `LOST_REPLY`. No marker within `command_timeout_s`, extended by keepalives, latches `TIMEOUT`. No exposure starts while a barrier is unresolved. grblHAL has no recovery and keeps the plain timeouts.
 
 On Marlin, `motion.stop` sends `M410`, which stops the steppers abruptly. HW1 builds it with `EMERGENCY_PARSER`, so it acts at once. Steps may be lost, so homed state is cleared. On grblHAL, stop sends jog-cancel and feed-hold. It soft-resets once the hold is complete, and homed state is kept.
 

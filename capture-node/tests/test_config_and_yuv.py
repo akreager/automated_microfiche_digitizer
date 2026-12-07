@@ -37,6 +37,7 @@ class ConfigTests(unittest.TestCase):
         backlight = hw1.controller.outputs["backlight"]
         self.assertEqual((backlight.on_level, backlight.states["on"]), (128, ["M355 S1 P128"]))
         self.assertEqual(hw1.controller.outputs["led_fan"].lines_for_level(0), ["M107 P0"])
+        self.assertEqual((hw1.controller.reply_silence_s, hw1.controller.light_off_timeout_s), (5, 10))
 
     def test_shipped_output_states_are_strings(self):
         # YAML 1.1 reads bare on/off keys as booleans (TL-MFDIG-04 R1).

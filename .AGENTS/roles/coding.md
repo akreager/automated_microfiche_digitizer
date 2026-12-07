@@ -1,6 +1,6 @@
 # Role brief: coding
 
-**As of:** 2026-12-06, `main` at `5f4777d`. Offline tests: 99 passing (`cd capture-node && python3 -m unittest discover -s tests`).
+**As of:** 2026-12-07, branch `claude/lost-reply` (from `claude/camera-memory`; neither merged into `main`). Offline tests: 116 passing (`cd capture-node && python3 -m unittest discover -s tests`).
 
 ## Project
 
@@ -11,13 +11,13 @@ MFDIG digitizes microfiche. A motion stage carries an IMX477 HQ camera over a ba
 | Path | What it is |
 |---|---|
 | `capture-node/agent/nodeconfig.py` | YAML config loader. It rejects unknown keys, and machine values have no defaults. Quote `"on"` and `"off"` keys, because YAML 1.1 reads them as booleans. |
-| `capture-node/agent/motion/` | `controller.py`: transactions, the `M400` completion barrier, a fresh `M114` position check, fault latching. `dialects/`: Marlin and grblHAL. All firmware-specific text stays here. `link.py`: serial. |
+| `capture-node/agent/motion/` | `controller.py`: transactions, the `M400` completion barrier, a fresh `M114` position check, fault latching, and lost-reply recovery: after `reply_silence_s` with no `ok` or keepalive, an idempotent line is resent behind an `M118 MFDIGSYNC<n>` marker; any other latches `LOST_REPLY`. `dialects/`: Marlin and grblHAL, including the marker and which lines may be resent. All firmware-specific text stays here. `link.py`: serial. |
 | `capture-node/agent/camera/` | `backends.py`: the locked Picamera2 session and `capture_raw`. `raw.py`: SBGGR12_CSI2P pack and unpack. `manager.py`: the session closes after 30 s idle. `yuv.py`. |
-| `capture-node/agent/server/` | Framed-JSON TCP socket on port 5555. `registry.py` holds the commands; each module in `commands/` is one command group. `README.md` has the protocol and the error codes. |
+| `capture-node/agent/server/` | Framed-JSON TCP socket on port 5555. `registry.py` holds the commands; each module in `commands/` is one command group. `node.py` owns the relay, the locks and `light_off`, which skips the motion lock and drops the relay at `light_off_timeout_s`. `README.md` has the protocol and the error codes. |
 | `capture-node/agent/hw/relay.py` | gpiod relay on GPIO22, active-low on HW1. |
 | `capture-node/agent/staging/publish.py` | Atomic, exclusive publish: temporary file, fsync, link, directory fsync. |
 | `capture-node/tools/` | `mfdig-cli.py` (`call`, `step`, `sweep`), `raw2png.py` (workstation viewer), `hw-smoke.py`. |
-| `capture-node/tests/` | unittest suite with fake Marlin, grblHAL and controller. |
+| `capture-node/tests/` | unittest suite with fake Marlin, grblHAL and controller. The fake Marlin can drop, delay or hold replies and refuse `M118`. `support.py` runs every test at HW1's reply timing scaled by 1/10. |
 | `capture-node/config/` | `hw1-marlin.yaml` is shipped. Its camera controls stay null, and `test_shipped_configs_load` checks that. Also `hw2-grblhal.example.yaml` and `offline-sim.yaml`. |
 | `processing-server/` | Skeleton READMEs only. |
 

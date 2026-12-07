@@ -22,6 +22,12 @@ controller:
   motion_timeout_s: 120
   home_timeout_s: 180
   position_tolerance_mm: 0.02   # M114 prints 2 decimals; X/Y step is 1/93 mm
+  # No ok and no 2 s busy keepalive for this long starts lost-reply recovery
+  # behind an M118 sync marker (TL-MFDIG-04 finding 13). At least 4 s.
+  reply_silence_s: 5
+  # An unacknowledged backlight off drops the relay after this. Must exceed
+  # reply_silence_s + 2 s, so a recovery can finish first.
+  light_off_timeout_s: 10
   outputs:
     # Keep the light off except while capturing (operator, 2026-12-04): at
     # 50 % it warms the light bed, fiche and glass within minutes. Clients
