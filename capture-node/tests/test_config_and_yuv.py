@@ -99,6 +99,24 @@ class ConfigTests(unittest.TestCase):
             with self.subTest(positions=bad), self.assertRaises(nodeconfig.ConfigError):
                 nodeconfig.from_dict(data)
 
+    def test_reply_silence_and_light_off_timeout(self):
+        def controller(**values):
+            data = self.base()
+            data["controller"].update(values)
+            return nodeconfig.from_dict(data).controller
+
+        self.assertEqual((controller().reply_silence_s, controller().light_off_timeout_s), (5.0, 10.0))
+        self.assertEqual(controller(reply_silence_s=4.0, light_off_timeout_s=6.5).reply_silence_s, 4.0)
+        # Silence must span two of Marlin's 2 s keepalives; light-off must leave
+        # time for a recovery to finish first.
+        for values, key in (({"reply_silence_s": 3.9}, "reply_silence_s"),
+                            ({"reply_silence_s": 0}, "reply_silence_s"),
+                            ({"light_off_timeout_s": 7.0}, "light_off_timeout_s"),
+                            ({"reply_silence_s": 6.0, "light_off_timeout_s": 8.0}, "light_off_timeout_s"),
+                            ({"light_off_timeout_s": True}, "light_off_timeout_s")):
+            with self.subTest(values=values), self.assertRaisesRegex(nodeconfig.ConfigError, key):
+                controller(**values)
+
     def test_bad_values_are_rejected(self):
         cases = [
             ("limits", {"x": [1, 0], "y": [0, 1], "z": [0, 1]}),

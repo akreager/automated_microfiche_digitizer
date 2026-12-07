@@ -18,6 +18,10 @@ CAMERA_BACKENDS = ("auto", "picamera2", "rpicam", "fake")
 RELAY_BACKENDS = ("gpiod", "fake")
 # Named machine positions. after_home: where a full motion.home ends.
 POSITION_NAMES = ("after_home",)
+# Marlin sends a busy keepalive every 2 s while a command runs (HOST_KEEPALIVE_FEATURE).
+# A reply is lost only after at least two keepalives would have arrived.
+KEEPALIVE_S = 2.0
+REPLY_SILENCE_MIN_S = 2 * KEEPALIVE_S
 # Output levels run 0-255, as Marlin's M355 P and M106 S do. 0 sends the off lines.
 OUTPUT_LEVEL_MAX = 255
 LEVEL_PLACEHOLDER = "{level}"
@@ -68,6 +72,10 @@ class ControllerConfig:
     home_timeout_s: float = 180.0
     position_tolerance_mm: float = 0.02
     status_poll_s: float = 0.05
+    # No ok and no keepalive for this long starts lost-reply recovery (Marlin).
+    reply_silence_s: float = 5.0
+    # A light-off not acknowledged in this time drops the relay.
+    light_off_timeout_s: float = 10.0
 
 
 @dataclass(frozen=True)
@@ -226,10 +234,16 @@ def from_dict(data, source="<memory>"):
     controller = _build(
         ControllerConfig, controller_raw, "controller",
         numbers=("baud", "connect_settle_s", "command_timeout_s", "motion_timeout_s", "home_timeout_s",
-                 "position_tolerance_mm", "status_poll_s"),
+                 "position_tolerance_mm", "status_poll_s", "reply_silence_s", "light_off_timeout_s"),
         positive=("baud", "command_timeout_s", "motion_timeout_s", "home_timeout_s",
-                  "position_tolerance_mm", "status_poll_s"),
+                  "position_tolerance_mm", "status_poll_s", "reply_silence_s", "light_off_timeout_s"),
     )
+    if controller.reply_silence_s < REPLY_SILENCE_MIN_S:
+        raise ConfigError(f"controller.reply_silence_s must be at least {REPLY_SILENCE_MIN_S:g} s, "
+                          f"twice Marlin's {KEEPALIVE_S:g} s keepalive")
+    if controller.light_off_timeout_s <= controller.reply_silence_s + KEEPALIVE_S:
+        raise ConfigError("controller.light_off_timeout_s must exceed controller.reply_silence_s "
+                          f"+ {KEEPALIVE_S:g} s, so a lost-reply recovery can finish first")
 
     limits_raw = _section(data, "limits")
     _unknown(limits_raw, AXES, "limits")
