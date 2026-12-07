@@ -49,7 +49,7 @@ Out of scope: tile registration, document segmentation and OCR on the server. Th
 | Fiche identity and metadata | Owns it. The operator enters it in the server UI. | Copies it into the dataset unchanged. |
 | Tile plan | Computes an explicit tile list in machine mm from the fiche region, the node's calibration and the overlap. On HW2 the overview image selects tiles (DN-MFDIG-05 §3.3). | Validates every position against its soft limits, then runs the list in order. |
 | Focus | Chooses the focus mode (§6.4). | Measures and applies it. |
-| Light, blower, controller power | Requests a light level for the job. | Owns switching, the blower curve and the cutoffs (§9). |
+| Light, blower, controller power | Requests a light level for the job. | Owns switching, blower control and the cutoffs (§9). |
 | Motion safety | None. | Completion barrier, position check, settle, fault latching, as qualified in TL-MFDIG-04. |
 | Encoding, registration, segmentation, OCR | All of it (D1). | None. |
 | Storage | Keeps datasets immutable as received; writes derived products elsewhere. | Stages, offers complete datasets, deletes after acknowledgement. |
@@ -70,7 +70,7 @@ Alternative: the node polls a server HTTP API for jobs and posts heartbeats (the
 
 Dataset bytes never travel over the socket. The server pulls them with rsync over SSH (D4, §8).
 
-**Server link.** The link is up while the server holds the session and has sent any request within `link_timeout_s` (placeholder 15 s). The server sends `system.ping` every 5 s when idle. The link is lost on TCP disconnect or timeout. A bench client holding the session counts as the server for this rule.
+**Server link.** The link is up while the server holds the session and has a request in flight, or has sent one or had its reply within `link_timeout_s` (placeholder 15 s). The server sends `system.ping` every 5 s when idle. The link is lost on TCP disconnect, `session.release` or timeout. A bench client holding the session counts as the server for this rule.
 
 ## 6. Job file (`mfdig.job/1`)
 
@@ -303,7 +303,7 @@ The light is on only while a job is preparing or capturing, or while a bench cli
 - when the server link is lost (D2);
 - at the end of a job, on pause, and on any fault;
 - after `light_idle_s` with no capture (placeholder 60 s);
-- when the latest TH0 reading is older than three report intervals.
+- when the latest TH0 reading is older than three report intervals. Until a reading arrives, a request to switch the light on is refused with `THERMAL_SENSOR`.
 
 Light-off cannot wait. A light-off the node decides on, or a client asks for, does not take the motion lock and must be acknowledged within `light_off_timeout_s`. Otherwise the node drops the relay, which removes the light's power, and latches `LIGHT_OFF_TIMEOUT`. In TL-MFDIG-04 R5 a light-off waited 64 s behind an unanswered `M400` (finding 13).
 
@@ -313,7 +313,7 @@ After a light-on, the first exposure waits `light_warmup_ms` (placeholder; LED o
 
 | Condition | Action |
 |---|---|
-| Server link lost | Light off at once. Motion stops (existing watchdog). The blower keeps following its curve until TH0 is below the curve's off point, then stops. A running job pauses. |
+| Server link lost | Light off at once. Motion stops (existing watchdog). The blower follows the §9.3 light-off rule: 255 until TH0 is below `cool_off_c`, then off. A running job pauses. |
 | No TH0 reading for three intervals | Light off, blower 255, query with `M105`. If no reading arrives within 10 s more, drop the relay. Latch `THERMAL_SENSOR`. |
 | Serial link lost with the relay on | Drop the relay: the node can no longer switch the light. Latch `DISCONNECTED`. |
 | Runaway (operator rule): blower commanded 255, TH0 ≥ 55 °C, and TH0 at least 0.2 °C above its value 30 s earlier | Drop the relay, which removes power from the light, blower and motors. Latch `THERMAL_RUNAWAY`. The job fails. |
@@ -456,3 +456,6 @@ TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mos
 - §15: Q5 and Q7 updated; Q9 and Q10 added.
 - §9.4 and §12, 2026-12-07: light-off cannot wait behind motion; lost-reply recovery with a sync marker (TL-MFDIG-04 finding 13).
 - §9.3 and §6.4, 2026-12-07: setpoint blower control replaces the curve and the light-on floor; warm-up ends on a held setpoint (Allen's decision, §16).
+- §5, 2026-12-07, from the supervisor build (TP-MFDIG-05 Phase A): a request in flight keeps the link up, and the timeout runs from the last request or reply. Under the earlier wording a `motion.home` or focus sweep longer than `link_timeout_s` would lose the link and stop its own motion. `session.release` also loses the link.
+- §9.4, 2026-12-07, from the same build: a light-on is refused with `THERMAL_SENSOR` while TH0 is stale, the state in which the node would turn it off.
+- §4 and §9.5, 2026-12-07: the blower curve's last references now point to the §9.3 rules. §15 Q2 and Q6 still describe the curve; their proposals stay as the operator answered them.

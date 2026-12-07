@@ -82,6 +82,8 @@ The firmware's own default brightness is 128 (`CASE_LIGHT_DEFAULT_BRIGHTNESS`), 
 
 Copy [`config/hw1-marlin.yaml`](config/hw1-marlin.yaml) to the Pi as `node.yaml`. Before the first ROI still, set the locked camera controls. The file explains how to read a starting point from `rpicam-still --metadata`. The soft limits, feeds, backlash and settle time in it are placeholders, not measurements. Switching to grblHAL is a config change: see [`config/hw2-grblhal.example.yaml`](config/hw2-grblhal.example.yaml). `positions.after_home` is where a full `motion.home` ends. In the HW1 file it is the operator's point near the first image of the fiche. Remove it to stay where homing leaves the machine.
 
+With a `supervisor` section, as in the HW1 file, the node owns the light and the blower while the relay is on (DN-MFDIG-16 §9): it holds the light-bed thermistor at a setpoint with the blower, turns the light off on link loss, idle time, faults or a stale reading, and drops the relay on a thermal runaway or a dead sensor. `io.backlight` and `io.output name=led_fan` are then requests to it. [Supervisor](agent/server/README.md#supervisor)
+
 `controller.outputs` maps each output name to command lines per state. An output may also give a `level` template, whose `{level}` is replaced by 1–255, and an `on_level` that defines `on`. Level 0 sends the `off` lines. In the HW1 file the backlight is `M355 S1 P{level}` with `on_level: 128` (50 %), so `io.backlight on` and `io.backlight level=128` send the same line. Quote state names such as `"on"` and `"off"`: unquoted, YAML reads them as booleans and the loader refuses them.
 
 ### Build and run

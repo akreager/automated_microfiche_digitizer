@@ -16,7 +16,7 @@ A plain TCP interface inside the capture agent. A workstation client, first the 
 | Failure | `{"id": 17, "ok": false, "error": {"code": "NOT_HOMED", "message": "...", "details": {...}}}` |
 | Event | `{"event": "relay", "data": {"on": true}, "t": 1733321234.12}`, with no `id` |
 
-Requests on one connection run concurrently and replies can arrive out of order, so match them by `id`. Commands that share a lock still run one at a time. Events are `relay`, `controller`, `disconnected`, `alarm`, `homed` and `session`. A `controller` event with `"kind": "lost_reply"` reports each [lost-reply recovery](#lost-replies): `line`, `resent`, `surplus_oks`, `ms` (from the line's write to the end of recovery) and `recovered`.
+Requests on one connection run concurrently and replies can arrive out of order, so match them by `id`. Commands that share a lock still run one at a time. Events are `relay`, `controller`, `disconnected`, `alarm`, `homed`, `session`, and with the [supervisor](#supervisor) `thermal` and `power`. A `controller` event with `"kind": "lost_reply"` reports each [lost-reply recovery](#lost-replies): `line`, `resent`, `surplus_oks`, `ms` (from the line's write to the end of recovery) and `recovered`.
 
 ### Sessions
 
@@ -24,15 +24,17 @@ Exactly one client controls the node. The first `session.claim` wins. If `server
 
 If the controlling client disconnects while motion is in progress, the node stops motion. `motion.stop` is accepted from **any** client, deliberately, so a second terminal can always stop the machine.
 
+The session holder is the server link (DN-MFDIG-16 §5). With the [supervisor](#supervisor), the link is up while the holder has a request in flight, or has sent one or had its reply within `job.link_timeout_s`. It is lost when the holder disconnects or releases the session, or after that time with nothing in flight. Then the light goes off at once, and on a timeout motion stops too. A holder that waits longer between requests sends `system.ping`. The next request restores the link; the light stays off until asked for again.
+
 ## Commands
 
 `system.list_commands` returns this table from the code, with parameter types and docs. Units are mm, mm/min and sensor pixels, in machine coordinates.
 
 | Command | Params | Notes |
 |---|---|---|
-| `system.ping` / `system.info` / `system.status` / `system.list_commands` | none | Read-only. `info` reports the dialect, firmware string, Picamera2 version and sensor size. `status` reports `motion.lost_replies`, the lost-reply recoveries run since the agent started. |
+| `system.ping` / `system.info` / `system.status` / `system.list_commands` | none | Read-only. `info` reports the dialect, firmware string, Picamera2 version and sensor size. `status` reports `motion.lost_replies`, the lost-reply recoveries run since the agent started, and `supervisor`: whether it runs, the last TH0 and its age, the light, the blower level and request, the link, the cause of any relay drop it made (`tripped`) and its config. Null without a supervisor section. |
 | `session.claim` / `session.release` | `token?` | |
-| `relay.on` / `relay.off` | none | `on` energizes the relay, waits `relay.boot_delay_s`, opens serial and initializes. On Marlin, initializing includes `M118 MFDIGSYNC0`, which must be echoed or `on` fails with `CONTROLLER_ERROR`. It does not home. `off` closes serial first, then drops the relay. |
+| `relay.on` / `relay.off` | none | `on` energizes the relay, waits `relay.boot_delay_s`, opens serial and initializes. On Marlin, initializing includes `M118 MFDIGSYNC0`, which must be echoed or `on` fails with `CONTROLLER_ERROR`. With the supervisor it then starts TH0 reports (`M155 S<n>`) and reads TH0 once (`M105`). It does not home. `off` closes serial first, then drops the relay. Every relay drop emits a `power` event with its cause. |
 | `relay.status` | none | Read-only |
 | `motion.home` | `axes?` (`["Z"]`, default all), `after_home?=true` | Also the explicit recovery from a latched fault. When all three axes home and the config sets `positions.after_home`, the node then moves there in the same stop epoch and reports the target as `after_home: [x, y, z]`. A partial home, or `after_home=false`, stays where homing left the machine, and `after_home` is null. |
 | `motion.jog` | `axis, distance, feed?, wait?=true` | Relative move. Soft limits are checked on the node. |
@@ -40,8 +42,8 @@ If the controlling client disconnects while motion is in progress, the node stop
 | `motion.wait_idle` | `timeout_s?` | Completion barrier, then a fresh position check |
 | `motion.position` | none | Confirmed position once homed. Before homing, the controller's report flagged `confirmed: false`. |
 | `motion.stop` | none | Bypasses every lock and the line queue |
-| `io.backlight` | `state?: on/off` or `level?: 0–255` | Exactly one. Sends the lines from `controller.outputs.backlight`. With a level template, `on` sends `on_level` and `level` 0 sends the `off` lines. The result reports `state`, `level` (null without a template), `sent` and the controller's `reply`. On and levels above 0 take the motion lock. Off does not wait for it: its line queues behind any line in flight and must be acknowledged within `controller.light_off_timeout_s`, or the node drops the relay and replies `LIGHT_OFF_TIMEOUT` (DN-MFDIG-16 §9.4). |
-| `io.output` | `name`, `state?` or `level?` | Any configured output, the same way |
+| `io.backlight` | `state?: on/off` or `level?: 0–255` | Exactly one. Sends the lines from `controller.outputs.backlight`. With a level template, `on` sends `on_level` and `level` 0 sends the `off` lines. The result reports `state`, `level` (null without a template), `sent` and the controller's `reply`. On and levels above 0 take the motion lock. With the supervisor they need a fresh TH0 reading, or fail with `THERMAL_SENSOR`; the blower is set first, and the result adds `blower`. Off does not wait for the motion lock: its line queues behind any line in flight and must be acknowledged within `controller.light_off_timeout_s`, or the node drops the relay and replies `LIGHT_OFF_TIMEOUT` (DN-MFDIG-16 §9.4). |
+| `io.output` | `name`, `state?` or `level?` | Any configured output, the same way, under the motion lock. With the supervisor, `backlight` behaves as `io.backlight`, and `led_fan` is a request that may raise the blower but never lower it below the supervisor's level. Its result reports `requested` and the resulting `level`; `sent` is empty when the level did not change. |
 | `camera.status` | none | Read-only. Backend, mode, configured `buffer_count` and locked exposure. |
 | `still.roi` | `roi?, format?=y8, discard_frames?` | Uncompressed crop taken now, with no motion |
 | `still.full` | `path?, settle_ms?, discard_frames?` | Full 4056 × 3040 raw Bayer tile and a JSON sidecar, saved under the staging directory with nothing sent over the socket. See [still.full](#stillfull). |
@@ -109,14 +111,30 @@ To view a tile, copy both files to the workstation and run `tools/raw2png.py <na
 | `TIMEOUT`, `CONTROLLER_ERROR`, `POSITION_MISMATCH`, `DISCONNECTED` | Controller failure. These latch a fault. |
 | `LOST_REPLY` | A reply was lost and could not be recovered: the line was not idempotent, so it was not resent, or neither it nor its resend was answered before the sync marker. Its outcome is unknown. Latches a fault. |
 | `LIGHT_OFF_TIMEOUT` | A backlight off was not acknowledged within `controller.light_off_timeout_s`, was rejected, or could not be sent. The node dropped the relay, which cuts the light's power. Latched until `relay.on`. |
+| `THERMAL_SENSOR` | Refused: no fresh TH0 reading, so the light stays off. Latched: no reading for `stale_reports` intervals nor within `stale_query_s` of `M105`, so the supervisor dropped the relay. The fault keeps the last reading (`th0`, `th0_age_s`). Latched until `relay.on`. |
+| `THERMAL_RUNAWAY` | The runaway rule or the optional ceiling fired and the supervisor dropped the relay. The fault keeps `th0`, `blower_level` and, for runaway, `th0_earlier`. Latched until `relay.on`. |
 | `STOPPED` | `motion.stop` (or the watchdog) aborted this command |
 | `UNKNOWN_OUTPUT` | The output or state is not in `controller.outputs`, or a level was asked of an output with no level template |
 | `CAMERA_ERROR`, `CAMERA_NOT_CONFIGURED`, `FILE_EXISTS` | Camera and staging |
 | `INTERNAL` | A bug. The traceback is in the node log. |
 
+## Supervisor
+
+With a `supervisor` section in the config (DN-MFDIG-16 §9; [config](../../config/README.md)), the node supervises the light, the light-bed blower and the controller power whenever the relay is on, with or without a client. It is the only code that switches the light and the blower. TH0 comes from Marlin's chamber sensor, auto-reported every `report_interval_s`; a report is never taken as a command's reply.
+
+- **Blower:** holds TH0 at `setpoint_c` while the light is on, with proportional plus integral control, never below `min_level` and never above 255 (§9.3). From off it starts with `kick_level` for `kick_ms`. At or above `setpoint_c + override_c` it runs at 255. With the light off it runs at 255 until TH0 is below `cool_off_c`, then stops. `M106` goes only on changes of at least `deadband_levels`, or at a limit, at most every 2 s.
+- **Light off:** on server link loss, after `job.light_idle_s` with no capture, on a controller fault, and when TH0 is stale. Every light-off takes the `io.backlight off` path above, without the motion lock.
+- **Stale TH0:** no reading for `stale_reports` intervals: light off, blower 255, `M105`. Still none within `stale_query_s`: the relay drops and `THERMAL_SENSOR` latches.
+- **Runaway:** blower commanded 255, TH0 at or above `runaway_c` and at least `runaway_rise_c` above its value `runaway_window_s` earlier: the relay drops and `THERMAL_RUNAWAY` latches. So does `ceiling_c` when it is set.
+- **Serial loss with the relay on:** the relay drops; `DISCONNECTED` stays latched.
+
+Recovery after a drop is the operator's: `relay.on`, then a home. The node never restores power by itself.
+
+Each report emits `thermal`: `th0`, `setpoint`, `error`, `level` (sent), `output` (the controller's), `limit` (`min`, `max` or null), `saturated` (at 255 for more than `ti_s`), `mode` (`control`, `kick`, `override`, `cooling`, `off`, `no_reading`), `light` and `light_level`. Each relay drop emits `power`: `on: false`, `cause` (`relay off`, `shutdown`, `light_off_timeout`, `thermal_sensor`, `thermal_runaway`, `thermal_ceiling`, `serial_lost`, `relay_on_failed`) and, for a cutoff, `code`, `message` and the readings. While a job runs, every event is also appended to its `telemetry.jsonl`.
+
 ## Faults
 
-An alarm, unexpected reset, disconnect, timeout, unrecovered lost reply, rejected motion line, position mismatch or light-off timeout latches a fault. The node then clears homed state, aborts work in flight, emits an `alarm` event and refuses motion and capture. It never unlocks, resumes or rehomes on its own. Recovery is an explicit `motion.home`, or `relay.off` followed by `relay.on` and a home.
+An alarm, unexpected reset, disconnect, timeout, unrecovered lost reply, rejected motion line, position mismatch, light-off timeout or thermal cutoff latches a fault. The node then clears homed state, aborts work in flight, emits an `alarm` event and refuses motion and capture. It never unlocks, resumes or rehomes on its own. Recovery is an explicit `motion.home`, or `relay.off` followed by `relay.on` and a home.
 
 ### Lost replies
 
