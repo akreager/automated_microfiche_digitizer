@@ -1,6 +1,6 @@
 # Role brief: coding
 
-**As of:** 2026-12-07, branch `claude/lost-reply` (from `claude/camera-memory`; neither merged into `main`). Offline tests: 116 passing (`cd capture-node && python3 -m unittest discover -s tests`).
+**As of:** 2026-12-07, branch `claude/job-supervisor` (from `claude/lost-reply`; none merged into `main`). Offline tests: 177 passing in about 97 s (`cd capture-node && python3 -m unittest discover -s tests`).
 
 ## Project
 
@@ -10,14 +10,15 @@ MFDIG digitizes microfiche. A motion stage carries an IMX477 HQ camera over a ba
 
 | Path | What it is |
 |---|---|
-| `capture-node/agent/nodeconfig.py` | YAML config loader. It rejects unknown keys, and machine values have no defaults. Quote `"on"` and `"off"` keys, because YAML 1.1 reads them as booleans. |
-| `capture-node/agent/motion/` | `controller.py`: transactions, the `M400` completion barrier, a fresh `M114` position check, fault latching, and lost-reply recovery: after `reply_silence_s` with no `ok` or keepalive, an idempotent line is resent behind an `M118 MFDIGSYNC<n>` marker; any other latches `LOST_REPLY`. `dialects/`: Marlin and grblHAL, including the marker and which lines may be resent. All firmware-specific text stays here. `link.py`: serial. |
+| `capture-node/agent/nodeconfig.py` | YAML config loader. It rejects unknown keys, and machine values have no defaults. Quote `"on"` and `"off"` keys, because YAML 1.1 reads them as booleans. The `supervisor` and `job` sections go together and are validated against each other (DN-16 §9). |
+| `capture-node/agent/motion/` | `controller.py`: transactions, the `M400` completion barrier, a fresh `M114` position check, fault latching, and lost-reply recovery: after `reply_silence_s` with no `ok` or keepalive, an idempotent line is resent behind an `M118 MFDIGSYNC<n>` marker; any other latches `LOST_REPLY`. `dialects/`: Marlin and grblHAL, including the marker and which lines may be resent. All firmware-specific text stays here, including the TH0 line (`M155`, `M105`): a temperature report is never a reply. `link.py`: serial. |
 | `capture-node/agent/camera/` | `backends.py`: the locked Picamera2 session and `capture_raw`. `raw.py`: SBGGR12_CSI2P pack and unpack. `manager.py`: the session closes after 30 s idle. `yuv.py`. |
-| `capture-node/agent/server/` | Framed-JSON TCP socket on port 5555. `registry.py` holds the commands; each module in `commands/` is one command group. `node.py` owns the relay, the locks and `light_off`, which skips the motion lock and drops the relay at `light_off_timeout_s`. `README.md` has the protocol and the error codes. |
+| `capture-node/agent/server/` | Framed-JSON TCP socket on port 5555. `registry.py` holds the commands; each module in `commands/` is one command group. `node.py` owns the relay, the locks, the supervisor and `light_off`, which skips the motion lock and drops the relay at `light_off_timeout_s`. `socket_server.py` reports the session holder's requests to the supervisor as server-link activity. `README.md` has the protocol and the error codes. |
+| `capture-node/agent/supervisor/` | DN-16 §9 while the relay is on. `blower.py`: TH0 setpoint control, pure. `core.py`: the stale-sensor, runaway, ceiling, link and light-idle rules, with no clock; each call returns actions. `supervisor.py`: carries them out on the node, sends every light-off through `Node.light_off` and drops the relay on a cutoff. `telemetry.py`: JSON lines. |
 | `capture-node/agent/hw/relay.py` | gpiod relay on GPIO22, active-low on HW1. |
 | `capture-node/agent/staging/publish.py` | Atomic, exclusive publish: temporary file, fsync, link, directory fsync. |
 | `capture-node/tools/` | `mfdig-cli.py` (`call`, `step`, `sweep`), `raw2png.py` (workstation viewer), `hw-smoke.py`. |
-| `capture-node/tests/` | unittest suite with fake Marlin, grblHAL and controller. The fake Marlin can drop, delay or hold replies and refuse `M118`. `support.py` runs every test at HW1's reply timing scaled by 1/10. |
+| `capture-node/tests/` | unittest suite with fake Marlin, grblHAL and controller. The fake Marlin can drop, delay or hold replies, refuse `M118`, and auto-report TH0 from `thermal_box.py` (a light-bed model fitted to TL-03 R2) or a script. `support.py` runs every test at HW1's reply timing and supervisor timers scaled by 1/10; the pure supervisor modules run HW1's values in simulated time. |
 | `capture-node/config/` | `hw1-marlin.yaml` is shipped. Its camera controls stay null, and `test_shipped_configs_load` checks that. It sets `buffer_count: 2`, which needs HW1's `cma-384` overlay (TL-04 R6). Also `hw2-grblhal.example.yaml` and `offline-sim.yaml`. |
 | `processing-server/` | Skeleton READMEs only. |
 
@@ -53,17 +54,14 @@ Give the operator one `bash` command with the absolute script path. Build the AR
 
 The architect's handoff sets the detail and the order.
 
-1. **DN-MFDIG-16 on the node:**
+1. **TL-MFDIG-05 R1 on HW1:** blower minimum and kick, then a 30-minute setpoint hold at P128 (`handoff-setpoint-supervisor.md` Part B). The measured values go into `hw1-marlin.yaml`.
+2. **The rest of DN-MFDIG-16 on the node, after the architect's review of R1:**
    - commands: `job.submit`, `job.status`, `job.pause`, `job.resume`, `job.abort`, `dataset.list`, `dataset.ack`;
    - the `active/`, `ready/` and `incomplete/` staging dirs and `acks.jsonl`;
-   - `tiles.jsonl`, `focus.jsonl` and `telemetry.jsonl`;
-   - `map` and `per_tile` focus;
-   - the supervisor: TH0 parsing, blower curve, light rules, link-loss light-off and relay cutoffs;
-   - a `calibration` config section;
-   - `illumination.pwm_period_us`.
-
-   Extend the simulators first, with scripted TH0 ramps and failure injection (planned TP-MFDIG-05).
-2. **Speed:** select frames by sensor timestamp instead of a fixed discard count, and overlap the tile write with the next move.
+   - `tiles.jsonl` and `focus.jsonl`, and `telemetry.jsonl` per job (the node already writes it on request);
+   - `map` and `per_tile` focus, and the setpoint warm-up before mapping (§6.4);
+   - the job outcomes JO-07, JO-09, JO-11, JO-12 and JO-19 still need (TL-MFDIG-05).
+3. **Speed:** select frames by sensor timestamp instead of a fixed discard count, and overlap the tile write with the next move.
 
 ## Working rules
 
