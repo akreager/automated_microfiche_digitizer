@@ -1,5 +1,16 @@
-"""Attended HW1 CS-15 run. Usage: python3 soak.py V2 serve-TL04R4-2.log
+"""Attended HW1 CS-15 run R6. Usage: python3 soak.py V2 serve-TL04R6-1.log
 Starts with relay off. Never retries motion. Watch the bench and console.
+
+R6 changes from R5 (handoff-lost-reply-r6.md, Part 2):
+- every lost_reply event is recorded with the phase or tile it came in.
+  A recovery that completes is not a failure. A LOST_REPLY or
+  LIGHT_OFF_TIMEOUT fault fails its call, which ends the run;
+- after any failure the shutdown is motion.stop first, then light off,
+  blower off, temp_report off, relay.off and a confirmed relay.status,
+  on a fresh connection, because a failed or interrupted read can leave a
+  partial frame on the old one. A step that fails still lets the next run;
+- socket timeouts exceed the node's own limits, so the node decides;
+- relay.on must show the M118 MFDIGSYNC0 sync marker echoed in the DEBUG log.
 """
 import argparse
 from datetime import datetime
@@ -16,15 +27,88 @@ import time
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "capture-node/tools"))
-from mfdig_client import Client, focus_score, parabola_peak, to_array
+from mfdig_client import Client, NodeError, focus_score, parabola_peak, to_array
+import yaml
 
 PI = 'pi_3bplus_01'
+HOST = '192.168.0.150'
 ROOT = 'mfdig-hw1-transfer'
+CONFIG = 'node-TL04R4-V2.yaml'
 SSH = ['ssh', '-oBatchMode=yes', '-oConnectTimeout=3', PI]
 CENTRE = dict(x=54.5, y=95.1)
 TEMP = re.compile(r'RX C:(-?\d+(?:\.\d+)?) /')
 ERROR = r'CAMERA_ERROR|allocation failed|out of memory|oom.kill|cannot allocate|failed to allocate|allocation (error|fail)|not enough buffers'
 COUNTERS = ('cma_alloc_success','cma_alloc_fail','oom_kill')
+
+
+def limits(path):
+    """Socket timeouts above the node's limits in its config (defaults as in nodeconfig)."""
+    c = yaml.safe_load(Path(path).read_text())['controller']
+    motion = c.get('motion_timeout_s', 120)
+    # Every capture and move call may wait on a completion barrier.
+    call_s = motion + 10
+    # motion.home: G28 within home_timeout_s, then its barrier.
+    home_s = c.get('home_timeout_s', 180) + motion + 10
+    # Shutdown: a light-off may take light_off_timeout_s before the relay
+    # drops, and a line stalled ahead of the blower-off ends within
+    # reply_silence_s + command_timeout_s.
+    shutdown_s = max(c.get('light_off_timeout_s', 10),
+                     c.get('reply_silence_s', 5) + c.get('command_timeout_s', 10)) + 5
+    return dict(call=call_s, home=home_s, shutdown=shutdown_s)
+
+
+SHUTDOWN = [('io.backlight', dict(level=0)), ('io.output', dict(name='led_fan', level=0)),
+            ('io.output', dict(name='temp_report', state='off')), ('relay.off', {}), ('relay.status', {})]
+
+
+def shutdown(client, record, failed, timeout_s):
+    """After a failure: motion.stop first, all on a fresh connection. Every
+    step is tried even if one before it failed. Returns once relay.status
+    confirms the relay off, else raises."""
+    steps = ([('motion.stop', {})] + SHUTDOWN) if failed else SHUTDOWN
+    conn, claimed = (None, False) if failed else (client, True)
+    if failed:
+        client.close()
+    status = None
+    for cmd, params in steps:
+        for attempt in (1, 2):
+            try:
+                if conn is None:
+                    conn, claimed = Client(HOST, timeout=timeout_s), False
+                    record('shutdown_connect', cmd=cmd)
+                if not claimed and cmd not in ('motion.stop', 'relay.status'):
+                    # The old session ends when the node sees its connection close.
+                    deadline = time.monotonic() + 5
+                    while True:
+                        try:
+                            conn.claim()
+                            break
+                        except NodeError as exc:
+                            if exc.code != 'SESSION_HELD' or time.monotonic() > deadline:
+                                raise
+                            time.sleep(.2)
+                    claimed = True
+                conn.sock.settimeout(timeout_s)
+                result, _ = conn.call(cmd, **params)
+                record('shutdown', cmd=cmd, args=params, result=result)
+                if cmd == 'relay.status':
+                    status = result
+                break
+            except NodeError as exc:
+                # The node answered, for example RELAY_OFF after a light-off
+                # timeout dropped the relay. Go on to the next step.
+                record('shutdown', cmd=cmd, args=params, error=f'{exc.code}: {exc.message}')
+                break
+            except Exception as exc:
+                record('shutdown', cmd=cmd, args=params, error=repr(exc), attempt=attempt)
+                if conn is not None:
+                    conn.close()
+                conn = None
+    if conn is not None and conn is not client:
+        conn.close()
+    if status is None or status['on']:
+        print('Relay shutdown unconfirmed. Check bench power immediately.', file=sys.stderr, flush=True)
+        raise RuntimeError('relay off not confirmed')
 
 
 def remote(cmd):
@@ -113,8 +197,8 @@ class Monitor(threading.Thread):
 
 
 def run(variant, log):
-    require(re.fullmatch(r'serve-TL04R[45]-\d+\.log',log),'invalid log')
-    name = 'tl04r5'
+    require(re.fullmatch(r'serve-TL04R6-\d+\.log',log),'invalid log')
+    name = 'tl04r6'
     mem = f'logs/{name}-grid-mem.txt'
     log = 'logs/'+log
     count,cma = (1,256) if variant=='V1' else (2,384)
@@ -125,26 +209,45 @@ def run(variant, log):
     import hashlib
     expected = HERE / f'node-TL04R4-{variant}.yaml'
     require(hashlib.sha256(expected.read_bytes()).hexdigest() in pre,'wrong config')
+    timeouts = limits(expected)
     script = HERE/'mem-sample.py'
-    subprocess.run(['scp',str(script),f'{PI}:{ROOT}/mem-sample-r5.py'],check=True)
-    with Client('192.168.0.150',timeout=60) as client, (HERE/f'{variant}.jsonl').open('x') as f:
+    subprocess.run(['scp',str(script),f'{PI}:{ROOT}/mem-sample-r6.py'],check=True)
+    with Client(HOST,timeout=timeouts['call']) as client, (HERE/f'{variant}.jsonl').open('x') as f:
+        where = ['preflight']
+
         def record(kind, **data):
             print(json.dumps(dict(kind=kind,t=time.time(),**data)),file=f,flush=True)
             if kind!='call':
                 print(kind,data,flush=True)
 
+        def events():
+            """Lost-reply recoveries and alarms, with the phase or tile they came in."""
+            for event in client.events:
+                data = event['data']
+                if event['event'] == 'controller' and data.get('kind') == 'lost_reply':
+                    record('lost_reply', where=where[0], t_event=event['t'],
+                           **{k: v for k, v in data.items() if k != 'kind'})
+                elif event['event'] == 'alarm':
+                    record('alarm', where=where[0], t_event=event['t'], **data)
+            client.events.clear()
+
         def call(cmd, **args):
             start, tick = time.time(), time.monotonic()
+            client.sock.settimeout(timeouts['home'] if cmd == 'motion.home' else timeouts['call'])
             try:
                 result, payload = client.call(cmd,**args)
             except BaseException as exc:
-                record('error',cmd=cmd,start=start,args=args,error=str(exc))
+                events()
+                record('error',cmd=cmd,start=start,args=args,error=str(exc),
+                       code=getattr(exc,'code',None),where=where[0])
                 raise
             elapsed=time.monotonic()-tick
+            events()
             record('call',cmd=cmd,start=start,args=args,elapsed=elapsed)
             return result,payload,elapsed
 
         def sweep(tag, zs):
+            where[0]=tag
             scores=[]
             for z in zs:
                 require(38 <= z < 40.3,'outside sweep bounds')
@@ -170,18 +273,27 @@ def run(variant, log):
 
         client.claim()
         s=call('system.status')[0]
-        record('preflight',host=pre,status=s,log=log,offset=int(remote(f'wc -c < {log}')))
+        offset=int(remote(f'wc -c < {log}'))
+        record('preflight',host=pre,status=s,log=log,offset=offset,timeouts=timeouts)
         require(s['node_id']=='hw1' and not s['relay']['on'] and not s['motion']['fault']
-                and s['camera'].get('buffer_count')==count and s['camera']['backend']=='picamera2','unexpected node status')
-        remote(f'{{ nohup python3 mem-sample-r5.py {mem} 2400 </dev/null >/dev/null 2>&1 & }}; sleep 1; test -s {mem}')
+                and s['camera'].get('buffer_count')==count and s['camera']['backend']=='picamera2'
+                and s['motion'].get('lost_replies')==0,'unexpected node status')
+        remote(f'{{ nohup python3 mem-sample-r6.py {mem} 3600 </dev/null >/dev/null 2>&1 & }}; sleep 1; test -s {mem}')
         monitor=Monitor(log)
         def interrupt(signum, frame):
             raise RuntimeError(monitor.error or 'terminated')
         signal.signal(signal.SIGUSR1,interrupt)
         signal.signal(signal.SIGTERM,interrupt)
+        ok=False
         try:
+            where[0]='relay.on'
             call('relay.on')
             monitor.start_time=time.time()
+            # The sync marker that lost-reply recovery depends on (Part 2 step 2).
+            sync=remote(f"tail -c +{offset+1} {log} | grep -E 'M118 MFDIGSYNC0|RX MFDIGSYNC0|sync marker' | tail -n 5")
+            record('m118',lines=sync.splitlines())
+            require('TX M118 MFDIGSYNC0' in sync and 'RX MFDIGSYNC0' in sync,'M118 MFDIGSYNC0 not echoed in the log')
+            where[0]='warm-up'
             report('on')
             monitor.start()
             call('motion.home')
@@ -199,6 +311,7 @@ def run(variant, log):
             best=sweep('coarse',[i/10 for i in range(380,403)])
             fine=[round(best+i*.02,3) for i in range(-10,11)]
             peak=sweep('fine',fine)
+            where[0]='roi'
             rois=[call('still.roi',roi=[1772,1264,512,512],format='y8')[0]['timing']['capture_ms'] for _ in range(10)]
             record('roi',ms=rois,median_ms=statistics.median(rois))
             light(0)
@@ -208,6 +321,7 @@ def run(variant, log):
             light(128)
             tiles=[]
             for label,xy in grid():
+                where[0]=label
                 start=time.time()
                 move=call('motion.move',**xy)[2]
                 step=call('focus.step',z=round(peak,3),roi=[1900,1392,256,256])[2]
@@ -215,40 +329,29 @@ def run(variant, log):
                 tile=dict(label=label,start=start,end=time.time(),move_s=move,step_s=step,full_s=full,th0=monitor.readings[-1],blower=255)
                 tiles.append(tile)
                 record('tile',**tile)
+            where[0]='reopen'
             light(0)
             fan(0)
             reopen(call,fan,light,record,tiles[-1]['end'])
+            where[0]='drift'
             call('motion.move',**CENTRE)
             fan(255)
             light(128)
             drift=sweep('drift',fine)
             record('drift',um=(drift-peak)*1000)
+            ok=True
             return True
         finally:
             monitor.done.set()
             signal.signal(signal.SIGUSR1,signal.SIG_IGN)
-            client.sock.settimeout(4)
+            where[0]='shutdown'
+            shutdown(client,record,failed=not ok,timeout_s=timeouts['shutdown'])
+            # Counters at the end: lost_replies survives relay.off.
             try:
-                light(0)
-                fan(0)
-                report('off')
-            finally:
-                try:
-                    call('relay.off')
-                    require(not call('relay.status')[0]['on'],'relay still on')
-                except BaseException:
-                    # Interrupted reads can leave a partial frame on this socket.
-                    client.close()
-                    try:
-                        with Client('192.168.0.150', timeout=4) as rescue:
-                            rescue.claim()
-                            rescue.call('relay.off')
-                            require(not rescue.call('relay.status')[0]['on'], 'relay still on')
-                        record('relay_off_reconnected')
-                    except BaseException:
-                        print('Relay shutdown unconfirmed. Check bench power immediately.', file=sys.stderr, flush=True)
-                        raise
-                    raise
+                with Client(HOST,timeout=10) as status:
+                    record('final_status',status=status.call('system.status')[0])
+            except Exception as exc:
+                record('final_status',error=repr(exc))
 
 
 if __name__=='__main__':

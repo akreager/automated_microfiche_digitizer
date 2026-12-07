@@ -46,11 +46,23 @@ def summary(tiles, rows):
                             for k in ('move_s','step_s','full_s')})
 
 
+def relay_confirmed_off(records):
+    return any(r['kind']=='shutdown' and r['cmd']=='relay.status' and r.get('result',{}).get('on') is False
+               for r in records)
+
+
+def recoveries(records):
+    """R6: every lost-reply recovery, with the tile or phase it came in."""
+    keys=('where','line','resent','surplus_oks','ms','recovered')
+    return [{k:r.get(k) for k in keys} for r in records if r['kind']=='lost_reply']
+
+
 def collect(variant):
-    name='tl04r5'
+    name='tl04r6'
     records=[json.loads(l) for l in (HERE/f'{variant}.jsonl').read_text().splitlines()]
-    log=next(e['log'] for e in records if e['kind']=='preflight')
-    require(re.fullmatch(r'logs/serve-TL04R[45]-\d+\.log',log),'bad log')
+    preflight=next(e for e in records if e['kind']=='preflight')
+    log=preflight['log']
+    require(re.fullmatch(r'logs/serve-TL04R6-\d+\.log',log),'bad log')
     tiles=[t for t in records if t['kind']=='tile']
     evidence=HERE.parents[3]/'evidence'/HERE.name
     evidence.mkdir(exist_ok=True)
@@ -58,7 +70,7 @@ def collect(variant):
         data=subprocess.check_output(SSH+[f'tail -c +{offset+1} {ROOT}/{path}'])
         ((HERE if len(data)<=1000000 else evidence)/path.split('/')[-1]).write_bytes(data)
         return data.decode()
-    serve=fetch(log,records[1]["offset"])
+    serve=fetch(log,preflight["offset"])
     mem=fetch(f'logs/{name}-grid-mem.txt')
     labels=[label for label,_ in grid()][:len(tiles)]
     require(labels and labels==[t['label'] for t in tiles],'empty or unordered grid')
@@ -72,7 +84,14 @@ def collect(variant):
     result['possible_errors']=[l for l in serve.splitlines() if re.search(ERROR,l,re.I)]
     result['call_errors']=[e for e in records if e['kind']=='error']
     result['reopens']=[e for e in records if e['kind']=='reopen']
-    result['passed']=verdict(result) and any(e['kind']=='drift' for e in records) and records[-1].get('cmd')=='relay.status'
+    result['recoveries']=recoveries(records)
+    result['alarms']=[e for e in records if e['kind']=='alarm']
+    result['m118']=next((e['lines'] for e in records if e['kind']=='m118'),None)
+    final=next((e.get('status') for e in records if e['kind']=='final_status'),None)
+    result['lost_replies']=dict(start=preflight['status']['motion'].get('lost_replies'),
+                                end=final['motion'].get('lost_replies') if final else None)
+    result['shutdown']=[e for e in records if e['kind'] in ('shutdown','shutdown_connect')]
+    result['passed']=verdict(result) and any(e['kind']=='drift' for e in records) and relay_confirmed_off(records)
     cd=f'cd {ROOT}/captures && '
     sums=subprocess.check_output(SSH+[cd+f'sha256sum {name}-r??c??.raw'])
     (evidence/f'{variant}-pi.sha256').write_bytes(sums)
