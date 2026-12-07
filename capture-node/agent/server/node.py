@@ -71,14 +71,56 @@ class Node:
             raise
         return self.relay_status()
 
-    async def relay_off(self):
-        """Close serial first, then drop the relay. Clears homed and faults."""
-        await self.motion.disconnect("relay off")
+    async def relay_off(self, reason="relay off", keep_fault=False):
+        """Close serial first, then drop the relay. Clears homed and, unless
+        keep_fault is true, the latched fault."""
+        await self.motion.disconnect(reason, keep_fault=keep_fault)
         if self.relay.energized:
             self.relay.set(False)
             log.info("relay de-energized")
             self.emit("relay", {"on": False})
         return self.relay_status()
+
+    # ----------------------------------------------------------------- light
+
+    async def light_off(self, state="off", level=None):
+        """Turn the backlight off without the motion lock (DN-MFDIG-16 9.4).
+
+        The off line queues behind any line in flight, including a lost-reply
+        recovery, and must be acknowledged within light_off_timeout_s. A fault
+        latched meanwhile fails the queued line before it is sent, so it is
+        queued again. If it is not acknowledged in time, or the controller is
+        gone, the relay drops, which removes the light's power, and
+        LIGHT_OFF_TIMEOUT is latched.
+        """
+        loop = asyncio.get_running_loop()
+        timeout = self.config.controller.light_off_timeout_s
+        deadline = loop.time() + timeout
+        why = f"not acknowledged within {timeout:g} s"
+        while self.motion.connected:
+            remaining = deadline - loop.time()
+            if remaining <= 0:
+                break
+            try:
+                return await asyncio.wait_for(self.motion.set_output("backlight", state=state, level=level),
+                                              remaining)
+            except TimeoutError:
+                break
+            except CommandError as error:
+                if error.code in (errors.INVALID_PARAMS, errors.UNKNOWN_OUTPUT):
+                    raise
+                if error.code == errors.CONTROLLER_ERROR:
+                    why = f"rejected by the controller: {error.message}"
+                    break
+                log.warning("backlight off failed (%s: %s); sending it again", error.code, error.message)
+                await asyncio.sleep(self.config.controller.status_poll_s)
+        else:
+            why = "the controller is not connected"
+        message = f"backlight off {why}; relay dropped to cut the light's power"
+        log.error("%s", message)
+        self.motion.latch(errors.LIGHT_OFF_TIMEOUT, message)
+        await self.relay_off("light-off timeout", keep_fault=True)
+        raise CommandError(errors.LIGHT_OFF_TIMEOUT, message)
 
     # ------------------------------------------------------------- lifecycle
 

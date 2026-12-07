@@ -158,7 +158,9 @@ class MotionController:
             self._emit("homed", {"axes": sorted(self.homed)})
 
     def latch(self, code, message):
-        """Latch a fault decided outside the controller, such as LIGHT_OFF_TIMEOUT."""
+        """Latch a fault decided outside the controller, such as LIGHT_OFF_TIMEOUT.
+        It replaces any earlier fault, which stays in the log."""
+        self.fault = None
         self._latch(code, message)
 
     def _latch(self, code, message):
@@ -246,8 +248,9 @@ class MotionController:
                                "lost-reply recovery needs M118", line=line)
         log.debug("sync marker %r echoed", line)
 
-    async def disconnect(self, reason="disconnect"):
-        """Close the link deliberately (for example before the relay drops)."""
+    async def disconnect(self, reason="disconnect", keep_fault=False):
+        """Close the link deliberately (for example before the relay drops).
+        Clears the latched fault unless keep_fault is true."""
         self._closing = True
         self._epoch += 1
         self._fail_all(errors.DISCONNECTED, f"controller link closed: {reason}")
@@ -267,7 +270,8 @@ class MotionController:
         self.planned = None
         self.confirmed = None
         self._set_homed(())
-        self.fault = None
+        if not keep_fault:
+            self.fault = None
         if was_connected:
             self._emit("controller", {"connected": False, "reason": reason})
 

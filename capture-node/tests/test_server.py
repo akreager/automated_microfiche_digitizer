@@ -286,6 +286,85 @@ class MarlinServerTests(ServerContract, unittest.TestCase):
         self.assertAlmostEqual(result["z_reported"], 2.5, places=2)
         self.assertEqual(self.client.call("system.status")[0]["motion"]["lost_replies"], 1)
 
+    # ------------------------------------------ light-off cannot wait (finding 13)
+
+    def replies(self, *ids):
+        """Read until every id has replied. Returns {id: (header, monotonic time)}."""
+        got = {}
+        while set(ids) - set(got):
+            header, _ = self.client.read_message()
+            if "event" in header:
+                self.client.events.append(header)
+            elif header.get("id") in ids:
+                got[header["id"]] = (header, time.monotonic())
+        return got
+
+    def start_stalled_move(self, line):
+        """Light on, then a move whose `line` stalls; returns once it is sent."""
+        self.power_and_home()
+        self.client.call("io.backlight", state="on")
+        self.assertTrue(self.sim.case_light_on)
+        sent = self.sim.received.count(line)
+        move = self.client.send("motion.move", z=0.5)
+        while self.sim.received.count(line) == sent:
+            time.sleep(0.005)
+        return move
+
+    def test_backlight_off_behind_a_held_line_drops_the_relay(self):
+        move = self.start_stalled_move("G90")
+        self.sim.hold = True      # nothing more runs or replies: no recovery can finish
+        started = time.monotonic()
+        off = self.client.send("io.backlight", state="off")
+        got = self.replies(move, off)
+        header, at = got[off]
+        timeout = support.LIGHT_OFF_TIMEOUT_S
+        self.assertEqual(header["error"]["code"], "LIGHT_OFF_TIMEOUT")
+        # It waited for the acknowledgement, not for the motion lock, which the
+        # move would hold until its marker timed out (silence + command timeout).
+        self.assertGreaterEqual(at - started, timeout - 0.05)
+        self.assertLess(at - started, timeout + 0.4)
+        self.assertLess(timeout + 0.4, support.REPLY_SILENCE_S + 2.0)
+        self.assertEqual(got[move][0]["error"]["code"], "LIGHT_OFF_TIMEOUT")
+        status = self.client.call("system.status")[0]
+        self.assertFalse(status["relay"]["on"], "the relay was not dropped")
+        self.assertEqual(status["motion"]["fault"]["code"], "LIGHT_OFF_TIMEOUT")
+        self.assertIn("LIGHT_OFF_TIMEOUT",
+                      [e["data"].get("code") for e in self.client.events if e["event"] == "alarm"])
+        # relay.on clears it, as a relay cycle clears every fault.
+        self.sim.hold = False
+        self.client.call("relay.on")
+        self.assertIsNone(self.client.call("system.status")[0]["motion"]["fault"])
+
+    def test_backlight_off_behind_a_recovered_stall_keeps_the_relay(self):
+        self.sim.drop_ok["M400"] = 1
+        move = self.start_stalled_move("M400")
+        off = self.client.send("io.backlight", level=0)
+        got = self.replies(move, off)
+        self.assertTrue(got[off][0]["ok"], got[off][0])
+        self.assertTrue(got[move][0]["ok"], got[move][0])
+        received = self.sim.received
+        self.assertGreater(received.index("M355 S0"), received.index("M118 MFDIGSYNC1"),
+                           "the off line passed the stalled barrier")
+        self.assertFalse(self.sim.case_light_on)
+        status = self.client.call("system.status")[0]
+        self.assertTrue(status["relay"]["on"])
+        self.assertIsNone(status["motion"]["fault"])
+        self.assertEqual(len(self.lost_reply_events()), 1)
+
+    def test_backlight_off_is_sent_again_after_a_lost_move_reply(self):
+        self.sim.drop_ok["G1"] = 1
+        move = self.start_stalled_move("G1 Z0.5 F600")
+        off = self.client.send("io.backlight", state="off")
+        got = self.replies(move, off)
+        self.assertEqual(got[move][0]["error"]["code"], "LOST_REPLY")
+        # The fault failed the queued off line before it was sent; it went again.
+        self.assertTrue(got[off][0]["ok"], got[off][0])
+        self.assertEqual(self.sim.received.count("M355 S0"), 1)
+        self.assertFalse(self.sim.case_light_on)
+        status = self.client.call("system.status")[0]
+        self.assertTrue(status["relay"]["on"])
+        self.assertEqual(status["motion"]["fault"]["code"], "LOST_REPLY")
+
 
 class GrblHalServerTests(ServerContract, unittest.TestCase):
     dialect = "grblhal"
