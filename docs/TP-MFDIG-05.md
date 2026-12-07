@@ -1,6 +1,7 @@
 # TP-MFDIG-05 — Scan job and node supervision qualification
 
 **Status:** Draft, 2026-12-06. Phase A (offline) is ready to run. Phase B (HW1 bench) is an outline and gets its procedure in a dated revision before the bench run.  
+Revised 2026-12-07: JO-18 and JO-19 added (architect, after TL-MFDIG-04 R5).  
 **Paired log:** [TL-MFDIG-05](TL-MFDIG-05.md)  
 **Design:** [DN-MFDIG-16](DN-MFDIG-16.md) (job, dataset and supervision contract), [command socket](../capture-node/agent/server/README.md)
 
@@ -57,10 +58,12 @@ Offline tests use the fakes and must pass at every commit (AGENTS.md).
 | JO-15 | Transfer and acknowledgement (§8). `dataset.list`. Copy `ready/<id>/` with `rsync -a` to a temporary server root, verify `SHA256SUMS`, then `dataset.ack` with (a) the right hash, (b) a wrong hash, (c) an `incomplete/` dataset. | (a) A line in `acks.jsonl` and the dataset deleted. (b) Refused, nothing deleted. (c) Refused. No code path deletes an unacknowledged dataset. |
 | JO-16 | Pause with motors energized (§11). | The job disables the stepper idle timeout through the dialect at start (`M84 S0` on Marlin) and restores it at the end, or fails a pause that would outlast it. The Marlin text stays in `agent/motion/dialects/`. |
 | JO-17 | Config and contracts. Load the shipped configs and `offline-sim.yaml`. | New sections (calibration, supervisor, job timers, `illumination.pwm_period_us`) load and reject unknown keys. Each calibration entry has a value, source and flag. `hw1-marlin.yaml` still keeps the camera controls null, and its test passes. The server README lists the new commands, events and error codes. DN-16 notes any contract change in a dated line. |
+| JO-18 | Lost controller reply during a job: drop the `ok` of a tile's `M400`, drop an incoming `M400`, and drop the `ok` of a `G1`. | The two barrier cases recover, the job continues, no tile is missing or duplicated, and `telemetry.jsonl` records each `lost_reply`. The `G1` case latches `LOST_REPLY`, fails the job and moves the dataset to `incomplete/`. |
+| JO-19 | Supervisor light-off behind a stuck command: hold a line with no reply or keepalive, then trigger link loss, pause and a stale TH0. | Each light-off ignores the motion lock. If unacknowledged at `light_off_timeout_s`, the relay drops and `LIGHT_OFF_TIMEOUT` is latched. |
 
 ### Phase A disposition
 
-Phase A passes when JO-01 to JO-17 pass offline on one commit, with the full offline suite green. Record the commit, the test count and the run time in TL-MFDIG-05.
+Phase A passes when JO-01 to JO-19 pass offline on one commit, with the full offline suite green. Record the commit, the test count and the run time in TL-MFDIG-05.
 
 ## Phase B — HW1 bench (outline)
 

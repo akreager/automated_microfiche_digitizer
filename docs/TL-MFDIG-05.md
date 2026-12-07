@@ -36,6 +36,8 @@
 | JO-15 Transfer and ack | Not run | |
 | JO-16 Motors through pause | Not run | |
 | JO-17 Config and contracts | Not run | |
+| JO-18 Lost controller reply | Not run | |
+| JO-19 Light-off behind a stuck command | Not run | |
 
 ### Findings
 

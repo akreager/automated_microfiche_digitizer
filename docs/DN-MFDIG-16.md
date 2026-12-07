@@ -302,6 +302,8 @@ The light is on only while a job is preparing or capturing, or while a bench cli
 - after `light_idle_s` with no capture (placeholder 60 s);
 - when the latest TH0 reading is older than three report intervals.
 
+Light-off cannot wait. A light-off the node decides on, or a client asks for, does not take the motion lock and must be acknowledged within `light_off_timeout_s`. Otherwise the node drops the relay, which removes the light's power, and latches `LIGHT_OFF_TIMEOUT`. In TL-MFDIG-04 R5 a light-off waited 64 s behind an unanswered `M400` (finding 13).
+
 After a light-on, the first exposure waits `light_warmup_ms` (placeholder; LED output after switch-on is unmeasured).
 
 ### 9.5 Cutoffs
@@ -375,6 +377,7 @@ On agent start, any dataset left in `active/` moves to `incomplete/` with state 
 |---|---|---|---|---|---|
 | Server link lost | Off | Stop | On | Paused | Stays in `active/` |
 | Controller alarm, reset, timeout or position mismatch | Off if the link allows | Latched fault | On | Failed | `incomplete/` |
+| Controller reply lost (no ok and no keepalive for reply_silence_s) | On unless light-off times out | Idempotent line: resent behind a sync marker, then continues. Otherwise latched fault (LOST_REPLY) | On | Continues if recovered; otherwise failed | Unchanged if recovered; otherwise incomplete/ |
 | Serial link lost with relay on | Unpowered | None | Off | Failed | `incomplete/` |
 | Temperature sensor stale | Off, then unpowered | Stop | Off if no reading | Failed | `incomplete/` |
 | Thermal runaway or ceiling | Unpowered | None | Off | Failed | `incomplete/` |
@@ -446,3 +449,4 @@ TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mos
 - §7.3: tile counts and staging size from the measured scale.
 - §7.5: the HW1 calibration table, and a `calibration` section for the node config.
 - §15: Q5 and Q7 updated; Q9 and Q10 added.
+- §9.4 and §12, 2026-12-07: light-off cannot wait behind motion; lost-reply recovery with a sync marker (TL-MFDIG-04 finding 13).
