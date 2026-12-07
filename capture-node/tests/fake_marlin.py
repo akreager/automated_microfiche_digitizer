@@ -12,6 +12,15 @@ drop_ok and drop_in give how many more times the rule applies, delay_ok the
 seconds to hold one ok. A held ok holds every later reply too, as a stalled
 firmware or USB link would.
 
+TH0 (DN-MFDIG-16 §9.2) is HW1's chamber sensor. M155 S<n> auto-reports
+"C:<t> /0.00 @:0" every n seconds (a fraction is accepted, for scaled tests),
+from Marlin's idle loop, so reports go on while a line is held. M105 answers
+"ok C:<t> /0.00 @:0" in place of its ok. th0_model gives the reading
+(thermal_box.py: a constant, a script or the light-bed model, which follows
+the case light and the FAN0 level); th0_reports = False stops the reports,
+and a reading of None is a dead sensor. M106, M107 and M84 are accepted and,
+like every line, timestamped in timeline.
+
 Run standalone to drive an agent offline:  python3 tests/fake_marlin.py
 """
 
@@ -24,6 +33,7 @@ import time
 if __package__ in (None, ""):
     sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from fake_controller import Motion, PtyDevice  # noqa: E402
+from thermal_box import ConstantTh0  # noqa: E402
 
 
 WORD = re.compile(r"([A-Z])(-?\d+(?:\.\d+)?)")
@@ -50,9 +60,19 @@ class FakeMarlin(PtyDevice):
         self.keepalive = True     # False: no busy lines while a command blocks
         self.m118 = True          # False: M118 is an unknown command
         self.hold = False         # True: lines are queued but nothing runs or replies
+        self.th0_model = ConstantTh0(23.0)
+        self.th0_reports = True   # False: auto-reports stop; M105 still answers
+        self.report_interval = 0.0
+        self.fan_level = 0        # FAN0, the light-bed blower on HW1
+        self.stepper_timeout_s = None
+        self.steppers_disabled = 0
+        self.timeline = []        # (monotonic time, line) for every line received
+        self._next_report = None
         self._blocked_since = None
         self._last_busy = 0.0
         self._ok_due = None
+        self._ok_due_text = "ok"
+        self._ok_text = None
 
     @staticmethod
     def _take(rules, line):
@@ -62,7 +82,19 @@ class FakeMarlin(PtyDevice):
                 return True
         return False
 
+    @property
+    def light_level(self):
+        return self.case_light_brightness if self.case_light_on else 0
+
+    def th0(self):
+        return self.th0_model.temperature(time.monotonic(), self.light_level, self.fan_level)
+
+    @staticmethod
+    def temperature_text(value):
+        return f"C:{value:.2f} /0.00 @:0"
+
     def on_line(self, line):
+        self.timeline.append((time.monotonic(), line))
         if self._take(self.drop_in, line):
             return
         if line.split()[0] == "M410":
@@ -72,14 +104,26 @@ class FakeMarlin(PtyDevice):
 
     def tick(self):
         with self.coalesced() if self.coalesce_replies else nullcontext():
+            self._auto_report()
             self._run_queue()
+
+    def _auto_report(self):
+        if not self.report_interval:
+            return
+        now = time.monotonic()
+        if now < self._next_report:
+            return
+        self._next_report = now + self.report_interval
+        value = self.th0()
+        if self.th0_reports and value is not None:
+            self.write_line(self.temperature_text(value))
 
     def _run_queue(self):
         if self._ok_due is not None:
             if time.monotonic() < self._ok_due:
                 return
             self._ok_due = None
-            self.write_line("ok")
+            self.write_line(self._ok_due_text)
         while self.queue and not self.hold:
             line = self.queue[0]
             if not self.execute(line):
@@ -97,13 +141,15 @@ class FakeMarlin(PtyDevice):
 
     def _finish(self, line):
         """Send a completed line's ok. False while the ok is held back."""
+        text, self._ok_text = self._ok_text or "ok", None
         if line in self.silent or self._take(self.drop_ok, line):
             return True
         for key in (line, line.split()[0]):
             if key in self.delay_ok:
                 self._ok_due = time.monotonic() + self.delay_ok.pop(key)
+                self._ok_due_text = text
                 return False
-        self.write_line("ok")
+        self.write_line(text)
         return True
 
     def report(self):
@@ -155,11 +201,33 @@ class FakeMarlin(PtyDevice):
             self.write_line("echo:Case light: " + (str(self.case_light_brightness) if self.case_light_on else "OFF"))
         elif command == "M118" and self.m118:
             self.write_line(self.m118_text(line[len(command):].strip()))
+        elif command == "M155":
+            words = self.words(line)
+            self.report_interval = float(words.get("S", 0) or 0)
+            self._next_report = time.monotonic() + self.report_interval
+        elif command == "M105":
+            # Marlin prints the temperatures on the ok line itself.
+            value = self.th0()
+            self._ok_text = "ok" if value is None else "ok " + self.temperature_text(value)
+        elif command in ("M106", "M107"):
+            words = self.words(line)
+            if int(float(words.get("P", 0) or 0)) == 0:
+                self.fan_level = 0 if command == "M107" else min(int(float(words.get("S", 255) or 0)), 255)
+        elif command == "M84":
+            words = self.words(line)
+            if "S" in words:
+                self.stepper_timeout_s = float(words["S"] or 0)
+            else:
+                self.steppers_disabled += 1
         elif command in ("G21", "M410"):
             pass
         else:
             self.write_line(f'echo:Unknown command: "{line}"')
         return True
+
+    @staticmethod
+    def words(line):
+        return {word[0]: word[1:] for word in line.split()[1:]}
 
     @staticmethod
     def m118_text(text):
@@ -180,6 +248,7 @@ class FakeMarlin(PtyDevice):
     def reset(self):
         self.queue.clear()
         self.motion.quickstop()
+        self.report_interval = 0.0
         self.write_line("start")
 
 
