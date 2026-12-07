@@ -158,7 +158,7 @@ A focus sweep at a point is two-stage: a coarse sweep over `window_mm` centred o
 - Plane residuals reach 113 µm in a twist, with diagonally opposite corners on the same side, so `plane` fails.
 - A bilinear surface through the four corners predicts the centre within 45 µm cold and 72 µm warm. That is inside the tolerance, but it is one check. A 3 × 3 grid halves the cell size; the planned TP-MFDIG-05 will test it with extra sweeps between nodes.
 
-**When to map.** Focus rose about 0.11 mm between the first, cold sweep and the warm ones, partly from warming and partly across a restart and home; R2 could not separate the two. Once warm, focus moved at most 34 µm over 10 minutes, and two re-homes moved it 9 and 12 µm. The node therefore maps in `preparing`, after a warm-up with the light and blower on, ending when TH0 rises less than 0.2 °C a minute or after `warmup_max_s` (placeholders; R2 settled near 35 °C at P128). Whether one map can serve a whole session, as the operator suggested for Q5, depends on whether the surface comes from the machine or from each fiche (Q9).
+**When to map.** Focus rose about 0.11 mm between the first, cold sweep and the warm ones, partly from warming and partly across a restart and home; R2 could not separate the two. Once warm, focus moved at most 34 µm over 10 minutes, and two re-homes moved it 9 and 12 µm. The node therefore maps in `preparing`, after a warm-up with the light and blower on, ending when TH0 has stayed within `settle_band_c` (placeholder 0.3 °C) of the setpoint for `settle_s` (placeholder 300 s), or after `warmup_max_s` (placeholders; §9.3). The hold time allows for parts that warm more slowly than the light bed. Whether one map can serve a whole session, as the operator suggested for Q5, depends on whether the surface comes from the machine or from each fiche (Q9).
 
 **Cost.** A two-stage sweep is about 34 `focus.step`s of about 1 s each, so a 3 × 3 map takes about 5 minutes. At 3.5 s per tile, the 351 tiles of the HW1 frame area take about 20 minutes. `per_tile`, even with a 7-step sweep, would add about 40 minutes.
 
@@ -282,16 +282,19 @@ The supervisor runs whenever the relay is on, whether or not a job runs and whet
 - Parsing stays in the Marlin dialect, which gains a temperature line kind. A line arriving during a command must not be taken as that command's reply.
 - HW2 has no equivalent yet under grblHAL (Q4).
 
-### 9.3 Blower curve
+### 9.3 Blower control: TH0 setpoint
 
-The blower level is the larger of:
+While the light is on, the node holds TH0 at `setpoint_c` (placeholder 40.0 °C) by setting the blower. More blower cools, so the control is inverted: the level rises when TH0 is above the setpoint.
 
-- a piecewise-linear curve of TH0 in config, with hysteresis; placeholder points: off below 28 °C, a configured minimum running level at 28 °C, 255 at 35 °C;
-- a light-on floor while the light is on; placeholder 255 at level 128 and above.
+- **Controller:** proportional plus integral on the TH0 error, evaluated at each report (`M155 S2`). Gains `kp` (placeholder 30 levels per °C) and `ti_s` (placeholder 180 s). The integral stops accumulating while the output is at a limit (anti-windup), and starts from `min_level` when the light comes on.
+- **Limits while the light is on:** never below `min_level` (the minimum running level, plus a `kick_level` for `kick_ms` when starting from off; Q3) and never above 255. The blower is never off while the light is on.
+- **High override:** at or above `setpoint_c + override_c` (placeholder 3 °C) the level is 255 regardless of the controller. The §9.5 cutoffs are unchanged.
+- **Light off:** the controller stops. The blower runs at 255 until TH0 is below `cool_off_c` (placeholder 30 °C), then stops (Q2).
+- **Sends:** `M106 P0 S<level>` only when the level changes by at least `deadband_levels` (placeholder 8) or reaches a limit, and at most once every 2 s.
+- **The setpoint must be reachable:** above the TH0 that full blower reaches at the working light level (37.7 °C at P128 in TL-MFDIG-03 R2), or the blower saturates at 255 and the box drifts as before. The node reports `saturated` in its `thermal` event when the output has been at 255 for more than `ti_s`.
+- **Telemetry:** each `thermal` event carries TH0, setpoint, error, level, and whether the output is at a limit.
 
-The floor exists because the curve lags: in R2, 75 s of light at 50 % with the blower off raised TH0 from 24.0 to 34.2 °C. At 50 % with the blower at 255, TH0 settled near 37.7 °C; with it off, TH0 reached 48.9 °C in 6.5 minutes and was still rising 2.3 °C a minute.
-
-The node sends `M106 P0 S<level>` only when the level changes, at most once every 2 s. The minimum running level and any start kick need measuring on the blower (Q3).
+Allen chose setpoint control on 2026-12-07 instead of the curve proposed here earlier (§16). All values are placeholders until the bench check in TL-MFDIG-05 R1.
 
 ### 9.4 Light rules
 
@@ -409,7 +412,7 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 |---|---|---|
 | Q1 | Channel: the socket's `job.*` group, or the node polling a server HTTP API? | Socket (§5). |
 | Q2 | On server-link loss, the operator wrote "turn it off": this note reads that as the light. Should the blower also stop at once? | Light off at once; blower follows its curve until cool (§9.5). |
-| Q3 | Thresholds: report interval, blower curve points, minimum running level, light-on floor, link timeout, light idle and warm-up times, max pause. | Placeholders here; measure on HW1. |
+| Q3 | Thresholds: report interval, blower curve points, minimum running level, light-on floor, link timeout, light idle and warm-up times, max pause. | Placeholders here; measure on HW1. Blower minimum, kick and setpoint gains in TL-MFDIG-05 R1. |
 | Q4 | HW2 temperature source under grblHAL. | Decide with the HW2 backlight and controller I/O map. |
 | Q5 | Default focus mode. | Allen approved `map` on 2026-12-06 (§16) for use on a 3 × 3 grid, after warm-up (§6.4). TL-MFDIG-03 R2 ruled out `fixed` and `plane`. |
 | Q6 | Thermal hold: pause and resume automatically below a lower threshold instead of only cutting off at 55 °C? | Not in v1. The light-on floor should keep TH0 near 38 °C at 50 %. |
@@ -439,6 +442,8 @@ Allen Kreager — 2026-12-06, Q5
 
 Session reuse remains open (Q9).
 
+**Q3 / blower control, 2026-12-07:** Allen chose to hold TH0 at a setpoint instead of the blower curve.
+
 ## 17. Changes after TL-MFDIG-03 R2, 2026-12-06
 
 TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mosaic on HW1. This revision folds its results in:
@@ -450,3 +455,4 @@ TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mos
 - §7.5: the HW1 calibration table, and a `calibration` section for the node config.
 - §15: Q5 and Q7 updated; Q9 and Q10 added.
 - §9.4 and §12, 2026-12-07: light-off cannot wait behind motion; lost-reply recovery with a sync marker (TL-MFDIG-04 finding 13).
+- §9.3 and §6.4, 2026-12-07: setpoint blower control replaces the curve and the light-on floor; warm-up ends on a held setpoint (Allen's decision, §16).

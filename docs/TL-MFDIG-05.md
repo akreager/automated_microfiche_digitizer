@@ -26,7 +26,7 @@
 | JO-05 Warm-up | Not run | |
 | JO-06 Pause and resume | Not run | |
 | JO-07 Server link loss | Not run | |
-| JO-08 Blower curve | Not run | |
+| JO-08 Setpoint control | Not run | |
 | JO-09 Light rules | Not run | |
 | JO-10 Stale TH0 | Not run | |
 | JO-11 Runaway | Not run | |
@@ -38,6 +38,7 @@
 | JO-17 Config and contracts | Not run | |
 | JO-18 Lost controller reply | Not run | |
 | JO-19 Light-off behind a stuck command | Not run | |
+| JO-20 Blower start from off | Not run | |
 
 ### Findings
 
@@ -46,3 +47,7 @@ None yet.
 ## Phase B — HW1 bench
 
 Not started. The procedure is pending a dated revision of TP-MFDIG-05.
+
+## HW1, run R1 (Phase B, early): blower and setpoint
+
+Not started.
