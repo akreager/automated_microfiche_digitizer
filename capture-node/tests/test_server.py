@@ -265,6 +265,28 @@ class MarlinServerTests(ServerContract, unittest.TestCase):
         self.assertEqual(self.sim.received, before, "a refused level reached the controller")
 
 
+    def lost_reply_events(self):
+        return [event for event in self.client.events
+                if event["event"] == "controller" and event["data"].get("kind") == "lost_reply"]
+
+    def test_focus_step_exposes_only_after_a_recovered_barrier(self):
+        # TL-MFDIG-04 finding 13: no exposure while a barrier is unresolved.
+        self.power_and_home()
+        self.client.call("motion.move", z=2.0)
+        self.sim.drop_ok["M400"] = 1
+        result, _ = self.client.call("focus.step", z=2.5, settle_ms=50, discard_frames=1)
+        timing = result["timing"]
+        [event] = self.lost_reply_events()
+        self.assertEqual((event["data"]["line"], event["data"]["recovered"]), ("M400", True))
+        self.assertGreaterEqual(timing["move_ms"], support.REPLY_SILENCE_S * 1000)
+        self.assertGreater(timing["t_exposure_start"], timing["t_settle_end"])
+        self.assertGreaterEqual(timing["t_settle_end"], timing["t_motion_complete"] + 0.049)
+        # The event is sent when recovery ends; exposure began a settle later.
+        self.assertGreaterEqual(timing["t_exposure_start"], event["t"] + 0.045)
+        self.assertAlmostEqual(result["z_reported"], 2.5, places=2)
+        self.assertEqual(self.client.call("system.status")[0]["motion"]["lost_replies"], 1)
+
+
 class GrblHalServerTests(ServerContract, unittest.TestCase):
     dialect = "grblhal"
 

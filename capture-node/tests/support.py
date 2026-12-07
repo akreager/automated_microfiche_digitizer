@@ -1,6 +1,7 @@
 """Shared fixtures: test config, simulators and an in-thread command server."""
 
 import asyncio
+import dataclasses
 from pathlib import Path
 import sys
 import threading
@@ -26,6 +27,13 @@ OUTPUTS = {
 # What io.backlight on sends with OUTPUTS.
 BACKLIGHT_ON = {"marlin": ["M355 S1 P128"], "grblhal": ["M64 P0"]}
 PEAK_Z = 5.0
+# HW1's reply timing scaled by 1/10, so lost-reply tests run quickly with the
+# same ratios: Marlin's 2 s keepalive, reply_silence_s 5 s, light_off_timeout_s
+# 10 s. The loader's floors are for real Marlin, so config() sets the scaled
+# values after validation.
+KEEPALIVE_S = 0.2
+REPLY_SILENCE_S = 0.5
+LIGHT_OFF_TIMEOUT_S = 1.0
 
 
 def config(dialect, port, staging_dir="/tmp", **sections):
@@ -50,10 +58,15 @@ def config(dialect, port, staging_dir="/tmp", **sections):
     }
     for name, values in sections.items():
         data[name] = {**data.get(name, {}), **values}
-    return nodeconfig.from_dict(data)
+    loaded = nodeconfig.from_dict(data)
+    timing = {"reply_silence_s": REPLY_SILENCE_S, "light_off_timeout_s": LIGHT_OFF_TIMEOUT_S}
+    timing = {key: value for key, value in timing.items() if key not in sections.get("controller", {})}
+    return dataclasses.replace(loaded, controller=dataclasses.replace(loaded.controller, **timing))
 
 
 def simulator(dialect, **options):
+    if dialect == "marlin":
+        options.setdefault("keepalive_s", KEEPALIVE_S)
     device = (FakeMarlin if dialect == "marlin" else FakeGrblHal)(**options)
     device.start()
     return device

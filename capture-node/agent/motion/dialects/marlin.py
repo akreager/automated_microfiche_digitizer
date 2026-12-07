@@ -12,6 +12,14 @@ from .base import Dialect, Kind, Status, fmt
 
 _POSITION = re.compile(r"\b([XYZ]):\s*(-?\d+(?:\.\d+)?)")
 
+# Lost-reply recovery (TL-MFDIG-04 finding 13). M118 prints its text in queue
+# order, so its echo proves every earlier line has run.
+SYNC_PREFIX = "MFDIGSYNC"
+# Safe to run twice: barriers, reports and mode lines, sent bare.
+_IDEMPOTENT_BARE = frozenset(("M400", "M114", "M105", "M115", "G90"))
+# Outputs and report intervals, with any arguments.
+_IDEMPOTENT_ANY = frozenset(("M355", "M106", "M107", "M155"))
+
 
 class MarlinDialect(Dialect):
     name = "marlin"
@@ -83,3 +91,15 @@ class MarlinDialect(Dialect):
             if line.startswith("FIRMWARE_NAME:"):
                 return line.split(" SOURCE_CODE_URL", 1)[0][len("FIRMWARE_NAME:"):].strip()
         return None
+
+    def sync_marker(self, n):
+        text = f"{SYNC_PREFIX}{n}"
+        return f"M118 {text}", text
+
+    def idempotent(self, line):
+        words = line.split()
+        if not words:
+            return False
+        if len(words) == 1 and words[0] in _IDEMPOTENT_BARE:
+            return True
+        return words[0] in _IDEMPOTENT_ANY

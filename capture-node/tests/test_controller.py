@@ -11,6 +11,7 @@ import support
 from agent import clock, errors
 from agent.errors import CommandError
 from agent.motion.controller import MotionController
+from fake_marlin import FakeMarlin
 
 
 class ControllerContract:
@@ -152,24 +153,171 @@ class ControllerContract:
 class MarlinControllerTests(ControllerContract, unittest.IsolatedAsyncioTestCase):
     dialect = "marlin"
 
-    def sim_options(self):
-        return {"keepalive_s": 0.2}
+    def lost_replies(self):
+        return [data for name, data in self.events if name == "controller" and data.get("kind") == "lost_reply"]
 
     async def test_busy_keepalive_extends_timeout(self):
         await self.motion.home()
         # command_timeout_s is 2 s; a 3 s move survives on keepalives alone.
+        # Scaled from HW1 (support.py), this is a 30 s M400 with 2 s keepalives
+        # and 5 s reply_silence_s: no recovery may run.
         self.sim.motion.time_scale = 6.0
         position, _ = await self.motion.move({"z": 5.0})
         self.assertAlmostEqual(position["z"], 5.0, places=2)
         self.assertIsNone(self.motion.fault)
+        self.assertEqual((self.motion.lost_replies, self.lost_replies()), (0, []))
+        self.assertEqual(self.sim.received.count("M400"), 2, "home's barrier and the move's, never resent")
 
-    async def test_silence_times_out_and_latches(self):
+    async def test_line_never_answered_latches_lost_reply(self):
+        # Neither the line nor its resend is answered, but the marker is: the
+        # controller is alive, and the line's outcome is unknown.
         await self.motion.home()
         self.sim.silent.add("M114")
         with self.assertRaises(CommandError) as caught:
             await self.motion.position()
+        self.assertEqual(caught.exception.code, errors.LOST_REPLY)
+        self.assertEqual(self.motion.fault["code"], errors.LOST_REPLY)
+        self.assertEqual(self.motion.homed, set())
+        [event] = self.lost_replies()
+        self.assertEqual((event["line"], event["resent"], event["recovered"]), ("M114", True, False))
+
+    # ---------------------------------------- lost replies (TL-MFDIG-04 finding 13)
+
+    async def test_connect_proves_the_sync_marker(self):
+        self.assertIn("M118 MFDIGSYNC0", self.sim.received)
+        self.assertLess(self.sim.received.index("M118 MFDIGSYNC0"), self.sim.received.index("M115"))
+
+    async def test_connect_fails_without_m118(self):
+        sim = FakeMarlin(keepalive_s=support.KEEPALIVE_S)
+        sim.m118 = False
+        sim.start()
+        self.addCleanup(sim.close)
+        motion = MotionController(support.config("marlin", sim.path))
+        with self.assertRaises(CommandError) as caught:
+            await motion.connect()
+        self.assertEqual(caught.exception.code, errors.CONTROLLER_ERROR)
+        self.assertIn("M118", caught.exception.message)
+        self.assertFalse(motion.connected)
+        self.assertNotIn("M115", sim.received, "connect went on after the failed marker check")
+
+    async def test_dropped_barrier_ok_is_recovered(self):
+        await self.motion.home()
+        self.sim.drop_ok["M400"] = 1
+        position, _ = await self.motion.move({"z": 0.5})  # 0.05 s: no keepalive before the drop
+        self.assertAlmostEqual(position["z"], 0.5, places=2)
+        self.assertIsNone(self.motion.fault)
+        [event] = self.lost_replies()
+        self.assertEqual((event["line"], event["resent"], event["surplus_oks"], event["recovered"]),
+                         ("M400", True, 0, True))
+        # Silence, then one round trip for the resend and the marker.
+        self.assertGreaterEqual(event["ms"], support.REPLY_SILENCE_S * 1000)
+        self.assertLess(event["ms"], (support.REPLY_SILENCE_S + 0.25) * 1000)
+        self.assertEqual(self.motion.lost_replies, 1)
+        self.assertIn("M118 MFDIGSYNC1", self.sim.received)
+        # The next command gets its own reply.
+        result = await self.motion.set_output("backlight", "on")
+        self.assertEqual(result["reply"], ["echo:Case light: 128"])
+        self.assertEqual(self.motion.snapshot()["lost_replies"], 1)
+
+    async def test_dropped_barrier_line_is_resent_and_waits_for_the_move(self):
+        await self.motion.home()
+        self.sim.drop_in["M400"] = 1
+        started = time.monotonic()
+        position, _ = await self.motion.move({"z": 15.0})  # 1.5 s, longer than the silence
+        self.assertGreaterEqual(time.monotonic() - started, 1.45)
+        self.assertFalse(self.sim.motion.busy(), "the resent barrier returned before the move finished")
+        self.assertAlmostEqual(position["z"], 15.0, places=2)
+        self.assertIsNone(self.motion.fault)
+        [event] = self.lost_replies()
+        self.assertEqual((event["resent"], event["surplus_oks"], event["recovered"]), (True, 0, True))
+        self.assertGreater(event["ms"], 1450)
+
+    async def test_delayed_barrier_ok_is_discarded_as_surplus(self):
+        await self.motion.home()
+        self.sim.delay_ok["M400"] = 0.6  # 6 s on HW1: past the silence, before the outer limit
+        with self.assertLogs("mfdig.motion", "INFO") as logs:
+            position, _ = await self.motion.move({"z": 0.5})
+            # Had the surplus ok been taken as M114's reply, there would be no position.
+            confirmed = await self.motion.position()
+        self.assertAlmostEqual(position["z"], 0.5, places=2)
+        self.assertAlmostEqual(confirmed["z"], 0.5, places=2)
+        [event] = self.lost_replies()
+        self.assertEqual((event["resent"], event["surplus_oks"], event["recovered"]), (True, 1, True))
+        self.assertTrue([line for line in logs.output if "lost reply recovered" in line and "1 surplus" in line])
+        self.assertFalse([line for line in logs.output if "unexpected ok" in line])
+        self.assertEqual(self.motion._extra_oks, 0)
+
+    async def test_dropped_position_ok_uses_the_resend(self):
+        self.sim.drop_ok["M114"] = 1
+        task = asyncio.create_task(self.motion.raw_status())
+        while "M114" not in self.sim.received:
+            await asyncio.sleep(0.01)
+        await asyncio.sleep(0.1)                  # the first report is out
+        self.sim.motion.position["z"] = 3.0       # only the resend reports this
+        status = await task
+        self.assertEqual(status["position"]["z"], 3.0)
+        self.assertEqual(self.sim.received.count("M114"), 2)
+        [event] = self.lost_replies()
+        self.assertEqual((event["line"], event["resent"], event["recovered"]), ("M114", True, True))
+
+    async def test_dropped_move_ok_latches_lost_reply(self):
+        await self.motion.home()
+        self.sim.drop_ok["G1"] = 1
+        with self.assertRaises(CommandError) as caught:
+            await self.motion.move({"z": 1.0})
+        self.assertEqual(caught.exception.code, errors.LOST_REPLY)
+        self.assertEqual(self.motion.fault["code"], errors.LOST_REPLY)
+        self.assertEqual(self.motion.homed, set())
+        self.assertEqual(self.sim.received.count("G1 Z1 F600"), 1, "a move was resent")
+        self.assertIn("M118 MFDIGSYNC1", self.sim.received)
+        [event] = self.lost_replies()
+        self.assertEqual((event["line"], event["resent"], event["surplus_oks"], event["recovered"]),
+                         ("G1 Z1 F600", False, 0, False))
+        # Motion is refused until motion.home.
+        sent = len(self.sim.received)
+        with self.assertRaises(CommandError) as caught:
+            await self.motion.move({"z": 2.0})
+        self.assertIn(caught.exception.code, (errors.FAULTED, errors.NOT_HOMED))
+        self.assertEqual(len(self.sim.received), sent)
+        await self.motion.home()
+        self.assertIsNone(self.motion.fault)
+        position, _ = await self.motion.move({"z": 2.0})
+        self.assertAlmostEqual(position["z"], 2.0, places=2)
+
+    async def test_stop_during_recovery_keeps_replies_aligned(self):
+        await self.motion.home()
+        self.sim.drop_in["M400"] = 1
+        task = asyncio.create_task(self.motion.move({"z": 15.0}))  # 1.5 s
+        while "M118 MFDIGSYNC1" not in self.sim.received:
+            await asyncio.sleep(0.01)
+        await self.motion.stop()
+        with self.assertRaises(CommandError) as caught:
+            await task
+        self.assertEqual(caught.exception.code, errors.STOPPED)
+        [event] = self.lost_replies()
+        self.assertTrue(event["recovered"])
+        # The stop's ok comes after the marker's and is not taken for the next reply.
+        started = time.monotonic()
+        status = await self.motion.raw_status()
+        self.assertLess(time.monotonic() - started, self.config.controller.command_timeout_s / 4)
+        self.assertLess(status["position"]["z"], 15.0)
+        self.assertEqual(self.motion._extra_oks, 0)
+        self.assertIsNone(self.motion.fault)
+
+    async def test_unanswered_marker_latches_timeout(self):
+        self.sim.drop_ok["M114"] = 1
+        self.sim.drop_in["M118"] = 10
+        started = time.monotonic()
+        with self.assertRaises(CommandError) as caught:
+            await self.motion.raw_status()
+        elapsed = time.monotonic() - started
         self.assertEqual(caught.exception.code, errors.TIMEOUT)
         self.assertEqual(self.motion.fault["code"], errors.TIMEOUT)
+        limit = support.REPLY_SILENCE_S + self.config.controller.command_timeout_s
+        self.assertGreaterEqual(elapsed, limit - 0.05)
+        self.assertLess(elapsed, limit + 0.5)
+        [event] = self.lost_replies()
+        self.assertFalse(event["recovered"])
 
     async def test_unexpected_reset_latches(self):
         await self.motion.home()

@@ -60,6 +60,19 @@ class MarlinDialectTests(unittest.TestCase):
         self.assertIsNone(self.d.set_output("fan", "on", outputs))
         self.assertIsNone(self.d.set_output_level("fan", 1, outputs))
 
+    def test_lost_reply_recovery_lines(self):
+        self.assertEqual(self.d.sync_marker(0), ("M118 MFDIGSYNC0", "MFDIGSYNC0"))
+        self.assertEqual(self.d.sync_marker(12), ("M118 MFDIGSYNC12", "MFDIGSYNC12"))
+        self.assertIs(self.d.classify("MFDIGSYNC12")[0], Kind.INFO)
+        for line in ("M400", "M114", "M105", "M115", "G90", "M355 S0", "M355 S1 P128", "M106 P0 S255",
+                     "M107 P0", "M107", "M155 S2"):
+            with self.subTest(line=line):
+                self.assertTrue(self.d.idempotent(line))
+        for line in ("G1 Z39.116 F180", "G0 X1", "G28", "G28 Z", "G92 Z0", "M84", "G91", "G21",
+                     "M118 MFDIGSYNC1", "M410", "M400 S1", "M1144", ""):
+            with self.subTest(line=line):
+                self.assertFalse(self.d.idempotent(line))
+
 
 class GrblHalDialectTests(unittest.TestCase):
     def setUp(self):
@@ -106,6 +119,10 @@ class GrblHalDialectTests(unittest.TestCase):
 
     def test_identity(self):
         self.assertEqual(self.d.parse_identity(["[VER:1.1f.20250101:]", "[OPT:V,35,1024]"]), "grblHAL 1.1f.20250101")
+
+    def test_no_lost_reply_recovery(self):
+        self.assertIsNone(self.d.sync_marker(1))
+        self.assertFalse(self.d.idempotent("G4 P0"))
 
 
 if __name__ == "__main__":

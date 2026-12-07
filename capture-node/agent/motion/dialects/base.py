@@ -105,6 +105,17 @@ class Dialect(ABC):
     def identify(self):
         """A line whose reply names the firmware."""
 
+    def sync_marker(self, n):
+        """(line, echo) for marker n: a line the firmware runs in order and
+        answers with exactly echo before its ok. None when the dialect has no
+        lost-reply recovery; the controller then keeps its plain timeouts."""
+        return None
+
+    def idempotent(self, line):
+        """True when running the line twice has the same effect as once, so a
+        line whose reply was lost may be resent."""
+        return False
+
     def parse_identity(self, lines):
         return " ".join(lines) or None
 

@@ -11,6 +11,11 @@ Rules carried from AGENTS.md and DN-MFDIG-11:
 - Alarm, reset, disconnect, timeout or a position mismatch latches a fault.
   Motion is refused until the operator homes again or cycles the relay. The
   node never unlocks, resumes or rehomes by itself.
+- A reply can be lost on the link (TL-MFDIG-04 finding 13). When a line gets
+  no ok and no keepalive for reply_silence_s, the controller resynchronises
+  behind a sync marker that the firmware echoes in order. An idempotent line
+  is resent first and resolved by the resend's reply; any other line latches
+  LOST_REPLY, because its outcome is unknown.
 """
 
 import asyncio
@@ -43,6 +48,8 @@ class _Tx:
         self.answered = False   # the controller sent this line's final reply
         self.deadline = None
         self.cap = None
+        self.sent = None        # loop time the line was written
+        self.heard = None       # loop time of the last keepalive for it (or the write)
 
     def resolve(self):
         if not self.future.done():
@@ -51,6 +58,42 @@ class _Tx:
     def fail(self, code, message):
         if not self.future.done():
             self.future.set_exception(CommandError(code, message, line=self.line))
+
+
+class _Recovery:
+    """Replies read while a sync marker is outstanding.
+
+    Each ok before the marker's echo closes one reply: the lines and any
+    error since the previous ok. The serial protocol is first in, first out,
+    so those replies belong to the stalled line, its resend and any stop
+    issued while it was in flight, in that order.
+    """
+
+    def __init__(self, echo, deadline, cap):
+        self.echo = echo
+        self.deadline = deadline
+        self.cap = cap
+        self.replies = []
+        self.marker_seen = False
+        self.done = asyncio.get_running_loop().create_future()
+        self._lines = []
+        self._error = None
+
+    def on_line(self, kind, detail, line):
+        if kind is Kind.OK:
+            if self.marker_seen:
+                self.done.set_result(None)
+            else:
+                self.replies.append((self._lines, self._error))
+                self._lines, self._error = [], None
+        elif self.marker_seen:
+            pass        # for example a temperature report between the echo and its ok
+        elif kind is Kind.INFO and line == self.echo:
+            self.marker_seen = True
+        elif kind is Kind.ERROR:
+            self._error = detail
+        elif kind is Kind.INFO:
+            self._lines.append(line)
 
 
 class MotionController:
@@ -84,6 +127,10 @@ class MotionController:
         self._booting = False
         self._closing = False
         self._expect_reset = False
+        self._recoverable = self.dialect.sync_marker(0) is not None
+        self._recovery = None
+        self._sync_n = 0
+        self.lost_replies = 0   # recoveries run since the agent started
 
     # ----------------------------------------------------------------- state
 
@@ -102,12 +149,17 @@ class MotionController:
             "planned": self.planned,
             "confirmed": self.confirmed,
             "moving": self.moving,
+            "lost_replies": self.lost_replies,
         }
 
     def _set_homed(self, axes):
         if set(axes) != self.homed:
             self.homed = set(axes)
             self._emit("homed", {"axes": sorted(self.homed)})
+
+    def latch(self, code, message):
+        """Latch a fault decided outside the controller, such as LIGHT_OFF_TIMEOUT."""
+        self._latch(code, message)
 
     def _latch(self, code, message):
         """Record a fault, distrust position and abort everything in flight."""
@@ -161,6 +213,7 @@ class MotionController:
             self._booting = False
             for line in self.dialect.init_sequence():
                 await self._send(line)
+            await self._check_sync_marker()
             self.firmware = self.dialect.parse_identity(await self._send(self.dialect.identify()))
         except BaseException:
             await self.disconnect("connect failed")
@@ -171,6 +224,27 @@ class MotionController:
         self._set_homed(())
         log.info("controller connected: %s (%s)", self.firmware, self.dialect.name)
         self._emit("controller", {"connected": True, "firmware": self.firmware})
+
+    async def _check_sync_marker(self):
+        """Prove at connect that the firmware echoes the recovery marker."""
+        self._sync_n = 0
+        marker = self.dialect.sync_marker(0)
+        if marker is None:
+            return
+        line, echo = marker
+        try:
+            lines = await self._send(line)
+        except CommandError as error:
+            if error.code != errors.CONTROLLER_ERROR:
+                raise
+            lines, detail = (), error.message
+        else:
+            detail = "no echo before its ok"
+        if echo not in lines:
+            raise CommandError(errors.CONTROLLER_ERROR,
+                               f"the controller did not answer {line!r} with {echo!r} ({detail}); "
+                               "lost-reply recovery needs M118", line=line)
+        log.debug("sync marker %r echoed", line)
 
     async def disconnect(self, reason="disconnect"):
         """Close the link deliberately (for example before the relay drops)."""
@@ -214,6 +288,18 @@ class MotionController:
         if self._booting:
             return
         kind, detail = self.dialect.classify(line)
+        recovery = self._recovery
+        if recovery is not None and not recovery.done.done() and kind not in (Kind.ALARM, Kind.RESET):
+            if kind is Kind.BUSY:
+                now = asyncio.get_running_loop().time()
+                recovery.deadline = min(max(recovery.deadline, now + self.cfg.command_timeout_s), recovery.cap)
+            else:
+                recovery.on_line(kind, detail, line)
+                if recovery.done.done() and self._current is not None:
+                    # The marker's ok ends the stalled line's replies. A later ok,
+                    # such as a stop's, is not part of it.
+                    self._current.answered = True
+            return
         tx = self._current
         if tx is not None and tx.answered:
             # The write loop clears _current only when it next runs. A line
@@ -252,8 +338,9 @@ class MotionController:
                 self._latch(errors.FAULTED, f"controller reset unexpectedly: {detail}")
         elif kind is Kind.BUSY:
             if tx is not None and tx.deadline is not None:
-                loop = asyncio.get_running_loop()
-                tx.deadline = min(max(tx.deadline, loop.time() + self.cfg.command_timeout_s), tx.cap)
+                now = asyncio.get_running_loop().time()
+                tx.heard = now
+                tx.deadline = min(max(tx.deadline, now + self.cfg.command_timeout_s), tx.cap)
         elif kind is Kind.STATUS:
             waiters, self._status_waiters = self._status_waiters, []
             for waiter in waiters:
@@ -284,19 +371,93 @@ class MotionController:
                 log.debug("TX %s", tx.line)
                 self._link.write((tx.line + "\n").encode("ascii"))
                 start = loop.time()
+                tx.sent = tx.heard = start
                 tx.deadline = start + tx.timeout
                 tx.cap = start + max(tx.timeout, self.cfg.home_timeout_s)
                 while not tx.future.done():
-                    remaining = tx.deadline - loop.time()
-                    if remaining <= 0:
+                    now = loop.time()
+                    if now >= tx.deadline:
                         self._latch(errors.TIMEOUT,
                                     f"no reply to {tx.line!r} within {tx.timeout:g} s; outcome unknown")
                         break
-                    await asyncio.wait({tx.future}, timeout=remaining)
+                    wake = tx.deadline
+                    if self._recoverable:
+                        silent_until = tx.heard + self.cfg.reply_silence_s
+                        if now >= silent_until:
+                            await self._recover(tx)
+                            break
+                        wake = min(wake, silent_until)
+                    await asyncio.wait({tx.future}, timeout=wake - now)
             except (OSError, serial.SerialException) as error:
                 self._on_lost(f"serial write failed: {error}")
             finally:
                 self._current = None
+
+    async def _recover(self, tx):
+        """Resynchronise after a lost reply (TL-MFDIG-04 finding 13).
+
+        Resend the line if it is idempotent, then send a sync marker. When the
+        marker's echo and ok arrive, every earlier line has run: resolve the
+        line with the resend's reply, or latch LOST_REPLY. No echo within
+        command_timeout_s (extended by keepalives) latches TIMEOUT.
+        """
+        loop = asyncio.get_running_loop()
+        self.lost_replies += 1
+        self._sync_n += 1
+        marker, echo = self.dialect.sync_marker(self._sync_n)
+        resend = self.dialect.idempotent(tx.line)
+        start = loop.time()
+        log.warning("no reply or keepalive to %r for %.1f s; %s", tx.line, start - tx.heard,
+                    f"resending it, then {marker!r}" if resend else f"sending {marker!r} without a resend")
+        recovery = _Recovery(echo, start + self.cfg.command_timeout_s,
+                             start + max(tx.timeout, self.cfg.home_timeout_s))
+        # Stops sent while the line was in flight are acknowledged before the marker.
+        stop_oks = self._extra_oks
+        self._recovery = recovery
+        try:
+            for line in ([tx.line] if resend else []) + [marker]:
+                log.debug("TX %s", line)
+                self._link.write((line + "\n").encode("ascii"))
+            while not recovery.done.done():
+                if tx.future.done():
+                    return      # an alarm, reset or disconnect latched meanwhile
+                remaining = recovery.deadline - loop.time()
+                if remaining <= 0:
+                    break
+                await asyncio.wait({recovery.done, tx.future}, timeout=remaining,
+                                   return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            self._recovery = None
+        replies = recovery.replies
+        stop_oks = min(stop_oks, len(replies))
+        if stop_oks:
+            self._extra_oks -= stop_oks
+            if not self._extra_oks:
+                self._extra_ok_event.set()
+        own = len(replies) - stop_oks
+        surplus = max(own - 1, 0) if resend else own
+        recovered = recovery.done.done() and resend and own >= 1
+        ms = (loop.time() - tx.sent) * 1000
+        self._emit("controller", {"kind": "lost_reply", "line": tx.line, "resent": resend,
+                                  "surplus_oks": surplus, "ms": round(ms, 1), "recovered": recovered})
+        if not recovery.done.done():
+            self._latch(errors.TIMEOUT, f"no reply to {tx.line!r} and no echo of {marker!r} within "
+                                        f"{self.cfg.command_timeout_s:g} s; outcome unknown")
+        elif not resend:
+            self._latch(errors.LOST_REPLY, f"the reply to {tx.line!r} was lost and its outcome is unknown; "
+                                           "home to clear")
+        elif not recovered:
+            self._latch(errors.LOST_REPLY, f"no reply to {tx.line!r} or to its resend before {echo!r}; "
+                                           "outcome unknown; home to clear")
+        else:
+            log.info("lost reply recovered: %r resent, %d surplus ok(s) discarded, %.1f ms after it was sent",
+                     tx.line, surplus, ms)
+            tx.lines, tx.error = replies[-1]
+            tx.answered = True
+            if tx.error:
+                tx.fail(errors.CONTROLLER_ERROR, tx.error)
+            else:
+                tx.resolve()
 
     async def _send(self, line, timeout=None, fault_on_error=False, epoch=None):
         if not self.connected or self._queue is None:
