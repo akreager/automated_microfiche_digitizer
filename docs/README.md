@@ -62,7 +62,7 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | [TP-MFDIG-04](TP-MFDIG-04.md) | Capture-Node Command Socket Bench Qualification | TL-MFDIG-04 | Draft |
 | [TL-MFDIG-04](TL-MFDIG-04.md) | Capture-Node Command Socket Bench Log | TP-MFDIG-04 | CS-15 passed in R6 on V2, adopted for HW1 (384 MiB CMA, two buffers). One lost controller reply was recovered without operator action. R3 bench qualification remains in force, with CS-11 waived. |
 | [TP-MFDIG-05](TP-MFDIG-05.md) | Scan job and node supervision qualification | TL-MFDIG-05 | Draft. Phase A ready to run. Phase B outline |
-| [TL-MFDIG-05](TL-MFDIG-05.md) | Scan job and node supervision qualification log | TP-MFDIG-05 | Not started |
+| [TL-MFDIG-05](TL-MFDIG-05.md) | Scan job and node supervision qualification log | TP-MFDIG-05 | Phase A in progress: supervisor tests run offline 2026-12-07 (JO-08, JO-10, JO-20 pass; job outcomes wait for the job runner). Finding 1: placeholder blower gains overshoot on the model. R1 next |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*
