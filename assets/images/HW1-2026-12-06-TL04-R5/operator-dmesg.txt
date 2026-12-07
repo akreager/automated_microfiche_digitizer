@@ -1,0 +1,19 @@
+[    0.000000] Reserved memory: created CMA memory pool at 0x0000000016000000, size 384 MiB
+[    0.000000] OF: reserved mem: initialized node linux,cma, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: 0x0000000016000000..0x000000002dffffff (393216 KiB) map reusable linux,cma
+[    0.000000] NODE_DATA(0) allocated [mem 0x3b1fc680-0x3b1ff3ff]
+[    0.000000] pcpu-alloc: s96280 r8192 d30696 u135168 alloc=33*4096
+[    0.000000] pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] ftrace: allocating 47134 entries in 186 pages
+[    0.000000] ftrace: allocated 186 pages with 5 groups
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.008059] Memory: 511052K/970752K available (15168K kernel code, 2450K rwdata, 5116K rodata, 2048K init, 507K bss, 61444K reserved, 393216K cma-reserved)
+[    0.030329] DMA: preallocated 1024 KiB GFP_KERNEL pool for atomic allocations
+[    0.030826] DMA: preallocated 1024 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.031400] DMA: preallocated 1024 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.032492] ASID allocator initialised with 32768 entries
+[    2.436345] mmc-bcm2835 3f300000.mmcnr: DMA channel allocated
+[   11.320376] vc_sm_cma: module is from the staging directory, the quality is unknown, you have been warned.
+[   11.321795] bcm2835_vc_sm_cma_probe: Videocore shared memory driver
+[   11.498851] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43455-sdio for chip BCM4345/6
