@@ -501,7 +501,7 @@ All 76 sidecars matched the Pi payload SHA-256 and expected raw format and byte 
 | CmaFree (KiB) | 135848 | 127004 | Minimum 11388 at 02:14:22.649, during `r02c06`. Recorded only, not a criterion. |
 | Agent RSS (KiB) | 185788 | 214460 | 211796 at tile 20, 211820 at tile 100 and 210652 at tile 200 (nearest samples). Tile 200 minus tile 20 is −1144 KiB, against a limit of 16 MiB. |
 
-The service log has no `CAMERA_ERROR` and no allocation error. Allen was asked for the filtered kernel log (`sudo dmesg | grep -iE 'cma|alloc'`) after shutdown; it is not yet recorded.
+The service log has no `CAMERA_ERROR` and no allocation error. Allen supplied the [filtered kernel log](../assets/images/HW1-2026-12-06-TL04-R6/operator-dmesg.txt) (`sudo dmesg | grep -iE 'cma|alloc'`) after shutdown. It records the 384 MiB reservation (393216 KiB `cma-reserved`) and no allocation failure. Every line is from boot, the last at 11.5 s.
 
 ### Session reopens
 
