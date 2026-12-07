@@ -14,7 +14,8 @@ setpoint, and the level rises when TH0 is above the setpoint.
   blower first gets kick_level for kick_ms.
 - At or above setpoint_c + override_c: 255, light on or off.
 - Light off: 255 until TH0 is below cool_off_c, then off.
-- A client may raise the blower (request), never lower it below this output.
+- A client may raise the blower (request), never lower it below this output;
+  a request is sent at once.
 - Sends: only changes of at least deadband_levels, or reaching a limit, and
   at most once every send_interval_s. Starting from off with the light on,
   and the end of the kick, go at once: the blower is never off while the
@@ -66,7 +67,9 @@ class Blower:
         self.level = int(level)
         self.sent_at = t
 
-    def update(self, t, th0, light_on):
+    def update(self, t, th0, light_on, at_once=False):
+        """Evaluate at time t with the latest reading. at_once sends any change
+        now (a client's request), bypassing the deadband and the interval."""
         cfg = self.cfg
         started = light_on and not self.light
         if started:
@@ -128,7 +131,7 @@ class Blower:
         send = False
         if level != self.level:
             limits = (cfg.min_level, LEVEL_MAX) if light_on else (0, LEVEL_MAX)
-            at_once = (light_on and self.level == 0) or kick_ended or mode == "kick"
+            at_once = at_once or (light_on and self.level == 0) or kick_ended or mode == "kick"
             due = self.sent_at is None or t - self.sent_at >= cfg.send_interval_s
             worth = abs(level - self.level) >= cfg.deadband_levels or level in limits
             send = at_once or (due and worth)

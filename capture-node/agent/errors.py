@@ -43,6 +43,8 @@ DISCONNECTED = "DISCONNECTED"
 UNKNOWN_OUTPUT = "UNKNOWN_OUTPUT"
 LOST_REPLY = "LOST_REPLY"                  # a reply was lost and the line's outcome is unknown
 LIGHT_OFF_TIMEOUT = "LIGHT_OFF_TIMEOUT"    # light-off not acknowledged; the relay was dropped
+THERMAL_SENSOR = "THERMAL_SENSOR"          # no TH0 reading: light off, then the relay dropped
+THERMAL_RUNAWAY = "THERMAL_RUNAWAY"        # runaway or ceiling: the relay was dropped
 
 # Camera and storage errors
 CAMERA_ERROR = "CAMERA_ERROR"
