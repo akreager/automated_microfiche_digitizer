@@ -6,6 +6,12 @@ queue and send 'echo:busy: processing' keepalives. M410 acts immediately
 With coalesce_replies set, the replies of one tick go out in one write, so a
 stop's two oks reach the agent in one read (TL-MFDIG-04 finding 2).
 
+Lost replies (TL-MFDIG-04 finding 13) are injected per line. drop_ok, drop_in
+and delay_ok are keyed by an exact line or by its command word ("M400"):
+drop_ok and drop_in give how many more times the rule applies, delay_ok the
+seconds to hold one ok. A held ok holds every later reply too, as a stalled
+firmware or USB link would.
+
 Run standalone to drive an agent offline:  python3 tests/fake_marlin.py
 """
 
@@ -38,10 +44,27 @@ class FakeMarlin(PtyDevice):
         self.silent = set()       # lines that never get a reply (timeout tests)
         self.reject = set()       # lines answered with an error
         self.coalesce_replies = False
+        self.drop_ok = {}         # executed, but the ok is never sent
+        self.drop_in = {}         # lost on the way in: never executed, never answered
+        self.delay_ok = {}        # seconds to hold the ok, once
+        self.keepalive = True     # False: no busy lines while a command blocks
+        self.m118 = True          # False: M118 is an unknown command
+        self.hold = False         # True: lines are queued but nothing runs or replies
         self._blocked_since = None
         self._last_busy = 0.0
+        self._ok_due = None
+
+    @staticmethod
+    def _take(rules, line):
+        for key in (line, line.split()[0]):
+            if rules.get(key):
+                rules[key] -= 1
+                return True
+        return False
 
     def on_line(self, line):
+        if self._take(self.drop_in, line):
+            return
         if line.split()[0] == "M410":
             self.motion.quickstop()
             self.homing = False
@@ -52,18 +75,36 @@ class FakeMarlin(PtyDevice):
             self._run_queue()
 
     def _run_queue(self):
-        while self.queue:
+        if self._ok_due is not None:
+            if time.monotonic() < self._ok_due:
+                return
+            self._ok_due = None
+            self.write_line("ok")
+        while self.queue and not self.hold:
             line = self.queue[0]
             if not self.execute(line):
                 now = time.monotonic()
                 if self._blocked_since is None:
                     self._blocked_since = self._last_busy = now
-                elif now - self._last_busy >= self.keepalive_s:
+                elif now - self._last_busy >= self.keepalive_s and self.keepalive:
                     self._last_busy = now
                     self.write_line("echo:busy: processing")
                 return
             self._blocked_since = None
             self.queue.popleft()
+            if not self._finish(line):
+                return
+
+    def _finish(self, line):
+        """Send a completed line's ok. False while the ok is held back."""
+        if line in self.silent or self._take(self.drop_ok, line):
+            return True
+        for key in (line, line.split()[0]):
+            if key in self.delay_ok:
+                self._ok_due = time.monotonic() + self.delay_ok.pop(key)
+                return False
+        self.write_line("ok")
+        return True
 
     def report(self):
         p = self.motion.planned()
@@ -76,7 +117,6 @@ class FakeMarlin(PtyDevice):
             return True
         if line in self.reject:
             self.write_line(f"Error:Simulated rejection of {line}")
-            self.write_line("ok")
             return True
         if command == "M400":
             if self.motion.busy():
@@ -113,12 +153,25 @@ class FakeMarlin(PtyDevice):
             if "S" in words:
                 self.case_light_on = words["S"] not in ("", "0")
             self.write_line("echo:Case light: " + (str(self.case_light_brightness) if self.case_light_on else "OFF"))
+        elif command == "M118" and self.m118:
+            self.write_line(self.m118_text(line[len(command):].strip()))
         elif command in ("G21", "M410"):
             pass
         else:
             self.write_line(f'echo:Unknown command: "{line}"')
-        self.write_line("ok")
         return True
+
+    @staticmethod
+    def m118_text(text):
+        """M118 prints its text; leading A1 and E1 flags add // and echo:, Pn picks a port."""
+        prefix = ""
+        for _ in range(3):
+            if text[:2] in ("A1", "E1") or (text[:1] == "P" and text[1:2].isdigit()):
+                prefix += {"A1": "//", "E1": "echo:"}.get(text[:2], "")
+                text = text[2:].lstrip()
+            else:
+                break
+        return prefix + text
 
     # Fault injection
     def kill(self):
