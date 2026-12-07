@@ -22,6 +22,12 @@ class Node:
         self.motion = MotionController(config, emit=self.emit, link_factory=link_factory)
         self.camera = camera or CameraManager(config, z_source=self._planned_z)
         self.locks = {name: asyncio.Lock() for name in ("power", "motion", "camera")}
+        self.telemetry = None
+        self.supervisor = None
+        if config.supervisor is not None:
+            from ..supervisor.supervisor import Supervisor
+
+            self.supervisor = Supervisor(self)
 
     def _planned_z(self):
         return (self.motion.planned or {}).get("z", 0.0)
@@ -30,6 +36,24 @@ class Node:
 
     def add_listener(self, listener):
         self._listeners.append(listener)
+
+    def remove_listener(self, listener):
+        if listener in self._listeners:
+            self._listeners.remove(listener)
+
+    def start_telemetry(self, path):
+        """Append every node event to path (telemetry.jsonl) until stop_telemetry."""
+        from ..supervisor.telemetry import TelemetryLog
+
+        self.stop_telemetry()
+        self.telemetry = TelemetryLog(path)
+        self.add_listener(self.telemetry)
+
+    def stop_telemetry(self):
+        if self.telemetry is not None:
+            self.remove_listener(self.telemetry)
+            self.telemetry.close()
+            self.telemetry = None
 
     def emit(self, name, data):
         for listener in list(self._listeners):
@@ -64,26 +88,36 @@ class Node:
             await asyncio.sleep(self.config.relay.boot_delay_s)
         try:
             await self.motion.connect()
+            if self.supervisor is not None:
+                await self.supervisor.start()
         except BaseException:
             log.error("controller did not come up; dropping the relay")
+            if self.supervisor is not None:
+                self.supervisor.stop()
+            await self.motion.disconnect("relay on failed")
             self.relay.set(False)
             self.emit("relay", {"on": False})
+            self.emit("power", {"on": False, "cause": "relay_on_failed"})
             raise
         return self.relay_status()
 
-    async def relay_off(self, reason="relay off", keep_fault=False):
+    async def relay_off(self, reason="relay off", keep_fault=False, cause=None, **details):
         """Close serial first, then drop the relay. Clears homed and, unless
-        keep_fault is true, the latched fault."""
+        keep_fault is true, the latched fault. A power event names the cause
+        (DN-MFDIG-16 10); details go with it."""
+        if self.supervisor is not None:
+            self.supervisor.stop()
         await self.motion.disconnect(reason, keep_fault=keep_fault)
         if self.relay.energized:
             self.relay.set(False)
-            log.info("relay de-energized")
+            log.info("relay de-energized (%s)", cause or reason)
             self.emit("relay", {"on": False})
+            self.emit("power", {"on": False, "cause": cause or reason, **details})
         return self.relay_status()
 
     # ----------------------------------------------------------------- light
 
-    async def light_off(self, state="off", level=None):
+    async def light_off(self, state="off", level=None, reason="light off requested"):
         """Turn the backlight off without the motion lock (DN-MFDIG-16 9.4).
 
         The off line queues behind any line in flight, including a lost-reply
@@ -102,8 +136,8 @@ class Node:
             if remaining <= 0:
                 break
             try:
-                return await asyncio.wait_for(self.motion.set_output("backlight", state=state, level=level),
-                                              remaining)
+                result = await asyncio.wait_for(self.motion.set_output("backlight", state=state, level=level),
+                                                remaining)
             except TimeoutError:
                 break
             except CommandError as error:
@@ -114,20 +148,26 @@ class Node:
                     break
                 log.warning("backlight off failed (%s: %s); sending it again", error.code, error.message)
                 await asyncio.sleep(self.config.controller.status_poll_s)
+            else:
+                if self.supervisor is not None:
+                    self.supervisor.light_is_off(reason)
+                return result
         else:
             why = "the controller is not connected"
         message = f"backlight off {why}; relay dropped to cut the light's power"
         log.error("%s", message)
         self.motion.latch(errors.LIGHT_OFF_TIMEOUT, message)
-        await self.relay_off("light-off timeout", keep_fault=True)
+        await self.relay_off("light-off timeout", keep_fault=True, cause="light_off_timeout",
+                             code=errors.LIGHT_OFF_TIMEOUT, message=message)
         raise CommandError(errors.LIGHT_OFF_TIMEOUT, message)
 
     # ------------------------------------------------------------- lifecycle
 
     async def shutdown(self):
         try:
-            await self.relay_off()
+            await self.relay_off("shutdown")
         finally:
+            self.stop_telemetry()
             await self.camera.shutdown()
             self.relay.close()
 
@@ -137,4 +177,5 @@ class Node:
             "relay": self.relay_status(),
             "motion": self.motion.snapshot(),
             "camera": self.camera.status(),
+            "supervisor": None if self.supervisor is None else self.supervisor.status(),
         }

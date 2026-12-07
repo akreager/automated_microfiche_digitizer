@@ -64,6 +64,40 @@ def config(dialect, port, staging_dir="/tmp", **sections):
     return dataclasses.replace(loaded, controller=dataclasses.replace(loaded.controller, **timing))
 
 
+# Supervision (DN-MFDIG-16 9) with HW1's values, as hw1-marlin.yaml states them.
+SUPERVISOR = {
+    "report_interval_s": 2, "stale_reports": 3, "stale_query_s": 10, "runaway_c": 55, "runaway_rise_c": 0.2,
+    "runaway_window_s": 30, "ceiling_c": None,
+    "blower": {"setpoint_c": 40.0, "kp": 30, "ti_s": 180, "min_level": 64, "kick_level": 255, "kick_ms": 500,
+               "override_c": 3, "cool_off_c": 30, "deadband_levels": 8},
+}
+JOB = {"link_timeout_s": 15, "light_idle_s": 60, "light_warmup_ms": 500, "warmup_max_s": 1200,
+       "settle_band_c": 0.3, "settle_s": 300, "max_pause_s": 1800}
+FAN_OUTPUT = {"led_fan": {"level": ["M106 P0 S{level}"], "on_level": 255, "off": ["M107 P0"]}}
+# Timers scaled by 1/10 like the reply timing, set after validation (M155
+# takes whole seconds on Marlin; the fake accepts 0.2). Gains are not scaled.
+SUPERVISOR_SCALED = {"report_interval_s": 0.2, "stale_query_s": 1.0, "runaway_window_s": 3.0, "tick_s": 0.02}
+BLOWER_SCALED = {"send_interval_s": 0.2, "kick_ms": 50}
+JOB_SCALED = {"link_timeout_s": 1.5, "light_idle_s": 6.0, "light_warmup_ms": 50, "warmup_max_s": 120.0,
+              "settle_s": 30.0, "max_pause_s": 180.0}
+
+
+def supervised_config(port, staging_dir="/tmp", supervisor=None, blower=None, job=None, **sections):
+    """A Marlin config with the supervisor, its timers scaled; supervisor,
+    blower and job override values after validation."""
+    controller = dict(sections.pop("controller", {}))
+    controller["outputs"] = {**OUTPUTS["marlin"], **FAN_OUTPUT}
+    loaded = config("marlin", port, staging_dir, controller=controller,
+                    supervisor={key: dict(value) if isinstance(value, dict) else value
+                                for key, value in SUPERVISOR.items()},
+                    job=dict(JOB), **sections)
+    blower_config = dataclasses.replace(loaded.supervisor.blower, **{**BLOWER_SCALED, **(blower or {})})
+    supervisor_config = dataclasses.replace(loaded.supervisor, blower=blower_config,
+                                            **{**SUPERVISOR_SCALED, **(supervisor or {})})
+    job_config = dataclasses.replace(loaded.job, **{**JOB_SCALED, **(job or {})})
+    return dataclasses.replace(loaded, supervisor=supervisor_config, job=job_config)
+
+
 def simulator(dialect, **options):
     if dialect == "marlin":
         options.setdefault("keepalive_s", KEEPALIVE_S)

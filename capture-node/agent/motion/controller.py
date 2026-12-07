@@ -160,19 +160,20 @@ class MotionController:
             self.homed = set(axes)
             self._emit("homed", {"axes": sorted(self.homed)})
 
-    def latch(self, code, message):
-        """Latch a fault decided outside the controller, such as LIGHT_OFF_TIMEOUT.
-        It replaces any earlier fault, which stays in the log."""
+    def latch(self, code, message, **details):
+        """Latch a fault decided outside the controller, such as LIGHT_OFF_TIMEOUT
+        or a supervisor cutoff; details (the last TH0 reading, say) stay in the
+        fault. It replaces any earlier fault, which stays in the log."""
         self.fault = None
-        self._latch(code, message)
+        self._latch(code, message, details)
 
-    def _latch(self, code, message):
+    def _latch(self, code, message, details=None):
         """Record a fault, distrust position and abort everything in flight."""
         self._epoch += 1
         self.planned = None
         self._set_homed(())
         if self.fault is None:
-            self.fault = {"code": code, "message": message}
+            self.fault = {"code": code, "message": message, **(details or {})}
             log.error("fault latched: %s: %s", code, message)
             self._emit("alarm", dict(self.fault))
         self._fail_all(code, message)
