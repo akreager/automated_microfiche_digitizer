@@ -135,16 +135,20 @@ supervisor:
   runaway_window_s: 30     # 30 s earlier: drop the relay (THERMAL_RUNAWAY)
   ceiling_c: null          # operator decision pending (DN-16 §9.5); the proposal is 60
   # Hold TH0 at a setpoint while the light is on (9.3, Allen 2026-12-07).
-  # PLACEHOLDER, every value: measure on HW1 in TL-MFDIG-05 R1.
+  # PLACEHOLDER except min_level, measured in TL-MFDIG-05 R1 (2026-12-08).
   blower:
     setpoint_c: 40.0       # PLACEHOLDER (architect). Must be above full blower's
                            # 37.7 C at P128 (TL-03 R2), or the blower saturates.
     kp: 30                 # PLACEHOLDER: levels per C of TH0 above the setpoint
-    ti_s: 180              # PLACEHOLDER: integral time
-    min_level: 64          # PLACEHOLDER: minimum running level (Q3); R1 sets it
-                           # at the measured stop level + 16
-    kick_level: 255        # PLACEHOLDER: start kick from off (Q3)
-    kick_ms: 500           # PLACEHOLDER
+    ti_s: 180              # PLACEHOLDER: integral time. R1 ran these at P128 from
+                           # 21.5 C: overshoot 1.12 C, no oscillation, a slow
+                           # settle (within 0.3 C from 19 min after light-on);
+                           # the blower held 40 C at 170 to 178.
+    min_level: 47          # R1, by ear: the blower stops at 31 coming down (still
+                           # turning at 39); the stop level + 16 (Q3)
+    kick_level: 255        # R1: no kick needed. From off the blower starts at 40,
+    kick_ms: 500           # below min_level, and a 500 ms kick at 255 did not lower
+                           # that. Kept as margin, PLACEHOLDER, for the architect.
     override_c: 3          # PLACEHOLDER: 255 at or above setpoint + 3 C
     cool_off_c: 30         # PLACEHOLDER: light off: 255 until TH0 is below this, then off (Q2)
     deadband_levels: 8     # PLACEHOLDER: send M106 only on changes of 8 or more, or a limit

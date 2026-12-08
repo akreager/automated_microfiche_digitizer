@@ -39,7 +39,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual((backlight.on_level, backlight.states["on"]), (128, ["M355 S1 P128"]))
         self.assertEqual(hw1.controller.outputs["led_fan"].lines_for_level(0), ["M107 P0"])
         self.assertEqual((hw1.controller.reply_silence_s, hw1.controller.light_off_timeout_s), (5, 10))
-        # Supervision (DN-MFDIG-16 9): placeholders until TL-MFDIG-05 R1.
+        # Supervision (DN-MFDIG-16 9): placeholders, except min_level from TL-MFDIG-05 R1.
         supervisor, blower = hw1.supervisor, hw1.supervisor.blower
         self.assertEqual((supervisor.report_interval_s, supervisor.stale_reports, supervisor.stale_query_s), (2, 3, 10))
         self.assertEqual((supervisor.runaway_c, supervisor.runaway_rise_c, supervisor.runaway_window_s), (55, 0.2, 30))
@@ -47,7 +47,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual((blower.setpoint_c, blower.kp, blower.ti_s, blower.override_c, blower.cool_off_c),
                          (40.0, 30, 180, 3, 30))
         self.assertEqual((blower.min_level, blower.kick_level, blower.kick_ms, blower.deadband_levels,
-                          blower.send_interval_s), (64, 255, 500, 8, 2.0))
+                          blower.send_interval_s), (47, 255, 500, 8, 2.0))
         self.assertEqual((hw1.job.link_timeout_s, hw1.job.light_idle_s, hw1.job.settle_band_c, hw1.job.settle_s),
                          (15, 60, 0.3, 300))
         self.assertEqual(hw1.illumination.pwm_period_us, 998)
@@ -131,7 +131,7 @@ class ConfigTests(unittest.TestCase):
         data["supervisor"] = {
             "report_interval_s": 2, "stale_reports": 3, "stale_query_s": 10, "runaway_c": 55,
             "runaway_rise_c": 0.2, "runaway_window_s": 30, "ceiling_c": None,
-            "blower": {"setpoint_c": 40.0, "kp": 30, "ti_s": 180, "min_level": 64, "kick_level": 255,
+            "blower": {"setpoint_c": 40.0, "kp": 30, "ti_s": 180, "min_level": 47, "kick_level": 255,
                        "kick_ms": 500, "override_c": 3, "cool_off_c": 30, "deadband_levels": 8},
         }
         data["job"] = {"link_timeout_s": 15, "light_idle_s": 60, "light_warmup_ms": 500, "warmup_max_s": 1200,
@@ -140,7 +140,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_supervisor_and_job_sections(self):
         config = nodeconfig.from_dict(self.supervised())
-        self.assertEqual(config.supervisor.blower.min_level, 64)
+        self.assertEqual(config.supervisor.blower.min_level, 47)
         self.assertIsNone(nodeconfig.from_dict(self.base()).supervisor, "the supervisor is optional")
 
         def reject(pattern, change):

@@ -206,7 +206,9 @@ class LinkAndLightTests(CoreTestCase):
 
     def test_light_off_starts_the_cooling_rule(self):
         self.core.reading(2.0, 41.0)
-        self.assertEqual([tuple(a) for a in self.light_on(2.5)], [("blower", 94)], "min_level + kp * 1 C")
+        blower = self.config.supervisor.blower
+        self.assertEqual([tuple(a) for a in self.light_on(2.5)], [("blower", blower.min_level + blower.kp)],
+                         "min_level + kp * 1 C")
         actions = self.core.light_off(5.2, "test")
         self.assertEqual([tuple(a) for a in actions], [("light_off", "test"), ("blower", 255)])
 

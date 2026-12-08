@@ -18,6 +18,9 @@ from mfdig_client import NodeError
 from thermal_box import Th0Script
 
 
+MIN_LEVEL = support.SUPERVISOR["blower"]["min_level"]
+
+
 class SupervisorTestCase(unittest.TestCase):
     supervisor = {}
     blower = {}
@@ -76,7 +79,7 @@ class SupervisorTestCase(unittest.TestCase):
     def light_on(self):
         before = time.monotonic()
         result, _ = self.client.call("io.backlight", state="on")
-        self.wait_for(lambda s: self.sent("M106 P0 S64", before), what="the controller's level after the kick")
+        self.wait_for(lambda s: self.sent(f"M106 P0 S{MIN_LEVEL}", before), what="the controller's level after the kick")
         return result
 
     def blower_levels_while_lit(self):
@@ -122,11 +125,11 @@ class SupervisionTests(SupervisorTestCase):
         self.assertLess(kick_at, light_at, "the blower starts before the light")
         self.wait_for(lambda s: len(self.sent("M106", before)) >= 2, what="the end of the kick")
         end_at, level = self.sent("M106", before)[1]
-        self.assertEqual(level, "M106 P0 S64", "then the controller's level: min_level for a cold box")
+        self.assertEqual(level, f"M106 P0 S{MIN_LEVEL}", "then the controller's level: min_level for a cold box")
         self.assertAlmostEqual(end_at - kick_at, 0.050, delta=0.04)
         self.client.call("io.backlight", state="off")
         self.wait_for(lambda s: self.sent("M107 P0", before), what="blower off below cool_off_c")
-        self.assertGreaterEqual(min(self.blower_levels_while_lit()), 64, "below min_level with the light on")
+        self.assertGreaterEqual(min(self.blower_levels_while_lit()), MIN_LEVEL, "below min_level with the light on")
 
     def test_jo09_requests_go_through_the_supervisor(self):
         # A blower request may raise the blower; with the light off and a cold
@@ -140,15 +143,15 @@ class SupervisionTests(SupervisorTestCase):
         result, _ = self.client.call("io.output", name="backlight", level=200)
         self.assertEqual(result["sent"], ["M355 S1 P200"])
         self.assertLess(self.sent("M106 P0 S255", before)[0][0], self.sent("M355 S1 P200", before)[0][0])
-        self.wait_for(lambda s: s["supervisor"]["blower"]["level"] == 64, what="min_level")
+        self.wait_for(lambda s: s["supervisor"]["blower"]["level"] == MIN_LEVEL, what="min_level")
         # With the light on a request cannot lower the blower below the supervisor's level.
         result, _ = self.client.call("io.output", name="led_fan", level=20)
-        self.assertEqual((result["sent"], result["level"]), ([], 64))
+        self.assertEqual((result["sent"], result["level"]), ([], MIN_LEVEL))
         result, _ = self.client.call("io.output", name="led_fan", level=180)
         self.assertEqual((result["sent"], result["level"]), (["M106 P0 S180"], 180))
         result, _ = self.client.call("io.output", name="led_fan", level=0)
-        self.assertEqual((result["sent"], result["level"]), (["M106 P0 S64"], 64))
-        self.assertGreaterEqual(min(self.blower_levels_while_lit()), 64)
+        self.assertEqual((result["sent"], result["level"]), ([f"M106 P0 S{MIN_LEVEL}"], MIN_LEVEL))
+        self.assertGreaterEqual(min(self.blower_levels_while_lit()), MIN_LEVEL)
         for params, code in (({"level": 256}, "INVALID_PARAMS"), ({"level": -1}, "INVALID_PARAMS"),
                              ({"state": "fast"}, "UNKNOWN_OUTPUT"), ({}, "INVALID_PARAMS")):
             with self.subTest(params=params):
@@ -162,7 +165,9 @@ class SupervisionTests(SupervisorTestCase):
             last = time.monotonic()
             time.sleep(0.1)
         self.assertTrue(self.sim.case_light_on)
-        status = self.wait_for(lambda s: not s["supervisor"]["light"]["on"], what="light idle")
+        # The supervisor clears its light flag before the off line reaches the controller.
+        status = self.wait_for(lambda s: not s["supervisor"]["light"]["on"] and self.sent("M355 S0"),
+                               what="light idle")
         off_at = self.sent("M355 S0")[0][0]
         self.assertGreaterEqual(off_at - last, 0.4 - 0.05)
         self.assertLess(off_at - last, 0.4 + 0.25, "light-off later than one supervisor tick")

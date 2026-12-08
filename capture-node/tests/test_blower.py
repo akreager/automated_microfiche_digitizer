@@ -17,9 +17,10 @@ from thermal_box import ThermalBox
 
 HW1 = nodeconfig.load(support.ROOT / "config" / "hw1-marlin.yaml").supervisor.blower
 # JO-08 (a) needs a gain that holds the overshoot to 1.0 C on the model. At
-# HW1's placeholder kp of 30 the model overshoots 2.3 C (TL-MFDIG-05 Phase A,
-# finding 1); the bench measures the real box in R1.
-TEST_KP = 120
+# HW1's placeholder kp of 30 the model overshoots 2.3 C with min_level 64 and
+# 2.6 C with R1's 47 (TL-MFDIG-05 Phase A, finding 1). On the bench, R1
+# measured 1.12 C at kp 30 with min_level 64: the model overstates it.
+TEST_KP = 135
 
 
 class Loop:

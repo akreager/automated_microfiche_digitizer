@@ -68,7 +68,7 @@ def config(dialect, port, staging_dir="/tmp", **sections):
 SUPERVISOR = {
     "report_interval_s": 2, "stale_reports": 3, "stale_query_s": 10, "runaway_c": 55, "runaway_rise_c": 0.2,
     "runaway_window_s": 30, "ceiling_c": None,
-    "blower": {"setpoint_c": 40.0, "kp": 30, "ti_s": 180, "min_level": 64, "kick_level": 255, "kick_ms": 500,
+    "blower": {"setpoint_c": 40.0, "kp": 30, "ti_s": 180, "min_level": 47, "kick_level": 255, "kick_ms": 500,
                "override_c": 3, "cool_off_c": 30, "deadband_levels": 8},
 }
 JOB = {"link_timeout_s": 15, "light_idle_s": 60, "light_warmup_ms": 500, "warmup_max_s": 1200,
