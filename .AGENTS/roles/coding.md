@@ -54,8 +54,8 @@ Give the operator one `bash` command with the absolute script path. Build the AR
 
 The architect's handoff sets the detail and the order.
 
-1. **TL-MFDIG-05 R1 on HW1:** blower minimum and kick, then a 30-minute setpoint hold at P128 (`handoff-setpoint-supervisor.md` Part B). The measured values go into `hw1-marlin.yaml`.
-2. **The rest of DN-MFDIG-16 on the node, after the architect's review of R1:**
+1. **The architect reviews TL-MFDIG-05 R1** (run 2026-12-08): blower minimum 47 is in `hw1-marlin.yaml`; the gains, the kick and the warm-up timers wait for that review.
+2. **The rest of DN-MFDIG-16 on the node, after that review:**
    - commands: `job.submit`, `job.status`, `job.pause`, `job.resume`, `job.abort`, `dataset.list`, `dataset.ack`;
    - the `active/`, `ready/` and `incomplete/` staging dirs and `acks.jsonl`;
    - `tiles.jsonl` and `focus.jsonl`, and `telemetry.jsonl` per job (the node already writes it on request);

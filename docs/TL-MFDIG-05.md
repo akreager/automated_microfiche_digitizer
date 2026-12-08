@@ -1,6 +1,6 @@
 # TL-MFDIG-05 — Scan job and node supervision qualification log
 
-**Status:** Phase A in progress: the supervisor part (JO-07 to JO-12, JO-19, JO-20) ran offline on 2026-12-07; JO-08 and JO-10 and JO-20 pass, the rest pass except their job outcomes, which wait for the job runner (TP-MFDIG-05 Part C). R1 (Phase B, early) next.  
+**Status:** Phase A in progress: the supervisor part (JO-07 to JO-12, JO-19, JO-20) ran offline on 2026-12-07; JO-08 and JO-10 and JO-20 pass, the rest pass except their job outcomes, which wait for the job runner (TP-MFDIG-05 Part C). R1 (Phase B, early) ran on HW1 on 2026-12-08: blower minimum 47, no kick needed; the placeholder gains held 40 °C without oscillation after a 1.12 °C overshoot and a slow settle. Awaiting the architect's review.  
 **Paired plan:** [TP-MFDIG-05](TP-MFDIG-05.md)
 
 ## Phase A — offline
@@ -54,4 +54,54 @@ Not started. The procedure is pending a dated revision of TP-MFDIG-05.
 
 ## HW1, run R1 (Phase B, early): blower and setpoint
 
-Not started.
+Procedure: `handoff-setpoint-supervisor.md` Part B (TP-MFDIG-05 JB-02).
+
+### Run block
+
+| Field | Entry |
+|---|---|
+| Date and people | 2026-12-08 UTC, 02:43 to 03:32 (evening of 2026-12-07 locally). Allen at the bench; Claude (coding role) at the workstation. |
+| Node, image and config | HW1. `mfdig-node-TL05R1-0c80995` (code as `3f08043`), deployed by the operator with `deploy-r1.sh`: SHA-256 matched on both hosts, every status check PASS, confirmed over the socket. `node-TL05R1.yaml`: `hw1-marlin.yaml` at that commit with the 16-period camera controls of `node-TL04R4-V2.yaml`, so the supervisor ran the placeholders: setpoint 40.0 °C, `kp` 30, `ti_s` 180, `min_level` 64, kick 255 for 500 ms, `deadband_levels` 8, TH0 every 2 s. Log `serve-TL05R1-1.log` at DEBUG. |
+| Driver and evidence | `r1.py` (`blower`, then `hold --room 21.5`). Files in [`assets/images/HW1-2026-12-07-TL05-R1/`](../assets/images/HW1-2026-12-07-TL05-R1/) with `SHA256SUMS`: per-report CSV `r1-hold-1-thermal.csv` (TH0, setpoint, error, level, output, limit, saturated, mode), `r1-hold-1-stills.csv`, the summaries, the console and the serve log. `r1-hold-1.jsonl` (1.04 MB) is in `~/Documents/mfdig/evidence/HW1-2026-12-07-TL05-R1/`, listed in `SHA256SUMS.evidence`. |
+| Room | 21.5 °C, taken from TH0 with the box idle; no separate thermometer. |
+
+### Blower minimum and kick (Q3)
+
+By ear, the operator's choice. Light off, steps of 8, 3 s at each level before the question.
+
+| Test | Result |
+|---|---|
+| From off, stepping up from 16 | Starts at 40; not at 32 |
+| From 255, stepping down | Still turning at 39; stopped at 31 |
+| From off, 500 ms at 255, then the level | Starts at 40; not at 32. The kick did not lower the start level. |
+| `min_level` | 31 + 16 = **47**, set in `hw1-marlin.yaml` |
+| Kick | Not needed: from off the blower starts at 40, below 47. `kick_level` 255 and `kick_ms` 500 stay as placeholders, kept as margin, for the architect. |
+
+### Setpoint hold at P128
+
+Setpoint 40.0 °C, placeholder gains, cold start at TH0 21.55 °C. The light came on at 02:50:46 UTC after the kick; 30 minutes from the first reading at or above 39.7 °C.
+
+| Measure | Result |
+|---|---|
+| Time to 39.7 °C; to 40.0 °C | 364 s; 380 s. The blower held `min_level` (64) through the warm-up. |
+| Overshoot | Peak 41.12 °C at 534 s: **1.12 °C**. The override (43 °C) was not reached; never saturated. |
+| Settling | Within ±0.5 °C from 18 min after light-on; within ±0.3 °C from 19 min, except one reading of 40.33 °C at 29 min; within ±0.2 °C from 21 min. Reading to reading, TH0 moved 0.01 to 0.04 °C. |
+| Band, last 20 minutes | 40.02 to 40.65 °C (SD 0.13). Last 15 minutes: 40.02 to 40.33 °C. |
+| Blower | 64 to 178. Last 20 minutes 162 to 178; it held 40 °C at 170 to 178, still creeping up. 15 changes while lit, all upwards, each 8 or 9 levels, at least 16 s apart. |
+| `M106` sends while lit | 15 in 36 minutes |
+| Light off | Blower 255; TH0 from 40.05 °C to below 30 °C in about 1.75 minutes, then the blower stopped. TH0 rebounded to 31.0 °C within 30 s and was 29.8 °C after 5 minutes; the blower stays off, by design. |
+| Stills | 107 centre 512 × 512 stills, one every 20 s (15 972 µs, gain 1.0), which also kept `light_idle_s` from switching the light off. Mean level through the fiche 48.65 with TH0 below 30 °C, 47.25 while held at 40 °C: about 3 % less light, steady at 47.1 to 47.3 once held. At 34.5 minutes the operator removed the fiche from the plate (operator, 2026-12-08); from then the bare backlight saturates the still (254). |
+| Node | No fault, no lost reply, no warning in the serve log during the hold. The driver dropped the relay after 5 minutes of cooling. |
+
+**Step 4, oscillation:** none. The level never swung (16 levels in the last 20 minutes, all upwards), and TH0 came down from the overshoot monotonically. The band over the last 20 minutes is 0.63 °C wide, inside ±0.5 °C of its middle but up to 0.65 °C above the setpoint, because the window starts on the overshoot's slow tail. `kp` was not halved: halving it would raise the overshoot and slow the settle. The driver's summary prints `oscillates: true` on the setpoint reading; this record replaces that verdict. For the architect.
+
+**Step 5, saturation:** no.
+
+### Findings
+
+- **R1-1. Slow settle with the placeholder gains.** At `kp` 30 and `ti_s` 180 the integral moves 0.17 levels/s per °C of error, so the last tenths take many minutes. The JO-05 warm-up rule with the placeholders (within `settle_band_c` 0.3 °C for `settle_s` 300 s) would have been met at 23.8 minutes, after `warmup_max_s` (20 minutes): on this run the warm-up would have timed out. Part C's warm-up values or the gains need the architect's review.
+- **R1-2. Overshoot 1.12 °C at the placeholder gains**, against JO-08 (a)'s 1.0 °C. The blower holding `min_level` until TH0 neared the setpoint is as JO-08 (a) expects.
+- **R1-3. The box model is pessimistic.** At the same gains it predicted 2.3 °C overshoot and 39.7 °C at 268 s; the bench gave 1.12 °C and 364 s. With R1's `min_level` of 47 the model needs `kp` 135 for JO-08 (a), so the offline test gain is now 135. Refit the model from `r1-hold-1-thermal.csv` before it is used to choose gains.
+- **R1-4. The LED output falls about 3 % from 21.5 °C to 40 °C** at P128 and is steady once TH0 is held.
+- **R1-5. After the light goes off, TH0 rebounds about 1 °C** above `cool_off_c` once the blower stops. The blower restarts only at `setpoint_c + override_c`, as §9.3 says.
+- **R1-6.** Marlin's stepper idle timeout was not checked: R1 does not move, and JB-02 no longer asks for it (Phase A finding 5).
