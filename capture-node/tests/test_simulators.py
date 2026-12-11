@@ -162,6 +162,41 @@ class FakeMarlinThermalTests(unittest.TestCase):
         times = [t for t, _ in self.sim.timeline]
         self.assertEqual(times, sorted(times))
 
+    def test_m84_as_marlin_2_1_2_10(self):
+        # M17_M18_M84.cpp: S sets the idle timeout and answers a bare ok;
+        # without a value the steppers are disabled.
+        self.assertEqual(self.sim.stepper_timeout_s, 0.0, "HW1.5: DEFAULT_STEPPER_TIMEOUT_SEC 0")
+        self.assertEqual(self.reply("M84 S0"), ["ok"])
+        self.assertEqual(self.reply("M84 S120"), ["ok"])
+        self.assertEqual(self.sim.stepper_timeout_s, 120.0)
+        self.assertEqual(self.reply("M18 S0"), ["ok"])
+        self.assertEqual((self.sim.stepper_timeout_s, self.sim.steppers_disabled), (0.0, 0))
+        self.assertEqual(self.reply("M84 S"), ["ok"])
+        self.assertEqual((self.sim.stepper_timeout_s, self.sim.steppers_disabled), (0.0, 1),
+                         "S with no value disables the steppers")
+
+    def test_bare_m84_waits_for_the_planner(self):
+        self.reply("G28")
+        self.send("G1 Z2 F600")          # 0.2 s
+        self.send("M84")
+        sent = time.monotonic()
+        self.lines(1.0, until_ok=True)   # G1's ok
+        got = self.lines(1.0, until_ok=True)
+        self.assertGreater(got[-1][0] - sent, 0.15, "the steppers were disabled mid-move")
+        self.assertEqual((self.sim.steppers_enabled, self.sim.steppers_disabled), (False, 1))
+
+    def test_idle_timeout_drops_the_steppers_unless_s0(self):
+        self.reply("M84 S0.3")
+        self.reply("G28")
+        self.lines(0.2)
+        self.reply("M105")              # not a move: the idle timer keeps running
+        self.lines(0.25)
+        self.assertEqual((self.sim.steppers_enabled, self.sim.steppers_disabled), (False, 1))
+        self.reply("M84 S0")
+        self.reply("G1 X1 F6000")
+        self.lines(0.6)
+        self.assertTrue(self.sim.steppers_enabled, "S0: no idle timeout")
+
     def test_the_box_follows_the_case_light_and_the_fan(self):
         self.sim.th0_model = ThermalBox(dead_s=0.0, speed=600)
         self.reply("M105")

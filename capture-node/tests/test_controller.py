@@ -181,6 +181,30 @@ class MarlinControllerTests(ControllerContract, unittest.IsolatedAsyncioTestCase
         [event] = self.lost_replies()
         self.assertEqual((event["line"], event["resent"], event["recovered"]), ("M114", True, False))
 
+    async def test_stepper_idle_timeout_and_restore(self):
+        # JO-16 on HW1.5's build (DEFAULT_STEPPER_TIMEOUT_SEC 0): the job's
+        # M84 S0 and the restore of the build's default are sent and accepted.
+        await self.motion.home()
+        for seconds in (0, 0):
+            await self.motion.set_stepper_idle_timeout(seconds)
+        await asyncio.sleep(0.3)
+        self.assertEqual(self.sim.received[-2:], ["M84 S0", "M84 S0"])
+        self.assertTrue(self.sim.steppers_enabled)
+        self.assertIsNone(self.motion.fault)
+
+    async def test_stepper_idle_timeout_on_a_build_that_has_one(self):
+        # A build with a timeout (scaled: 0.3 s) drops the steppers idle
+        # unless M84 S0 is in force, and the restore brings the timeout back.
+        self.sim.stepper_timeout_s = 0.3
+        await self.motion.home()
+        await self.motion.set_stepper_idle_timeout(0)
+        await asyncio.sleep(0.5)
+        self.assertTrue(self.sim.steppers_enabled, "M84 S0 kept them energized")
+        await self.motion.set_stepper_idle_timeout(0.3)
+        await asyncio.sleep(0.5)
+        self.assertEqual((self.sim.steppers_enabled, self.sim.steppers_disabled), (False, 1))
+        self.assertIsNone(self.motion.fault)
+
     # ---------------------------------------- lost replies (TL-MFDIG-04 finding 13)
 
     async def test_temperature_report_is_never_a_reply(self):

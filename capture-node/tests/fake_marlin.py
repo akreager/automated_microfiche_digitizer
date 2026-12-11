@@ -21,6 +21,17 @@ the case light and the FAN0 level); th0_reports = False stops the reports,
 and a reading of None is a dead sensor. M106, M107 and M84 are accepted and,
 like every line, timestamped in timeline.
 
+M18 and M84 follow Marlin's M17_M18_M84.cpp, which is the same in 2.1.2.1
+and upstream 2.1.2.10 apart from a macro name (checked 2026-12-11; the HW1.5
+merge was not yet pushed to akreager/Marlin, so upstream stands in for it).
+"M84 S<seconds>" sets the stepper idle timeout and answers a bare ok; S0
+means never. Without a value for S, the planner finishes its moves and then
+the steppers are disabled. stepper_timeout_s starts at the build's
+DEFAULT_STEPPER_TIMEOUT_SEC: 0 on HW1.5 (handoff-supervisor), so the
+steppers stay energized until a nonzero M84 S sets one. With a timeout, the
+steppers drop once that long has passed with no move queued and no M84 S,
+as Marlin's idle loop does; other lines do not reset the timer.
+
 Run standalone to drive an agent offline:  python3 tests/fake_marlin.py
 """
 
@@ -40,7 +51,7 @@ WORD = re.compile(r"([A-Z])(-?\d+(?:\.\d+)?)")
 
 
 class FakeMarlin(PtyDevice):
-    def __init__(self, time_scale=1.0, home_s=0.3, keepalive_s=2.0):
+    def __init__(self, time_scale=1.0, home_s=0.3, keepalive_s=2.0, stepper_timeout_s=0.0):
         super().__init__()
         self.motion = Motion(time_scale)
         self.home_s = home_s
@@ -64,8 +75,10 @@ class FakeMarlin(PtyDevice):
         self.th0_reports = True   # False: auto-reports stop; M105 still answers
         self.report_interval = 0.0
         self.fan_level = 0        # FAN0, the light-bed blower on HW1
-        self.stepper_timeout_s = None
-        self.steppers_disabled = 0
+        self.stepper_timeout_s = stepper_timeout_s   # DEFAULT_STEPPER_TIMEOUT_SEC
+        self.steppers_enabled = False
+        self.steppers_disabled = 0                   # times the steppers were disabled
+        self._idle_since = time.monotonic()          # Marlin's previous_move_ms
         self.timeline = []        # (monotonic time, line) for every line received
         self._next_report = None
         self._blocked_since = None
@@ -106,6 +119,15 @@ class FakeMarlin(PtyDevice):
         with self.coalesced() if self.coalesce_replies else nullcontext():
             self._auto_report()
             self._run_queue()
+            self._stepper_idle()
+
+    def _stepper_idle(self):
+        now = time.monotonic()
+        if self.motion.busy() or self.homing:
+            self._idle_since = now
+        elif self.stepper_timeout_s and self.steppers_enabled and now - self._idle_since > self.stepper_timeout_s:
+            self.steppers_enabled = False
+            self.steppers_disabled += 1
 
     def _auto_report(self):
         if not self.report_interval:
@@ -171,7 +193,7 @@ class FakeMarlin(PtyDevice):
             if not self.homing:
                 axes = [a.lower() for a in line.split()[1:]] or ["x", "y", "z"]
                 self.motion.queue({axis: 0.0 for axis in axes}, None, duration_s=self.home_s)
-                self.homing = True
+                self.homing = self.steppers_enabled = True
                 return False
             if self.motion.busy():
                 return False
@@ -186,6 +208,7 @@ class FakeMarlin(PtyDevice):
             target = {axis: (base[axis] + value if self.relative else value)
                       for axis, value in words.items() if axis in "xyz"}
             self.motion.queue(target, self.feed)
+            self.steppers_enabled = True
         elif command == "M114":
             self.write_line(self.report())
         elif command == "M115":
@@ -213,11 +236,15 @@ class FakeMarlin(PtyDevice):
             words = self.words(line)
             if int(float(words.get("P", 0) or 0)) == 0:
                 self.fan_level = 0 if command == "M107" else min(int(float(words.get("S", 255) or 0)), 255)
-        elif command == "M84":
+        elif command in ("M18", "M84"):
             words = self.words(line)
-            if "S" in words:
-                self.stepper_timeout_s = float(words["S"] or 0)
+            if words.get("S"):                  # parser.seenval('S')
+                self.stepper_timeout_s = float(words["S"])
+                self._idle_since = time.monotonic()
             else:
+                if self.motion.busy():
+                    return False                # planner.finish_and_disable()
+                self.steppers_enabled = False
                 self.steppers_disabled += 1
         elif command in ("G21", "M410"):
             pass
