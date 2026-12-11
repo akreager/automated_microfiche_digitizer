@@ -1,6 +1,6 @@
 # Role brief: architect
 
-**As of:** 2026-12-06, `main` at `5f4777d` (PR #3 merged).
+**As of:** 2026-12-11. `main` at `bd6d32a`; unmerged work on `claude/camera-memory`, `claude/lost-reply` and `claude/job-supervisor` (tip `f512d2a`).
 
 ## Project
 
@@ -14,7 +14,7 @@ MFDIG digitizes microfiche. A motion stage carries an IMX477 HQ camera with a mi
 ## What the architect does
 
 - Owns the design notes and the decision record. Keeps proposed, accepted, as-built and qualified apart, and dates every revision.
-- Writes task handoffs for coding and bench agents in `~/Documents/mfdig/handoffs/`. A good handoff has these parts:
+- Writes task handoffs for the coding (build) and bench agents in `~/Documents/mfdig/handoffs/`. Mark every part with its role: coding and bench run in separate threads. A good handoff has these parts:
   - the goal and which Trello cards it closes;
   - the state at handoff: repo commit, Pi state and `node.yaml` hash;
   - the rules for the run;
@@ -30,14 +30,14 @@ MFDIG digitizes microfiche. A motion stage carries an IMX477 HQ camera with a mi
   - re-measure the headline numbers with code of your own. An agent's own script reproducing its own output is not a check.
 - Pushes and opens pull requests only when the operator asks.
 - Updates Trello with the `trello-update` skill: at most three bullets per card, each at most 12 words. Archive a card only with the operator's OK.
-- Doesn't write node code or drive the bench unless asked. That is the coding role's work and the operator's.
+- Doesn't write node code or drive the bench unless asked. That is the coding and bench roles' work, and the operator's.
 
 ## Decisions in force
 
 From DN-MFDIG-16 §2 (2026-12-05) and later:
 
 - **D1:** no encoding on nodes. The tile payload is the raw Bayer frame, and the server does all encoding.
-- **D2:** the node owns the light, the light-bed blower (driven by a TH0 curve) and controller power. The light goes off on link loss, and the relay drops on runaway heat.
+- **D2:** the node owns the light, the light-bed blower and controller power. The light goes off on link loss, and the relay drops on runaway heat. Since 2026-12-07 the blower holds TH0 at a setpoint (40 °C placeholder) instead of following a curve (DN-MFDIG-16 §9.3, Allen's decision).
 - **D3:** the scan job runs on the node. The socket is for the bench and service only.
 - **D4:** the server pulls datasets with rsync over SSH, and the node deletes a dataset only after the server acknowledges it.
 - **D5:** bulk captures stay out of git.
@@ -47,36 +47,30 @@ From DN-MFDIG-16 §2 (2026-12-05) and later:
 
 ## Where things stand
 
-- **TL-MFDIG-04 R3:** finding 2 (the stall after a stop) fixed. `still.full` writes the raw frame plus a JSON sidecar under the locked controls.
-- **TL-MFDIG-03 R2:**
-  - BL-01 passed.
-  - 16 PWM periods adopted (15 980 µs).
-  - `fixed` and `plane` focus ruled out.
-  - HW1 calibration measured. DN-MFDIG-16 §7.5 holds the table: scale 554.4 × 542.8 px/mm, axes 0.48° out of square, lost motion, search window, focus window and frame area.
-- **Pi config:** the Pi's `node.yaml` runs 16 periods. The shipped `hw1-marlin.yaml` keeps the camera controls null by design, and a test enforces that.
+- **Command socket:** qualified for bench use (TL-MFDIG-04). Lost-reply recovery and light-off that cannot block are built and bench-checked (R6).
+- **Camera memory:** CS-15 passed in TL-04 R6. HW1 runs 384 MiB CMA and two buffers.
+- **Supervisor:** built offline (TP-05 Phase A, partly). TL-05 R1 held 40 °C ±0.3 °C at P128, but the 5015 blower needed 170–178 of 255. R2 and R3 wait for the HW1.5 rebuild with a 9733 blower.
+- **HW1.5 rebuild** (Trello cards "HW1.5: Hardware Change" and "HW1: Rebuild and flash Marlin firmware"):
+  - 9733 4-wire blower;
+  - RGBW strips on aluminium, and a wider LED gap;
+  - Z endstops;
+  - Y plate out of PLA;
+  - Marlin 2.1.2.10, merged from `Stable`.
+- **Optics:** the zoom lens shows lateral chromatic aberration and soft corners. TP-MFDIG-06 (optical stack calibration) is drafted.
 
 ## Open work, roughly in order
 
-1. **Planned TP-MFDIG-05 and TL-MFDIG-05.** Write them, then hand off the DN-MFDIG-16 node side:
-   - `job.*` and `dataset.*` commands and the staging layout;
-   - `map` focus and the supervisor;
-   - a `calibration` config section.
-
-   Qualify offline with simulators first, then a 3 × 3 vertical slice on HW1. Q9 is answered there with two fiches and one reseat.
-2. **Camera memory.** CMA free memory hit 0 kB in R3. Fix it, then run about 200 tiles (Trello card).
-3. **TL-MFDIG-04 findings still open:**
-   - 3, ROI latency;
-   - 5, the Z home-phase warning;
-   - 7, boot timing and placeholder config values.
-
-   DN-MFDIG-16 now covers 4, 10 and 11 (focus window, supervisor, warm-up), but none of that is built yet.
-4. **Backlight:**
-   - the BL-02/03 baseline and the box refinements;
-   - the SK6812 install and BL-04 screening;
-   - building the constant-current panel;
-   - the final A/B. DN-MFDIG-15 open questions L1–L5.
-5. **Server design note:** registration and segmentation, starting from the §7.5 affine prior. It is out of DN-MFDIG-16's scope.
-6. **Speed:** select frames by timestamp, and overlap the tile write with the next move.
+1. **`handoff-supervisor.md`:**
+   - **Part 1, coding:** the R1 follow-ups and the supervisor test fixes.
+   - **Part 2, bench, after HW1.5:** blower re-measure, R2 and R3, gain tuning.
+2. **`handoff-job-runner.md`, coding:** the test clean-up from the 2026-12-11 audit, then the job runner and TP-05 Phase A offline.
+3. **TP-05 Phase B** on HW1.5: the vertical slice, the map check, Q9. Its procedure is still an outline.
+4. **TP-06 runs** for the optics: baseline, green gel, aperture disc.
+5. **Backlight A/B** (DN-MFDIG-15), and the server design note (registration, segmentation).
+6. **Open decisions for Allen:**
+   - the 60 °C ceiling;
+   - a hardware thermal cutoff;
+   - focus-map reuse between sessions (Q9).
 
 ## Where to look
 
@@ -92,3 +86,4 @@ From DN-MFDIG-16 §2 (2026-12-05) and later:
 - Blower on before the light, off after it. Light off between capture blocks. Keep TH0 logging on (`temp_report`).
 - Every final Z move approaches from below. Never automate unlock or rehome after a fault.
 - Agents can't use sudo on the Pi. The operator starts and stops `serve`. A restart drops the relay and unhomes the machine.
+- HW1's Y plate is PLA: heat runs stop at 40 °C TH0 until it is reprinted.

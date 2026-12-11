@@ -1,6 +1,8 @@
-# Role brief: coding
+# Role brief: coding (build)
 
-**As of:** 2026-12-07, branch `claude/job-supervisor` (from `claude/lost-reply`; none merged into `main`). Offline tests: 177 passing in about 97 s (`cd capture-node && python3 -m unittest discover -s tests`).
+**As of:** 2026-12-11, branch `claude/job-supervisor` at `f512d2a` (from `claude/lost-reply`; none merged into `main`). Offline tests: 177 passing in about 96 s (`cd capture-node && python3 -m unittest discover -s tests`), stable across repeated runs (architect audit, 2026-12-11).
+
+**Scope (from 2026-12-11).** You build: node code, its tests and fakes, configs, contract docs, images. Bench runs on the hardware belong to the bench role ([bench.md](bench.md)), in a separate thread. Don't run tests on HW1 or drive the bench; a handoff part marked for the bench role isn't yours. When your work needs a bench check, finish it offline, commit, and write a `**Status:**` line saying what the bench agent should verify.
 
 ## Project
 
@@ -52,16 +54,11 @@ Give the operator one `bash` command with the absolute script path. Build the AR
 
 ## Next coding work
 
-The architect's handoff sets the detail and the order.
+The architect's handoffs set the detail and the order:
 
-1. **The architect reviews TL-MFDIG-05 R1** (run 2026-12-08): blower minimum 47 is in `hw1-marlin.yaml`; the gains, the kick and the warm-up timers wait for that review.
-2. **The rest of DN-MFDIG-16 on the node, after that review:**
-   - commands: `job.submit`, `job.status`, `job.pause`, `job.resume`, `job.abort`, `dataset.list`, `dataset.ack`;
-   - the `active/`, `ready/` and `incomplete/` staging dirs and `acks.jsonl`;
-   - `tiles.jsonl` and `focus.jsonl`, and `telemetry.jsonl` per job (the node already writes it on request);
-   - `map` and `per_tile` focus, and the setpoint warm-up before mapping (§6.4);
-   - the job outcomes JO-07, JO-09, JO-11, JO-12 and JO-19 still need (TL-MFDIG-05).
-3. **Speed:** select frames by sensor timestamp instead of a fixed discard count, and overlap the tile write with the next move.
+1. **`handoff-supervisor.md`, Part 1:** small supervisor follow-ups and test fixes from the R1 review and the 2026-12-11 test audit.
+2. **`handoff-job-runner.md`:** the test-suite clean-up first, then the rest of DN-MFDIG-16 on the node (staging, focus, job runner, dataset commands), finishing TP-MFDIG-05 Phase A offline.
+3. **Later, speed:** select frames by sensor timestamp instead of a fixed discard count, and overlap the tile write with the next move.
 
 ## Working rules
 
