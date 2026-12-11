@@ -53,7 +53,11 @@ for md in pathlib.Path('.').rglob('*.md'):
         if not path.exists(): print(f'{md}: {t}')
 EOF
 # checksums in every run folder
-for d in assets/images/*/; do [ -f "$d/SHA256SUMS" ] && (cd "$d" && sha256sum --quiet -c SHA256SUMS) || true; done
+(
+  for d in assets/images/*/; do
+    (cd "$d" && sha256sum --quiet -c SHA256SUMS) || exit 1
+  done
+)
 # files over 1 MB added since the rule (30f026f); older ones stay in history (AGENTS.md)
 git diff --name-only --diff-filter=A 30f026f HEAD | while read f; do s=$(stat -c %s "$f" 2>/dev/null); [ "${s:-0}" -gt 1048576 ] && echo "$s $f"; done
 # CRLF endings
