@@ -35,6 +35,12 @@ class MarlinDialectTests(unittest.TestCase):
             "start": Kind.RESET,
             "echo:Case light: on": Kind.INFO,
             "X:1.00 Y:2.00 Z:3.00 E:0.00 Count X:93 Y:186 Z:3292": Kind.INFO,
+            # HW1, TL-MFDIG-04 R6: state and position reports while busy, the case light.
+            "S_XYZ:9": Kind.INFO,
+            "S_XYZ:5": Kind.INFO,
+            "X:13.65 Y:23.28 Z:10.48 Count X:1272 Y:2170 Z:11515": Kind.INFO,
+            "echo:Case light: OFF": Kind.INFO,
+            "echo:Case light: 128": Kind.INFO,
             "C:36.59 /0.00 @:0": Kind.TEMPERATURE,
             "T:20.00 /0.00 B:21.50 /0.00 @:0 B@:0": Kind.TEMPERATURE,
             "T0:20.00 /0.00 C:30.10 /0.00": Kind.TEMPERATURE,
@@ -63,9 +69,11 @@ class MarlinDialectTests(unittest.TestCase):
         status = self.d.parse_position(["echo:noise", "X:10.00 Y:-2.50 Z:12.35 E:0.00 Count X:930 Y:-232 Z:13554"])
         self.assertEqual(status.position, {"x": 10.0, "y": -2.5, "z": 12.35})
         self.assertIsNone(status.state)
-        # Without an extruder some builds omit E.
+        # Without an extruder some builds omit E. HW1's M114, then its state line (R6).
         status = self.d.parse_position(["X:0.00 Y:0.00 Z:1.00 Count X:0 Y:0 Z:1098"])
         self.assertEqual(status.position["z"], 1.0)
+        status = self.d.parse_position(["X:93.90 Y:160.20 Z:42.70 Count X:8733 Y:14899 Z:46863", "S_XYZ:5"])
+        self.assertEqual(status.position, {"x": 93.9, "y": 160.2, "z": 42.7})
         self.assertIsNone(self.d.parse_position(["ok"]))
 
     def test_identity_and_outputs(self):

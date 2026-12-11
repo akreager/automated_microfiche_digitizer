@@ -32,11 +32,31 @@ steppers stay energized until a nonzero M84 S sets one. With a timeout, the
 steppers drop once that long has passed with no move queued and no M84 S,
 as Marlin's idle loop does; other lines do not reset the timer.
 
+Lines HW1 sends besides replies (FULL_REPORT_TO_HOST_FEATURE, AUTOREPORT_POS,
+EXTRUDER_COUNT 0; examples from TL-MFDIG-04 R6, serve-TL04R6-1.log):
+
+  S_XYZ:9                                              G28 starts (homing)
+  echo:busy: processing                                every 2 s while blocked,
+  X:13.65 Y:23.28 Z:10.48 Count X:1272 Y:2170 Z:11515    then where the stage is,
+  S_XYZ:5                                                then the state
+  X:0.00 Y:0.00 Z:5.00 Count X:0 Y:0 Z:5488            G28 ends, before its ok,
+  S_XYZ:0                                                state 0
+  S_XYZ:5                                              twice after each G1
+  X:93.90 Y:160.20 Z:42.70 Count X:8733 Y:14899 Z:46863  M114: no E field,
+  S_XYZ:5                                                then the state
+  echo:Case light: OFF                                 after M355 (128 when on)
+
+The state is Marlin's M_StateEnum: 0 init, 5 running, 9 homing. As stress
+beyond HW1's cadence, an extra S_XYZ also goes out at random intervals while
+a line blocks (seeded, so runs repeat). Like the keepalive, none of these
+lines is sent when keepalive is False.
+
 Run standalone to drive an agent offline:  python3 tests/fake_marlin.py
 """
 
 from collections import deque
 from contextlib import nullcontext
+import random
 import re
 import sys
 import time
@@ -51,7 +71,7 @@ WORD = re.compile(r"([A-Z])(-?\d+(?:\.\d+)?)")
 
 
 class FakeMarlin(PtyDevice):
-    def __init__(self, time_scale=1.0, home_s=0.3, keepalive_s=2.0, stepper_timeout_s=0.0):
+    def __init__(self, time_scale=1.0, home_s=0.3, keepalive_s=2.0, stepper_timeout_s=0.0, seed=0):
         super().__init__()
         self.motion = Motion(time_scale)
         self.home_s = home_s
@@ -80,6 +100,9 @@ class FakeMarlin(PtyDevice):
         self.steppers_disabled = 0                   # times the steppers were disabled
         self._idle_since = time.monotonic()          # Marlin's previous_move_ms
         self.timeline = []        # (monotonic time, line) for every line received
+        self.grbl_state = 0       # S_XYZ: Marlin's M_StateEnum, 0 init
+        self.random = random.Random(seed)
+        self._next_state_report = None
         self._next_report = None
         self._blocked_since = None
         self._last_busy = 0.0
@@ -152,9 +175,15 @@ class FakeMarlin(PtyDevice):
                 now = time.monotonic()
                 if self._blocked_since is None:
                     self._blocked_since = self._last_busy = now
-                elif now - self._last_busy >= self.keepalive_s and self.keepalive:
+                    self._next_state_report = now + self.random.uniform(0, self.keepalive_s)
+                elif self.keepalive and now - self._last_busy >= self.keepalive_s:
                     self._last_busy = now
                     self.write_line("echo:busy: processing")
+                    self.write_line(self.report(self.motion.current()))
+                    self.write_line(f"S_XYZ:{self.grbl_state}")
+                elif self.keepalive and now >= self._next_state_report:
+                    self._next_state_report = now + self.random.uniform(0, self.keepalive_s)
+                    self.write_line(f"S_XYZ:{self.grbl_state}")
                 return
             self._blocked_since = None
             self.queue.popleft()
@@ -174,9 +203,10 @@ class FakeMarlin(PtyDevice):
         self.write_line(text)
         return True
 
-    def report(self):
-        p = self.motion.planned()
-        return (f"X:{p['x']:.2f} Y:{p['y']:.2f} Z:{p['z']:.2f} E:0.00 "
+    def report(self, p=None):
+        """M114's position line, as HW1 prints it: no E with no extruder."""
+        p = self.motion.planned() if p is None else p
+        return (f"X:{p['x']:.2f} Y:{p['y']:.2f} Z:{p['z']:.2f} "
                 f"Count X:{round(p['x'] * 93)} Y:{round(p['y'] * 93)} Z:{round(p['z'] * 1097.5)}")
 
     def execute(self, line):
@@ -194,10 +224,15 @@ class FakeMarlin(PtyDevice):
                 axes = [a.lower() for a in line.split()[1:]] or ["x", "y", "z"]
                 self.motion.queue({axis: 0.0 for axis in axes}, None, duration_s=self.home_s)
                 self.homing = self.steppers_enabled = True
+                self.grbl_state = 9
+                self.write_line("S_XYZ:9")
                 return False
             if self.motion.busy():
                 return False
             self.homing = False
+            self.grbl_state = 0
+            self.write_line(self.report(self.motion.current()))
+            self.write_line("S_XYZ:0")
         elif command in ("G90", "G91"):
             self.relative = command == "G91"
         elif command in ("G0", "G1"):
@@ -209,8 +244,12 @@ class FakeMarlin(PtyDevice):
                       for axis, value in words.items() if axis in "xyz"}
             self.motion.queue(target, self.feed)
             self.steppers_enabled = True
+            self.grbl_state = 5
+            self.write_line("S_XYZ:5")
+            self.write_line("S_XYZ:5")
         elif command == "M114":
             self.write_line(self.report())
+            self.write_line(f"S_XYZ:{self.grbl_state}")
         elif command == "M115":
             self.write_line("FIRMWARE_NAME:Marlin 2.1.2.1 (Dec 16 2023 22:16:45) SOURCE_CODE_URL:github.com/"
                             "MarlinFirmware/Marlin PROTOCOL_VERSION:1.0 MACHINE_TYPE:Microfiche Digitizer")

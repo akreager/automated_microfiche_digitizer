@@ -181,6 +181,33 @@ class MarlinControllerTests(ControllerContract, unittest.IsolatedAsyncioTestCase
         [event] = self.lost_replies()
         self.assertEqual((event["line"], event["resent"], event["recovered"]), ("M114", True, False))
 
+    async def test_state_and_position_reports_are_not_replies(self):
+        # HW1 sends S_XYZ and a position line with each busy keepalive, and
+        # S_XYZ after G28, G1 and M114 (TL-MFDIG-04 R6). None is a reply.
+        await self.motion.home()
+        self.sim.motion.time_scale = 0.5        # 0.5 s for 2.5 mm at 600 mm/min: busy reports arrive
+        position, _ = await self.motion.move({"z": 2.5})
+        self.assertAlmostEqual(position["z"], 2.5, places=2)
+        written = b"".join(self.sim.writes).decode()
+        self.assertIn("S_XYZ:9", written)
+        self.assertIn("S_XYZ:5", written)
+        self.assertRegex(written, r"echo:busy: processing\nX:[\d.]+ Y:[\d.]+ Z:[\d.]+ Count X:")
+        self.assertNotIn(" E:", written, "HW1 has no extruder")
+        self.assertIsNone(self.motion.fault)
+        self.assertEqual((self.motion.lost_replies, self.lost_replies()), (0, []))
+
+    async def test_state_reports_do_not_hide_a_lost_reply(self):
+        # M114 runs and prints its position and S_XYZ, but its ok is lost.
+        # Those lines are not keepalives: recovery still starts at
+        # reply_silence_s, and the resent M114 answers.
+        await self.motion.home()
+        self.sim.drop_ok["M114"] = 1
+        status = await self.motion.position()
+        self.assertAlmostEqual(status["z"], 0.0, places=2)
+        [event] = self.lost_replies()
+        self.assertEqual((event["line"], event["resent"], event["recovered"]), ("M114", True, True))
+        self.assertIsNone(self.motion.fault)
+
     async def test_stepper_idle_timeout_and_restore(self):
         # JO-16 on HW1.5's build (DEFAULT_STEPPER_TIMEOUT_SEC 0): the job's
         # M84 S0 and the restore of the build's default are sent and accepted.
