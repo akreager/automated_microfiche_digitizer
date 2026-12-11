@@ -9,6 +9,7 @@ polls job.status while it waits, which keeps the server link up, as the
 server's system.ping does.
 """
 
+import asyncio
 import copy
 import errno
 import hashlib
@@ -31,6 +32,7 @@ import support
 from agent import errors
 from agent.errors import CommandError
 from agent.job.focus import Grid
+from agent.job.runner import JobRunner
 import mfdig_client  # noqa: E402 (support puts tools/ on the path)
 from mfdig_client import NodeError
 from test_main import free_port
@@ -275,6 +277,53 @@ class ValidationTests(JobTestCase):
         self.sim.kill()
         self.wait_until(lambda: self.node.motion.fault is not None, what="the fault")
         self.assertRejected("faulted")
+
+    def test_two_submits_at_once(self):
+        # Requests run concurrently. The second must not start a job of its own
+        # while the first is switching the relay on.
+        self.assertFalse(self.node.relay.energized)
+        first = self.client.send("job.submit", job=json.dumps(self.job()))
+        second = self.client.send("job.submit", job=json.dumps(self.job(job_id="J-0002")))
+        replies = {}
+        while len(replies) < 2:
+            header, _ = self.client.read_message()
+            if header.get("id") in (first, second):
+                replies[header["id"]] = header
+        self.assertTrue(replies[first]["ok"], replies[first])
+        self.assertEqual(replies[first]["result"]["job_id"], "J-0001")
+        error = NodeError(replies[second].get("error", {}))
+        self.assertEqual((error.code, error.details.get("reason")), (errors.JOB_REJECTED, "job_running"),
+                         replies[second])
+        self.assertEqual(self.status()["job_id"], "J-0001")
+        self.assertEqual([path.name.startswith(self.status()["dataset_id"]) for path in
+                          (self.staging / "active").iterdir()], [True], "one dataset in active/")
+
+    def test_submit_during_relay_on(self):
+        # The serial link is up before relay.on has started the supervisor. A
+        # job submitted in that window starts once relay.on has finished.
+        events, real_start, supervisor = [], JobRunner.start, self.node.supervisor
+        real_supervise = supervisor.start
+
+        async def slow_supervise():
+            await asyncio.sleep(0.5)
+            await real_supervise()
+            events.append("supervisor started")
+
+        def start(node, job, text):
+            events.append("job started")
+            return real_start(node, job, text)
+
+        supervisor.start = slow_supervise
+        with mock.patch.object(JobRunner, "start", staticmethod(start)):
+            relay = self.client.send("relay.on")
+            deadline = time.monotonic() + 5      # no requests here: a reply read now would be lost
+            while not self.node.motion.connected:
+                self.assertLess(time.monotonic(), deadline, "the serial link")
+                time.sleep(0.005)
+            submit = self.client.send("job.submit", job=json.dumps(self.job()))
+            self.client.wait(relay)
+            self.assertEqual(self.client.wait(submit)[0]["job_id"], "J-0001")
+        self.assertEqual(events, ["supervisor started", "job started"])
 
     def test_relay_off_and_cannot_switch_on(self):
         async def fail():

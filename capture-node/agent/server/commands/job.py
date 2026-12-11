@@ -36,30 +36,34 @@ async def submit(ctx, job):
     node = _node_jobs(ctx)
     job, text = validate.parse(job)
     validate.check(job, ctx.config)
-    if node.job_active:
-        validate.reject("job_running", f"job {node.job.job['job_id']} is {node.job.state}")
-    staged = node.staging.find_job(job["job_id"])
-    if staged is not None:
-        validate.reject("job_staged", f"dataset {staged[1]} in {staged[0]}/ already holds job {job['job_id']}",
-                        dataset_id=staged[1])
-    payload = raw.payload_bytes(ctx.config.camera, job["camera"]["payload"])
-    needed = int(1.2 * len(job["tiles"]) * payload)
-    free = node.staging.free_bytes()
-    if free < needed:
-        validate.reject("staging_space", f"staging has {free} bytes free; this job needs 1.2 x {len(job['tiles'])} "
-                        f"tiles x {payload} bytes = {needed}", free_bytes=free, needed_bytes=needed)
-    if node.motion.fault:
-        validate.reject("faulted", "a controller fault is latched; home or cycle the relay", fault=node.motion.fault)
-    if not (node.relay.energized and node.motion.connected):
-        try:
-            async with node.locks["power"]:
+    # Under the power lock: no relay.on, relay.off or other job.submit is
+    # half done while this one checks the node and starts the job.
+    async with node.locks["power"]:
+        if node.job_active:
+            validate.reject("job_running", f"job {node.job.job['job_id']} is {node.job.state}")
+        staged = node.staging.find_job(job["job_id"])
+        if staged is not None:
+            validate.reject("job_staged", f"dataset {staged[1]} in {staged[0]}/ already holds job "
+                            f"{job['job_id']}", dataset_id=staged[1])
+        payload = raw.payload_bytes(ctx.config.camera, job["camera"]["payload"])
+        needed = int(1.2 * len(job["tiles"]) * payload)
+        free = node.staging.free_bytes()
+        if free < needed:
+            validate.reject("staging_space", f"staging has {free} bytes free; this job needs 1.2 x "
+                            f"{len(job['tiles'])} tiles x {payload} bytes = {needed}",
+                            free_bytes=free, needed_bytes=needed)
+        if node.motion.fault:
+            validate.reject("faulted", "a controller fault is latched; home or cycle the relay",
+                            fault=node.motion.fault)
+        if not (node.relay.energized and node.motion.connected):
+            try:
                 await node.relay_on()
-        except CommandError as error:
-            validate.reject("relay", f"the relay is off and could not be switched on: {error.message}",
-                            error_code=error.code)
-    if node.motion.fault:
-        validate.reject("faulted", "a controller fault is latched", fault=node.motion.fault)
-    node.job = JobRunner.start(node, job, text)
+            except CommandError as error:
+                validate.reject("relay", f"the relay is off and could not be switched on: {error.message}",
+                                error_code=error.code)
+        if node.motion.fault:
+            validate.reject("faulted", "a controller fault is latched", fault=node.motion.fault)
+        node.job = JobRunner.start(node, job, text)
     return {"job_id": job["job_id"], "dataset_id": node.job.dataset.id, "state": node.job.state}
 
 
