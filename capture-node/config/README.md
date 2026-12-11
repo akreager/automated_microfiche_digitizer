@@ -22,7 +22,7 @@ The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../ag
 | `supervisor.blower.send_interval_s` | 2 (default) | At most one `M106` this often (§9.3) |
 | `job.link_timeout_s` | 15 | Server link lost after this with no request from the session holder and none in flight |
 | `job.light_idle_s` | 60 | Light off after this with no capture |
-| `job.light_warmup_ms`, `warmup_max_s`, `settle_band_c`, `settle_s`, `max_pause_s` | 500, 1200, 0.3, 300, 1800 | For the job runner (§6.4, §9.4, §11) |
+| `job.light_warmup_ms`, `warmup_max_s`, `settle_band_c`, `settle_s`, `max_pause_s` | 500, 1800, 0.3, 300, 1800 | For the job runner (§6.4, §9.4, §11). `warmup_max_s` from TL-MFDIG-05 R1, which settled at 23.8 min |
 
 Every HW1 value except the operator's runaway rule is a placeholder until TL-MFDIG-05 R1. The loader requires `setpoint_c + override_c` below `runaway_c`, `min_level` ≤ `kick_level` ≤ 255, positive `kp` and `ti_s`, `cool_off_c` below the setpoint, `ceiling_c` (if set) above `setpoint_c + override_c`, a Marlin dialect, and `backlight` and `led_fan` outputs with level templates. There are no blower-curve or light-on-floor keys; setpoint control replaced them (§9.3, 2026-12-07).
 

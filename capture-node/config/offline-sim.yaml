@@ -79,7 +79,7 @@ job:
   link_timeout_s: 15
   light_idle_s: 60
   light_warmup_ms: 500
-  warmup_max_s: 1200
+  warmup_max_s: 1800
   settle_band_c: 0.3
   settle_s: 300
   max_pause_s: 1800

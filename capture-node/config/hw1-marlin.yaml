@@ -159,7 +159,9 @@ job:
                            # (and none in flight) is server link loss: light off
   light_idle_s: 60         # PLACEHOLDER: light off after this with no capture
   light_warmup_ms: 500     # PLACEHOLDER: LED output after switch-on is unmeasured
-  warmup_max_s: 1200       # PLACEHOLDER: warm-up before mapping ends by this at the latest
+  warmup_max_s: 1800       # warm-up before mapping ends by this at the latest. TL-MFDIG-05 R1
+                           # met the rule below at 23.8 min with the placeholder gains, past the
+                           # earlier 1200 s; 1800 s leaves margin (architect, 2026-12-11)
   settle_band_c: 0.3       # PLACEHOLDER: warm-up ends when TH0 has stayed within this
   settle_s: 300            #   of the setpoint for this long (PLACEHOLDER)
   max_pause_s: 1800        # PLACEHOLDER: a longer pause fails the job

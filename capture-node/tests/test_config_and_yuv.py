@@ -50,6 +50,7 @@ class ConfigTests(unittest.TestCase):
                           blower.send_interval_s), (47, 255, 500, 8, 2.0))
         self.assertEqual((hw1.job.link_timeout_s, hw1.job.light_idle_s, hw1.job.settle_band_c, hw1.job.settle_s),
                          (15, 60, 0.3, 300))
+        self.assertEqual(hw1.job.warmup_max_s, 1800, "TL-MFDIG-05 R1 settled at 23.8 min")
         self.assertEqual(hw1.illumination.pwm_period_us, 998)
         calibration = hw1.calibration
         self.assertEqual(calibration["focus_window_mm"].value, [38.6, 39.9])

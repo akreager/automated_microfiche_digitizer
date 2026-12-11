@@ -71,14 +71,14 @@ SUPERVISOR = {
     "blower": {"setpoint_c": 40.0, "kp": 30, "ti_s": 180, "min_level": 47, "kick_level": 255, "kick_ms": 500,
                "override_c": 3, "cool_off_c": 30, "deadband_levels": 8},
 }
-JOB = {"link_timeout_s": 15, "light_idle_s": 60, "light_warmup_ms": 500, "warmup_max_s": 1200,
+JOB = {"link_timeout_s": 15, "light_idle_s": 60, "light_warmup_ms": 500, "warmup_max_s": 1800,
        "settle_band_c": 0.3, "settle_s": 300, "max_pause_s": 1800}
 FAN_OUTPUT = {"led_fan": {"level": ["M106 P0 S{level}"], "on_level": 255, "off": ["M107 P0"]}}
 # Timers scaled by 1/10 like the reply timing, set after validation (M155
 # takes whole seconds on Marlin; the fake accepts 0.2). Gains are not scaled.
 SUPERVISOR_SCALED = {"report_interval_s": 0.2, "stale_query_s": 1.0, "runaway_window_s": 3.0, "tick_s": 0.02}
 BLOWER_SCALED = {"send_interval_s": 0.2, "kick_ms": 50}
-JOB_SCALED = {"link_timeout_s": 1.5, "light_idle_s": 6.0, "light_warmup_ms": 50, "warmup_max_s": 120.0,
+JOB_SCALED = {"link_timeout_s": 1.5, "light_idle_s": 6.0, "light_warmup_ms": 50, "warmup_max_s": 180.0,
               "settle_s": 30.0, "max_pause_s": 180.0}
 
 
