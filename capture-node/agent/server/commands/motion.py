@@ -11,7 +11,7 @@ from ..registry import Enum, ListOf, Opt, command
 
 
 AXIS = Enum("X", "Y", "Z")
-MOVING = ["relay_on", "controller_ready", "not_faulted"]
+MOVING = ["relay_on", "controller_ready", "not_faulted", "no_job"]
 
 
 def _result(ctx, position, completed_ns):
@@ -22,7 +22,7 @@ def _result(ctx, position, completed_ns):
 
 
 @command("motion.home", params={"axes": Opt(ListOf(AXIS, 1, 3)), "after_home": Opt(bool, True)},
-         requires=["relay_on", "controller_ready"], lock="motion")
+         requires=["relay_on", "controller_ready", "no_job"], lock="motion")
 async def home(ctx, axes=None, after_home=True):
     """Home the given axes (default all) and confirm the reported position.
 
@@ -63,7 +63,7 @@ async def wait_idle(ctx, timeout_s=None):
     return _result(ctx, position, completed)
 
 
-@command("motion.position", requires=["relay_on", "controller_ready"], lock="motion")
+@command("motion.position", requires=["relay_on", "controller_ready", "no_job"], lock="motion")
 async def position(ctx):
     """Current position. Confirmed after a completion barrier once any axis is
     homed; before homing it is the controller's unverified report."""

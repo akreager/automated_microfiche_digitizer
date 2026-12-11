@@ -191,8 +191,9 @@ class CommandServer:
         log.info("client %s disconnected", connection.peer)
         if self.controller is connection:
             self.release(connection, "client disconnected")
-            if self.node.motion.moving:
+            if self.node.motion.moving and not self.node.job_running:
                 # Watchdog: the client that started this motion can no longer stop it.
+                # A running job pauses after the move in flight instead (DN-MFDIG-16 11).
                 log.warning("controlling client dropped during motion; stopping")
                 try:
                     await self.node.motion.stop("controlling client disconnected")

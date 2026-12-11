@@ -22,7 +22,7 @@ log = logging.getLogger("mfdig.focus")
         "format": Opt(FORMAT, "y8"),
         "approach": Opt(Enum("from_below", "direct"), "from_below"),
     },
-    requires=["relay_on", "controller_ready", "not_faulted"],
+    requires=["relay_on", "controller_ready", "not_faulted", "no_job"],
     lock=("motion", "camera"),
 )
 async def step(ctx, z, settle_ms=None, discard_frames=None, roi=None, format="y8", approach="from_below"):

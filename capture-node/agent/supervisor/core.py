@@ -13,6 +13,7 @@ Actions:
   ("stop", reason)           stop motion
   ("drop", code, cause, message, details)   drop the relay and latch code
   ("thermal", data)          emit a thermal event
+  ("link_lost", reason)      the server link was lost: a running job pauses
 """
 
 from collections import deque
@@ -60,6 +61,9 @@ class Core:
         self.blower.reset()
         self.light = False
         self.light_level = 0
+        self.light_held = False     # a job holds the light: no light_idle_s rule (9.4)
+        self.light_off_reason = None
+        self.light_off_code = None  # the error code of a light-off a fault caused, else None
         self.th0 = None
         self.th0_at = None
         self.started_at = None
@@ -170,7 +174,9 @@ class Core:
             self.stale_at = t
             if self.light:
                 self.light, self.light_level = False, 0
-                actions.append(Action("light_off", (f"no TH0 reading for {t - since:.1f} s",)))
+                self.light_off_reason = f"no TH0 reading for {t - since:.1f} s"
+                self.light_off_code = errors.THERMAL_SENSOR
+                actions.append(Action("light_off", (self.light_off_reason,)))
             self.blower.force(t, LEVEL_MAX)
             actions += [Action("blower", (LEVEL_MAX,)), Action("query")]
         elif self.stale_at is not None and t - self.stale_at > self.config.stale_query_s:
@@ -182,7 +188,7 @@ class Core:
         if self.link_up and not self.link_busy and t - self.link_heard > self.job.link_timeout_s:
             actions += self.link_lost(t, f"no request from the session holder for {t - self.link_heard:.1f} s",
                                       stop_motion=True)
-        if self.light and t - self.last_capture > self.job.light_idle_s:
+        if self.light and not self.light_held and t - self.last_capture > self.job.light_idle_s:
             actions += self.light_off(t, f"no capture for {self.job.light_idle_s:g} s (light_idle_s)")
         return actions
 
@@ -200,12 +206,14 @@ class Core:
         self.last_capture = t
         return self._blower(t)
 
-    def light_off(self, t, reason):
-        """The light is going off (any cause). Returns the light-off action, if
-        it was on, and the blower's change to its light-off rule."""
+    def light_off(self, t, reason, code=None):
+        """The light is going off (any cause; code names a fault). Returns the
+        light-off action, if it was on, and the blower's change to its
+        light-off rule."""
         if not self.light:
             return []
         self.light, self.light_level = False, 0
+        self.light_off_reason, self.light_off_code = reason, code
         actions = [Action("light_off", (reason,))]
         if self.running and self.th0 is not None:
             actions += self._blower(t)
@@ -242,7 +250,7 @@ class Core:
             actions.append(Action("stop", (f"server link lost: {reason}",)))
         if self.running and self.th0 is not None and not any(a.kind == "blower" for a in actions):
             actions += self._blower(t)
-        return actions
+        return actions + [Action("link_lost", (reason,))]
 
     # ---------------------------------------------------------------- faults
 
@@ -251,4 +259,4 @@ class Core:
         after a relay drop this core decided: the drop removes the light's power."""
         if not self.running:
             return []
-        return self.light_off(t, f"controller fault {code}")
+        return self.light_off(t, f"controller fault {code}", code)

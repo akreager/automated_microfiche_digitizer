@@ -7,6 +7,7 @@ from .. import errors
 from ..camera.manager import CameraManager
 from ..errors import CommandError
 from ..hw import relay as relay_module
+from ..staging.datasets import Staging
 from ..motion.controller import AXES, MotionController
 from ..motion.link import SerialLink
 
@@ -28,6 +29,22 @@ class Node:
             from ..supervisor.supervisor import Supervisor
 
             self.supervisor = Supervisor(self)
+        self.job = None             # the current or last job (agent.job.runner.JobRunner)
+        self.staging = None
+        if config.job is not None:
+            self.staging = Staging(config.staging_dir)
+            # A dataset left in active/ by an agent that stopped mid-job (DN-MFDIG-16 11).
+            for dataset_id in self.staging.recover():
+                log.warning("dataset %s was in active/ at start: moved to incomplete/ as interrupted", dataset_id)
+
+    @property
+    def job_active(self):
+        """A job is preparing, capturing or paused: it owns motion, the camera and the light."""
+        return self.job is not None and self.job.active
+
+    @property
+    def job_running(self):
+        return self.job is not None and self.job.state in ("preparing", "capturing")
 
     def _planned_z(self):
         return (self.motion.planned or {}).get("z", 0.0)
@@ -71,6 +88,10 @@ class Node:
                                fault=self.motion.fault)
         if requirement == "homed" and set(AXES) - self.motion.homed:
             raise CommandError(errors.NOT_HOMED, "home the machine first (motion.home)")
+        if requirement == "no_job" and self.job_active:
+            raise CommandError(errors.JOB_ACTIVE, f"job {self.job.job['job_id']} is {self.job.state} and owns motion, "
+                               "the camera and the light; use job.pause, job.resume or job.abort",
+                               job_id=self.job.job["job_id"], state=self.job.state)
 
     # ----------------------------------------------------------------- relay
 
@@ -165,6 +186,8 @@ class Node:
 
     async def shutdown(self):
         try:
+            if self.job is not None:
+                await self.job.interrupt("the agent is shutting down")
             await self.relay_off("shutdown")
         finally:
             self.stop_telemetry()
@@ -178,4 +201,5 @@ class Node:
             "motion": self.motion.snapshot(),
             "camera": self.camera.status(),
             "supervisor": None if self.supervisor is None else self.supervisor.status(),
+            "job": None if self.job is None else self.job.status(),
         }

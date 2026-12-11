@@ -60,7 +60,7 @@ async def camera_status(ctx):
 
 
 @command("still.roi", params={"roi": Opt(Roi), "format": Opt(FORMAT, "y8"), "discard_frames": Opt(int)},
-         lock=("motion", "camera"))
+         requires=["no_job"], lock=("motion", "camera"))
 async def still_roi(ctx, roi=None, format="y8", discard_frames=None):
     """Uncompressed full-resolution crop taken now, with no motion.
 
@@ -125,7 +125,7 @@ def _sha256(data):
 
 
 @command("still.full", params={"path": Opt(str), "settle_ms": Opt(int), "discard_frames": Opt(int)},
-         lock=("motion", "camera"))
+         requires=["no_job"], lock=("motion", "camera"))
 async def still_full(ctx, path=None, settle_ms=None, discard_frames=None):
     """Full-resolution raw Bayer tile and a JSON sidecar, saved on the node.
 

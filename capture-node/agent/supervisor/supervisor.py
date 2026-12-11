@@ -30,6 +30,7 @@ class Supervisor:
         self._ticker = None
         self._kick_timer = None
         self._light_off_task = None
+        self._light_off_spawned = None
         self._seen_capture = None
         node.add_listener(self._on_event)
         node.motion.temperature_listener = self._on_reading
@@ -106,12 +107,29 @@ class Supervisor:
             self._carry(self.core.tick(self.now()))
 
     def link_activity(self, busy):
+        was_up = self.core.link_up
         self.core.link_activity(self.now(), busy)
+        if not was_up:
+            self.node.emit("link", {"up": True})
 
     def link_lost(self, reason, stop_motion=False):
         if self.core.link_up:
             log.warning("server link lost: %s", reason)
         self._carry(self.core.link_lost(self.now(), reason, stop_motion=stop_motion))
+
+    def hold_light(self, held):
+        """A job holds the light while it prepares and captures: light_idle_s
+        does not apply (DN-MFDIG-16 9.4). Every other light-off rule does."""
+        self.core.light_held = held
+
+    def light_off(self, reason):
+        """Switch the light off now, without the motion lock or the step in
+        flight (a job's pause, JO-19). Returns the light-off task, which drops
+        the relay if the off line is not acknowledged in time; None if the
+        light was off."""
+        self._light_off_spawned = None
+        self._carry(self.core.light_off(self.now(), reason))
+        return self._light_off_spawned
 
     def light_is_off(self, reason):
         """Node.light_off acknowledged an off line."""
@@ -192,7 +210,7 @@ class Supervisor:
             elif kind == "light_off":
                 then = [a for a in pending if a.kind == "blower"]
                 pending = [a for a in pending if a.kind != "blower"]
-                self._spawn(self._light_off(action.args[0], then))
+                self._light_off_spawned = self._spawn(self._light_off(action.args[0], then))
             elif kind == "blower":
                 self._spawn(self.motion.set_output(BLOWER_OUTPUT, level=action.args[0]))
                 self._arm_kick()
@@ -201,8 +219,14 @@ class Supervisor:
             elif kind == "report":
                 self._spawn(self.motion.report_temperature(action.args[0]))
             elif kind == "stop":
-                if self.motion.moving:
+                # A running job stops itself after the move in flight, which
+                # keeps position trusted (DN-MFDIG-16 11); M410 would not.
+                if self.motion.moving and not self.node.job_running:
                     self._spawn(self.motion.stop(action.args[0]))
+            elif kind == "link_lost":
+                self.node.emit("link", {"up": False, "reason": action.args[0]})
+                if self.node.job is not None:
+                    self.node.job.link_lost(action.args[0])
             elif kind == "drop":
                 self._spawn(self._drop(*action.args))
 
