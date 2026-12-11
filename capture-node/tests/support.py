@@ -72,7 +72,11 @@ SUPERVISOR = {
                "override_c": 3, "cool_off_c": 30, "deadband_levels": 8},
 }
 JOB = {"link_timeout_s": 15, "light_idle_s": 60, "light_warmup_ms": 500, "warmup_max_s": 1800,
-       "settle_band_c": 0.3, "settle_s": 300, "max_pause_s": 1800}
+       "settle_band_c": 0.3, "settle_s": 300, "max_pause_s": 1800, "focus_tolerance_mm": 0.075}
+# What a job section needs from other sections: the firmware's stepper idle
+# timeout to restore, and the focus window around the fake camera's PEAK_Z.
+STEPPER_TIMEOUT_S = 120
+FOCUS_WINDOW_MM = [3.0, 7.0]
 FAN_OUTPUT = {"led_fan": {"level": ["M106 P0 S{level}"], "on_level": 255, "off": ["M107 P0"]}}
 # Timers scaled by 1/10 like the reply timing, set after validation (M155
 # takes whole seconds on Marlin; the fake accepts 0.2). Gains are not scaled.
@@ -85,9 +89,11 @@ JOB_SCALED = {"link_timeout_s": 1.5, "light_idle_s": 6.0, "light_warmup_ms": 50,
 def supervised_config(port, staging_dir="/tmp", supervisor=None, blower=None, job=None, **sections):
     """A Marlin config with the supervisor, its timers scaled; supervisor,
     blower and job override values after validation."""
-    controller = dict(sections.pop("controller", {}))
+    controller = {"stepper_timeout_s": STEPPER_TIMEOUT_S, **sections.pop("controller", {})}
     controller["outputs"] = {**OUTPUTS["marlin"], **FAN_OUTPUT}
-    loaded = config("marlin", port, staging_dir, controller=controller,
+    calibration = {"focus_window_mm": {"value": FOCUS_WINDOW_MM, "source": "tests", "flag": "placeholder"},
+                   **sections.pop("calibration", {})}
+    loaded = config("marlin", port, staging_dir, controller=controller, calibration=calibration,
                     supervisor={key: dict(value) if isinstance(value, dict) else value
                                 for key, value in SUPERVISOR.items()},
                     job=dict(JOB), **sections)

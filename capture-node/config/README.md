@@ -22,13 +22,18 @@ The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../ag
 | `supervisor.blower.send_interval_s` | 2 (default) | At most one `M106` this often (§9.3) |
 | `job.link_timeout_s` | 15 | Server link lost after this with no request from the session holder and none in flight |
 | `job.light_idle_s` | 60 | Light off after this with no capture |
-| `job.light_warmup_ms`, `warmup_max_s`, `settle_band_c`, `settle_s`, `max_pause_s` | 500, 1800, 0.3, 300, 1800 | For the job runner (§6.4, §9.4, §11). `warmup_max_s` from TL-MFDIG-05 R1, which settled at 23.8 min |
+| `job.light_warmup_ms`, `warmup_max_s`, `settle_band_c`, `settle_s`, `max_pause_s` | 500, 1800, 0.3, 300, 1800 | For the job runner (§6.4, §9.4, §11). `warmup_max_s` from TL-MFDIG-05 R1, which settled at 23.8 min. A job's own `limits.max_pause_s` can only shorten `max_pause_s` |
+| `job.focus_tolerance_mm` | 0.075 | Largest leave-one-out miss of a `map` node, or plane residual, before the job falls back to a sweep at every tile (§6.4) |
+
+With a `job` section the loader also requires `controller.stepper_timeout_s` and the calibration entry `focus_window_mm`, below.
+
+**`controller.stepper_timeout_s`** is the stepper idle timeout the controller runs with outside a job, in seconds; 0 keeps the steppers energized. A job turns the timeout off at its start and restores this value at its end (JO-16). HW1.5's Marlin 2.1.2.10 build sets 0 (`DEFAULT_STEPPER_TIMEOUT_SEC 0`); a stock build uses 120. TP-MFDIG-05 JB-02 checks it on the build in use.
 
 Every HW1 value except the operator's runaway rule is a placeholder until TL-MFDIG-05 R1. The loader requires `setpoint_c + override_c` below `runaway_c`, 0 ≤ `min_level` ≤ `kick_level` ≤ 255, positive `kp` and `ti_s`, `cool_off_c` below the setpoint, `ceiling_c` (if set) above `setpoint_c + override_c`, a Marlin dialect, and `backlight` and `led_fan` outputs with level templates. There are no blower-curve or light-on-floor keys; setpoint control replaced them (§9.3, 2026-12-07).
 
 **`illumination.pwm_period_us`** is the light's PWM period (998 µs on HW1, TL-MFDIG-04 R2). Leave it unset for DC drive. The job runner will reject exposures that are not a whole number of periods (§9.6).
 
-**`calibration`** records the calibration in force for the dataset (§7.5): each entry has a `value` (any YAML value), a `source` naming the document it comes from, and a `flag` of `measured` or `placeholder`. It does not set the camera or motion.
+**`calibration`** records the calibration in force for the dataset (§7.5): each entry has a `value` (any YAML value), a `source` naming the document it comes from, and a `flag` of `measured` or `placeholder`. It does not set the camera or motion. With a `job` section it must include `focus_window_mm`, `[low, high]` inside `limits.z`: the Z range focus sweeps will stay inside.
 
 `controller.reply_silence_s` (default 5 s) is how long a Marlin line may go without an `ok` or a `busy` keepalive before the node starts a lost-reply recovery. It must be at least 4 s, twice Marlin's 2 s keepalive. `controller.light_off_timeout_s` (default 10 s) bounds a backlight off: unacknowledged by then, the node drops the relay. It must exceed `reply_silence_s` plus 2 s, so a recovery can finish first. See the [command socket](../agent/server/README.md#lost-replies) and TL-MFDIG-04 finding 13.
 

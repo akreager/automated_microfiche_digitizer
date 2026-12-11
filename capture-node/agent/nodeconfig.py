@@ -82,6 +82,10 @@ class ControllerConfig:
     reply_silence_s: float = 5.0
     # A light-off not acknowledged in this time drops the relay.
     light_off_timeout_s: float = 10.0
+    # The firmware's own stepper idle timeout (Marlin DEFAULT_STEPPER_TIMEOUT_SEC;
+    # 0: never). A job disables it and restores this value at its end (JO-16).
+    # Marlin cannot report it, so the config states it; required with a job section.
+    stepper_timeout_s: float | None = None
 
 
 @dataclass(frozen=True)
@@ -154,6 +158,7 @@ class JobConfig:
     settle_band_c: float        # warm-up ends when TH0 has stayed this close to the setpoint ...
     settle_s: float             # ... for this long
     max_pause_s: float          # a pause longer than this fails the job
+    focus_tolerance_mm: float   # a map node further than this from its leave-one-out value: per_tile (6.4)
 
 
 @dataclass(frozen=True)
@@ -349,12 +354,29 @@ def _job(raw):
     where = "job"
     _required(raw, JobConfig, where)
     keys = ("link_timeout_s", "light_idle_s", "light_warmup_ms", "warmup_max_s", "settle_band_c", "settle_s",
-            "max_pause_s")
+            "max_pause_s", "focus_tolerance_mm")
     job = _build(JobConfig, raw, where, numbers=keys,
                  positive=tuple(key for key in keys if key != "light_warmup_ms"))
     if job.light_warmup_ms < 0:
         raise ConfigError("job.light_warmup_ms must not be negative")
     return job
+
+
+def _job_needs(controller, calibration, limits):
+    """What the job runner reads from other sections (DN-MFDIG-16 6.3, 11)."""
+    if controller.stepper_timeout_s is None:
+        raise ConfigError("a job section needs controller.stepper_timeout_s, the firmware's own stepper idle "
+                          "timeout (Marlin DEFAULT_STEPPER_TIMEOUT_SEC), which each job restores at its end")
+    window = calibration.get("focus_window_mm")
+    value = None if window is None else window.value
+    if (not isinstance(value, list) or len(value) != 2
+            or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)
+            or not value[0] < value[1]):
+        raise ConfigError("a job section needs calibration.focus_window_mm, [low, high] in mm: focus sweeps "
+                          "stay inside it (DN-MFDIG-16 6.3, 7.5)")
+    low, high = limits["z"]
+    if not low <= value[0] < value[1] <= high:
+        raise ConfigError("calibration.focus_window_mm must lie inside limits.z")
 
 
 def _calibration(raw):
@@ -402,13 +424,16 @@ def from_dict(data, source="<memory>"):
     controller = _build(
         ControllerConfig, controller_raw, "controller",
         numbers=("baud", "connect_settle_s", "command_timeout_s", "motion_timeout_s", "home_timeout_s",
-                 "position_tolerance_mm", "status_poll_s", "reply_silence_s", "light_off_timeout_s"),
+                 "position_tolerance_mm", "status_poll_s", "reply_silence_s", "light_off_timeout_s",
+                 "stepper_timeout_s"),
         positive=("baud", "command_timeout_s", "motion_timeout_s", "home_timeout_s",
                   "position_tolerance_mm", "status_poll_s", "reply_silence_s", "light_off_timeout_s"),
     )
     if controller.reply_silence_s < REPLY_SILENCE_MIN_S:
         raise ConfigError(f"controller.reply_silence_s must be at least {REPLY_SILENCE_MIN_S:g} s, "
                           f"twice Marlin's {KEEPALIVE_S:g} s keepalive")
+    if controller.stepper_timeout_s is not None and controller.stepper_timeout_s < 0:
+        raise ConfigError("controller.stepper_timeout_s must not be negative (0: the steppers never time out)")
     if controller.light_off_timeout_s <= controller.reply_silence_s + KEEPALIVE_S:
         raise ConfigError("controller.light_off_timeout_s must exceed controller.reply_silence_s "
                           f"+ {KEEPALIVE_S:g} s, so a lost-reply recovery can finish first")
@@ -498,6 +523,8 @@ def from_dict(data, source="<memory>"):
     illumination = _build(IlluminationConfig, _section(data, "illumination", required=False), "illumination",
                           numbers=("pwm_period_us",), positive=("pwm_period_us",))
     calibration = _calibration(_section(data, "calibration", required=False))
+    if job is not None:
+        _job_needs(controller, calibration, limits)
 
     return NodeConfig(
         node_id=node_id,

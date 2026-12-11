@@ -16,6 +16,7 @@ controller:
   port: /dev/null           # replaced by --serial
   baud: 115200
   connect_settle_s: 0.2
+  stepper_timeout_s: 0      # as HW1.5's build
   outputs:
     backlight:
       level: ["M355 S1 P{level}"]
@@ -83,6 +84,15 @@ job:
   settle_band_c: 0.3
   settle_s: 300
   max_pause_s: 1800
+  focus_tolerance_mm: 0.075
+
+# Focus sweeps stay inside this window (DN-MFDIG-16 6.3, 7.5); the fake
+# camera is sharpest at Z 10.0.
+calibration:
+  focus_window_mm:
+    value: [9.0, 11.0]
+    source: "offline simulation"
+    flag: placeholder
 
 staging:
   dir: ./captures

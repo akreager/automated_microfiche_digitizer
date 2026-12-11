@@ -28,6 +28,11 @@ controller:
   # An unacknowledged backlight off drops the relay after this. Must exceed
   # reply_silence_s + 2 s, so a recovery can finish first.
   light_off_timeout_s: 10
+  # Marlin's DEFAULT_STEPPER_TIMEOUT_SEC in the build in use: a job sends
+  # M84 S0 so a pause keeps holding current, and restores this at its end
+  # (DN-MFDIG-16 11, JO-16). PLACEHOLDER: 0 is HW1.5's build
+  # (handoff-supervisor); stock Marlin is 120. TP-MFDIG-05 JB-02 checks it.
+  stepper_timeout_s: 0
   outputs:
     # Keep the light off except while capturing (operator, 2026-12-04): at
     # 50 % it warms the light bed, fiche and glass within minutes. The
@@ -165,6 +170,9 @@ job:
   settle_band_c: 0.3       # PLACEHOLDER: warm-up ends when TH0 has stayed within this
   settle_s: 300            #   of the setpoint for this long (PLACEHOLDER)
   max_pause_s: 1800        # PLACEHOLDER: a longer pause fails the job
+  focus_tolerance_mm: 0.075  # half the smallest 90 % focus depth, 150 um in TL-MFDIG-03 R2:
+                             # a map node further than this from its leave-one-out
+                             # value sends the job per_tile (DN-MFDIG-16 6.4)
 
 illumination:
   pwm_period_us: 998       # case-light PWM, measured in TL-MFDIG-04 R2 (9.6)

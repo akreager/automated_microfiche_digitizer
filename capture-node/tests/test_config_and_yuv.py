@@ -51,6 +51,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual((hw1.job.link_timeout_s, hw1.job.light_idle_s, hw1.job.settle_band_c, hw1.job.settle_s),
                          (15, 60, 0.3, 300))
         self.assertEqual(hw1.job.warmup_max_s, 1800, "TL-MFDIG-05 R1 settled at 23.8 min")
+        self.assertEqual(hw1.job.focus_tolerance_mm, 0.075, "half of TL-MFDIG-03 R2's smallest 90 % depth")
+        self.assertEqual(hw1.controller.stepper_timeout_s, 0, "HW1.5's DEFAULT_STEPPER_TIMEOUT_SEC")
         self.assertEqual(hw1.illumination.pwm_period_us, 998)
         calibration = hw1.calibration
         self.assertEqual(calibration["focus_window_mm"].value, [38.6, 39.9])
@@ -136,7 +138,9 @@ class ConfigTests(unittest.TestCase):
                        "kick_ms": 500, "override_c": 3, "cool_off_c": 30, "deadband_levels": 8},
         }
         data["job"] = {"link_timeout_s": 15, "light_idle_s": 60, "light_warmup_ms": 500, "warmup_max_s": 1200,
-                       "settle_band_c": 0.3, "settle_s": 300, "max_pause_s": 1800}
+                       "settle_band_c": 0.3, "settle_s": 300, "max_pause_s": 1800, "focus_tolerance_mm": 0.075}
+        data["controller"]["stepper_timeout_s"] = 0
+        data["calibration"] = {"focus_window_mm": {"value": [0.2, 0.8], "source": "test", "flag": "measured"}}
         return data
 
     def test_supervisor_and_job_sections(self):
@@ -183,6 +187,15 @@ class ConfigTests(unittest.TestCase):
             ("go together", lambda data: data.pop("supervisor")),
             ("needs settle_s", lambda data: data["job"].pop("settle_s")),
             ("job.link_timeout_s", lambda data: data["job"].update(link_timeout_s=0)),
+            # What the job runner reads from other sections (JO-16, DN-16 6.3).
+            ("needs focus_tolerance_mm", lambda data: data["job"].pop("focus_tolerance_mm")),
+            ("job.focus_tolerance_mm", lambda data: data["job"].update(focus_tolerance_mm=0)),
+            ("controller.stepper_timeout_s", lambda data: data["controller"].pop("stepper_timeout_s")),
+            ("controller.stepper_timeout_s", lambda data: data["controller"].update(stepper_timeout_s=-1)),
+            ("calibration.focus_window_mm", lambda data: data.pop("calibration")),
+            ("calibration.focus_window_mm",
+             lambda data: data["calibration"]["focus_window_mm"].update(value=[0.8, 0.2])),
+            ("inside limits.z", lambda data: data["calibration"]["focus_window_mm"].update(value=[0.2, 1.5])),
             ("led_fan", lambda data: data["controller"]["outputs"].pop("led_fan")),
             ("no temperature input|grblhal", lambda data: data["controller"].update(dialect="grblhal")),
         ]
