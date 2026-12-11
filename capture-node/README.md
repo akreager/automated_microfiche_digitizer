@@ -105,6 +105,14 @@ The tests need NumPy, PyYAML, pyserial and Pillow. They run the same command, co
 
 The grblHAL simulator, `tests/fake_grblhal.py`, has never been checked against a grblHAL board. A grblHAL test that passes shows that the code matches the fake, not the firmware. It stays unverified against hardware until HW2.
 
+Coverage of `agent/` and `tools/` is reported, not a gate. It needs coverage 7.10 or later (`pip install coverage`), which also measures the `serve` process that `tests/test_main.py` starts ([`.coveragerc`](.coveragerc)):
+
+```sh
+python3 -m coverage run -m unittest discover -s tests
+python3 -m coverage combine
+python3 -m coverage report
+```
+
 ## Design Philosophy
 
 The capture node is intentionally thin. It does not run a web server or any user-facing interface. All serving, processing, and operator interaction is handled by the processing server.
