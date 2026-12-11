@@ -608,6 +608,34 @@ class LinkLossJobTests(JobTestCase):
         self.assert_paused_by_link_loss(result, quiet)
         self.assertEqual(self.status()["state"], "paused", "the next request restores the link, not the job")
 
+    def test_link_lost_while_preparing(self):
+        # The light never comes on after the loss, even if the job was still
+        # homing; resume repeats the warm-up and the focus plan.
+        self.submit(self.job(focus=self.map_focus(points=[[20, 20], [80, 20], [20, 80], [80, 80]]),
+                             tiles=tiles((50.0,), (50.0,))))
+        dropped = time.monotonic()
+        self.client.close()
+        deadline = time.monotonic() + 5
+        status = self.watcher.call("job.status")[0]["job"]
+        while status["state"] != "paused":
+            self.assertLess(time.monotonic(), deadline, status)
+            time.sleep(0.01)
+            status = self.watcher.call("job.status")[0]["job"]
+        self.assertEqual(self.sent("M355 S1", dropped), [], "no light-on after the link was lost")
+        self.assertFalse(self.sim.case_light_on)
+        again = self.harness.client()
+        self.addCleanup(again.close)
+        again.claim()
+        again.call("job.resume")
+        self.client = again
+        status = self.wait_state("staged", "failed")
+        self.assertEqual(status["state"], "staged", status)
+        record = self.record(status)
+        [pause] = record["pauses"]
+        self.assertEqual((pause["from"], pause["outcome"]), ("preparing", "resumed"))
+        self.assertGreaterEqual(record["warmups"][-1]["started_utc"], pause["ended_utc"],
+                                "the warm-up runs after the pause, again if it had started")
+
     def wait_until_watched(self, predicate, timeout=3.0):
         deadline = time.monotonic() + timeout
         while not predicate():

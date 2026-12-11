@@ -325,6 +325,7 @@ class JobRunner:
 
     async def _warm_up_and_focus(self):
         self._set_state(PREPARING)
+        await self._checkpoint()        # a pause or link loss while homing: not even a brief light-on
         await self._light_on()
         await self._warm_up()
         await self._plan_focus()
