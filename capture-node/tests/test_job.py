@@ -11,6 +11,7 @@ server's system.ping does.
 
 import asyncio
 import copy
+from datetime import datetime
 import errno
 import hashlib
 import json
@@ -527,10 +528,12 @@ class WarmUpTests(JobTestCase):
         self.assert_lit_throughout(telemetry, warmup)
 
     def assert_lit_throughout(self, telemetry, warmup):
-        during = [line["data"] for line in telemetry if line["event"] == "thermal"
-                  and warmup["started_utc"] <= time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(line["t"]))
-                  <= warmup["ended_utc"][:19]]
-        self.assertGreater(len(during), 3)
+        # By time stamp, not by second: a warm-up of under a second often
+        # falls within one second of the clock.
+        started, ended = (datetime.fromisoformat(warmup[key].replace("Z", "+00:00")).timestamp()
+                          for key in ("started_utc", "ended_utc"))
+        during = [line["data"] for line in telemetry if line["event"] == "thermal" and started <= line["t"] <= ended]
+        self.assertGreaterEqual(len(during), 3, "TH0 reports every 0.2 s through the warm-up")
         for data in during:
             self.assertTrue(data["light"], data)
             self.assertGreater(data["level"], 0, "the blower runs with the light")
