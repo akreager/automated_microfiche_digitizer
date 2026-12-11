@@ -4,6 +4,8 @@ The same test body runs for both dialects; only the config's dialect changes.
 """
 
 import asyncio
+import errno
+import termios
 import time
 import unittest
 
@@ -122,6 +124,45 @@ class ControllerContract:
         with self.assertRaises(CommandError):
             await self.motion.move({"z": 1.0})
 
+    async def test_line_sent_during_a_disconnect_fails(self):
+        # A line sent while disconnect() stops the writer used to be queued
+        # after the pending lines were failed, and waited forever.
+        await self.motion.home()
+        closing = asyncio.create_task(self.motion.disconnect("test"))
+        await asyncio.sleep(0)
+        self.assertTrue(self.motion.connected, "disconnect is still stopping the writer")
+        with self.assertRaises(CommandError) as caught:
+            await asyncio.wait_for(self.motion.position(), 1.0)
+        self.assertEqual(caught.exception.code, errors.CONTROLLER_NOT_READY)
+        await closing
+        self.assertFalse(self.motion.connected)
+
+    async def test_a_write_error_fails_the_line(self):
+        # tcdrain()'s termios.error is not an OSError; it used to end the
+        # writer task and leave the line, and every later one, unanswered.
+        await self.motion.home()
+
+        def drain():
+            raise termios.error(errno.EIO, "Input/output error")
+
+        self.motion._link._port.flush = drain
+        with self.assertRaises(CommandError) as caught:
+            await asyncio.wait_for(self.motion.position(), 2.0)
+        self.assertEqual(caught.exception.code, errors.DISCONNECTED)
+        self.assertIn("Input/output error", self.motion.fault["message"])
+        self.assertFalse(self.motion.connected)
+
+    async def test_an_unexpected_writer_error_fails_the_line(self):
+        await self.motion.home()
+
+        def write(data):
+            raise RuntimeError("injected")
+
+        self.motion._link.write = write
+        with self.assertLogs("mfdig", "ERROR"), self.assertRaises(CommandError) as caught:
+            await asyncio.wait_for(self.motion.position(), 2.0)
+        self.assertEqual(caught.exception.code, errors.DISCONNECTED)
+        self.assertIn("RuntimeError: injected", self.motion.fault["message"])
 
     async def test_full_home_travels_to_after_home(self):
         self.motion.positions = {"after_home": {"x": 30.0, "y": 40.0, "z": 3.0}}

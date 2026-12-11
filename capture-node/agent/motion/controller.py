@@ -268,6 +268,8 @@ class MotionController:
         if self._link is not None:
             self._link.close()
             self._link = None
+        # A line queued while the writer was being stopped would wait forever.
+        self._fail_all(errors.DISCONNECTED, f"controller link closed: {reason}")
         was_connected = self.connected
         self.connected = False
         self._unconfirmed = False
@@ -413,6 +415,11 @@ class MotionController:
                     await asyncio.wait({tx.future}, timeout=wake - now)
             except (OSError, serial.SerialException) as error:
                 self._on_lost(f"serial write failed: {error}")
+            except Exception as error:
+                # Anything else would end this task with the line unanswered
+                # and every later line queued behind it.
+                log.exception("serial writer failed on %r", tx.line)
+                self._on_lost(f"serial write failed: {type(error).__name__}: {error}")
             finally:
                 self._current = None
 
@@ -483,7 +490,7 @@ class MotionController:
                 tx.resolve()
 
     async def _send(self, line, timeout=None, fault_on_error=False, epoch=None):
-        if not self.connected or self._queue is None:
+        if not self.connected or self._queue is None or self._closing:
             raise CommandError(errors.CONTROLLER_NOT_READY, "controller is not connected")
         tx = _Tx(line, timeout or self.cfg.command_timeout_s, fault_on_error)
         self._queue.put_nowait(tx)
