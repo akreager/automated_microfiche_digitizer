@@ -11,6 +11,7 @@ There is deliberately no streaming or preview mode on the node.
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+import dataclasses
 import logging
 import subprocess
 
@@ -33,7 +34,7 @@ def _picamera2_available():
 
 class CameraManager:
     def __init__(self, config, z_source=None):
-        self.config = config.camera
+        self.config = self._configured = config.camera
         self._z_source = z_source or (lambda: 0.0)
         self._executor = ThreadPoolExecutor(1, thread_name_prefix="camera")
         self._session = None
@@ -102,6 +103,21 @@ class CameraManager:
         size = [frame.format["width"], frame.format["height"]]
         self.last_capture = {"roi": [0, 0, *size], "format": "raw", "exposure_start_ns": frame.exposure_start_ns}
         return frame
+
+    async def use_controls(self, exposure_us=None, analogue_gain=None, colour_gains=None):
+        """Lock these controls in place of the config's, for a job (DN-MFDIG-16
+        6.2), or with no arguments go back to the config's. A change closes the
+        session, so the next capture opens one with the new controls."""
+        if exposure_us is None:
+            wanted = self._configured
+        else:
+            wanted = dataclasses.replace(self._configured, exposure_us=exposure_us, analogue_gain=analogue_gain,
+                                         colour_gains=tuple(colour_gains))
+        if wanted != self.config:
+            await self.close()
+            self.config = wanted
+            log.info("camera controls: exposure %s us, gain %s, colour gains %s",
+                     wanted.exposure_us, wanted.analogue_gain, wanted.colour_gains)
 
     def _cancel_idle(self):
         if self._idle_handle is not None:

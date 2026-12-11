@@ -34,6 +34,51 @@ def describe(fourcc, size, stride, framesize=None, sensor_bit_depth=None):
     }
 
 
+def raw12_stride(width):
+    """Bytes per row of a CSI-2 packed 12-bit frame: 1.5 bytes a pixel, rows
+    padded to 32 bytes (HW1: 4056 pixels, 6112 bytes; TL-MFDIG-04 R2)."""
+    return -(-width * 3 // 2 // 32) * 32
+
+
+def payload_bytes(camera_config, payload):
+    """The size of one full-frame tile payload (DN-MFDIG-16 7.3), for the
+    staging-space check before a job starts."""
+    if camera_config.backend == "fake":
+        width, height = camera_config.fake.get("full_size", camera_config.sensor_size)
+    else:
+        width, height = camera_config.sensor_size
+    return width * height if payload == "y8" else raw12_stride(width) * height
+
+
+def black_levels(metadata, bit_depth):
+    """libcamera reports SensorBlackLevels on a 16-bit scale."""
+    levels = metadata.get("SensorBlackLevels")
+    if levels is None or not bit_depth:
+        return None
+    return [level / 2 ** (16 - bit_depth) for level in levels]
+
+
+def exposure_record(camera, frame):
+    """The DN-MFDIG-16 7.4 exposure block of a raw frame: delivered values
+    from its metadata, and the locked controls requested."""
+    metadata = frame.metadata
+    return {
+        "exposure_us": metadata.get("ExposureTime"),
+        "analogue_gain": metadata.get("AnalogueGain"),
+        "digital_gain": metadata.get("DigitalGain"),
+        "colour_gains": metadata.get("ColourGains"),
+        "buffer_count": camera.buffer_count,
+        "black_level": black_levels(metadata, frame.format.get("bit_depth")),
+        "frames_discarded": frame.frames_discarded,
+        "timestamp_source": frame.timestamp_source,
+        "requested": {
+            "exposure_us": camera.exposure_us,
+            "analogue_gain": camera.analogue_gain,
+            "colour_gains": list(camera.colour_gains),
+        },
+    }
+
+
 def pack_csi2p12(pixels, stride):
     """Pack a (height, width) array of 12-bit values as CSI-2 RAW12.
 
