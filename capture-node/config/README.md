@@ -15,7 +15,7 @@ The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../ag
 | `supervisor.tick_s` | 0.5 (default) | How often the timers are checked |
 | `supervisor.blower.setpoint_c` | 40.0 | TH0 held while the light is on (§9.3). Must be above what full blower reaches at the working light level (37.7 °C at P128), or the blower saturates |
 | `supervisor.blower.kp`, `ti_s` | 30, 180 | Proportional gain in levels per °C; integral time |
-| `supervisor.blower.min_level`, `kick_level`, `kick_ms` | 64, 255, 500 | Minimum running level with the light on; start kick from off (Q3) |
+| `supervisor.blower.min_level`, `kick_level`, `kick_ms` | 47, 255, 500 | Minimum running level with the light on (TL-MFDIG-05 R1: the stop level + 16); start kick from off (Q3). A fan that idles at PWM 0, such as a 4-wire fan, may set `min_level` 0 and `kick_ms` 0 (no kick) |
 | `supervisor.blower.override_c` | 3 | 255 at or above `setpoint_c + override_c` |
 | `supervisor.blower.cool_off_c` | 30 | Light off: 255 until TH0 is below this, then off |
 | `supervisor.blower.deadband_levels` | 8 | Smallest change sent, except at a limit |
@@ -24,7 +24,7 @@ The command socket reads a YAML file, validated by [`agent/nodeconfig.py`](../ag
 | `job.light_idle_s` | 60 | Light off after this with no capture |
 | `job.light_warmup_ms`, `warmup_max_s`, `settle_band_c`, `settle_s`, `max_pause_s` | 500, 1800, 0.3, 300, 1800 | For the job runner (§6.4, §9.4, §11). `warmup_max_s` from TL-MFDIG-05 R1, which settled at 23.8 min |
 
-Every HW1 value except the operator's runaway rule is a placeholder until TL-MFDIG-05 R1. The loader requires `setpoint_c + override_c` below `runaway_c`, `min_level` ≤ `kick_level` ≤ 255, positive `kp` and `ti_s`, `cool_off_c` below the setpoint, `ceiling_c` (if set) above `setpoint_c + override_c`, a Marlin dialect, and `backlight` and `led_fan` outputs with level templates. There are no blower-curve or light-on-floor keys; setpoint control replaced them (§9.3, 2026-12-07).
+Every HW1 value except the operator's runaway rule is a placeholder until TL-MFDIG-05 R1. The loader requires `setpoint_c + override_c` below `runaway_c`, 0 ≤ `min_level` ≤ `kick_level` ≤ 255, positive `kp` and `ti_s`, `cool_off_c` below the setpoint, `ceiling_c` (if set) above `setpoint_c + override_c`, a Marlin dialect, and `backlight` and `led_fan` outputs with level templates. There are no blower-curve or light-on-floor keys; setpoint control replaced them (§9.3, 2026-12-07).
 
 **`illumination.pwm_period_us`** is the light's PWM period (998 µs on HW1, TL-MFDIG-04 R2). Leave it unset for DC drive. The job runner will reject exposures that are not a whole number of periods (§9.6).
 

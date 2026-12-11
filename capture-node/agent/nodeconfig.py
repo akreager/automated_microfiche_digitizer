@@ -121,7 +121,7 @@ class BlowerConfig:
     setpoint_c: float
     kp: float               # levels per °C
     ti_s: float             # integral time
-    min_level: int          # minimum running level while the light is on (Q3)
+    min_level: int          # minimum running level while the light is on (Q3); 0 for a fan that idles
     kick_level: int         # sent for kick_ms when the blower starts from off
     kick_ms: int
     override_c: float       # 255 at or above setpoint_c + override_c
@@ -293,7 +293,7 @@ def _blower(raw):
     blower = _build(BlowerConfig, raw, where,
                     numbers=("setpoint_c", "kp", "ti_s", "kick_ms", "override_c", "cool_off_c", "send_interval_s"),
                     positive=("kp", "ti_s", "override_c", "send_interval_s"))
-    _level(blower.min_level, f"{where}.min_level", low=1)
+    _level(blower.min_level, f"{where}.min_level")   # 0: a 4-wire fan that idles at PWM 0
     _level(blower.kick_level, f"{where}.kick_level", low=1)
     _level(blower.deadband_levels, f"{where}.deadband_levels", low=1)
     if blower.kick_level < blower.min_level:

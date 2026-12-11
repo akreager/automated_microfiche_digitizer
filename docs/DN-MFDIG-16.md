@@ -287,7 +287,7 @@ The supervisor runs whenever the relay is on, whether or not a job runs and whet
 While the light is on, the node holds TH0 at `setpoint_c` (placeholder 40.0 °C) by setting the blower. More blower cools, so the control is inverted: the level rises when TH0 is above the setpoint.
 
 - **Controller:** proportional plus integral on the TH0 error, evaluated at each report (`M155 S2`). Gains `kp` (placeholder 30 levels per °C) and `ti_s` (placeholder 180 s). The integral stops accumulating while the output is at a limit (anti-windup), and starts from `min_level` when the light comes on.
-- **Limits while the light is on:** never below `min_level` (the minimum running level, plus a `kick_level` for `kick_ms` when starting from off; Q3) and never above 255. The blower is never off while the light is on.
+- **Limits while the light is on:** never below `min_level` (the minimum running level, plus a `kick_level` for `kick_ms` when starting from off; Q3) and never above 255. The blower is never off while the light is on. A fan that idles at PWM 0, such as a 4-wire fan, may set `min_level` 0 and `kick_ms` 0: level 0 then means idle, not stopped (2026-12-11).
 - **High override:** at or above `setpoint_c + override_c` (placeholder 3 °C) the level is 255 regardless of the controller. The §9.5 cutoffs are unchanged.
 - **Light off:** the controller stops. The blower runs at 255 until TH0 is below `cool_off_c` (placeholder 30 °C), then stops (Q2).
 - **Sends:** `M106 P0 S<level>` only when the level changes by at least `deadband_levels` (placeholder 8) or reaches a limit, and at most once every 2 s.
@@ -459,3 +459,4 @@ TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mos
 - §5, 2026-12-07, from the supervisor build (TP-MFDIG-05 Phase A): a request in flight keeps the link up, and the timeout runs from the last request or reply. Under the earlier wording a `motion.home` or focus sweep longer than `link_timeout_s` would lose the link and stop its own motion. `session.release` also loses the link.
 - §9.4, 2026-12-07, from the same build: a light-on is refused with `THERMAL_SENSOR` while TH0 is stale, the state in which the node would turn it off.
 - §4 and §9.5, 2026-12-07: the blower curve's last references now point to the §9.3 rules. §15 Q2 and Q6 still describe the curve; their proposals stay as the operator answered them.
+- §9.3, 2026-12-11, for HW1.5's 4-wire 9733 blower: `min_level` may be 0, with no kick, for a fan that idles at PWM 0. The config loader accepted 1 to 255 before.

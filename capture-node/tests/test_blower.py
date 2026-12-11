@@ -196,6 +196,31 @@ class SetpointControlTests(unittest.TestCase):
         self.assertEqual(decision.level, self.config.min_level, "a request lowered the blower")
 
 
+class FourWireFanTests(unittest.TestCase):
+    """A 4-wire fan that idles at PWM 0 (HW1.5's 9733): min_level 0, no kick."""
+
+    def setUp(self):
+        self.config = dataclasses.replace(HW1, min_level=0, kick_ms=0)
+
+    def test_warms_with_the_fan_idling_then_holds(self):
+        loop = Loop(self.config).run(3600)
+        self.assertNotIn("kick", {d.mode for _, _, d in loop.reports})
+        reached = next(t for t, th0, _ in loop.reports if th0 >= self.config.setpoint_c)
+        self.assertEqual({d.level for t, _, d in loop.reports if t < reached - 120}, {0},
+                         "the fan left idle long before TH0 neared the setpoint")
+        self.assertTrue(loop.sends, "the controller never raised the fan")
+        held = [th0 for _, th0, _ in loop.since(2400)]
+        self.assertLessEqual(max(abs(th0 - self.config.setpoint_c) for th0 in held), 0.3)
+        self.assertTrue(all(0 <= d.level <= 255 for _, _, d in loop.reports))
+
+    def test_light_off_cools_then_returns_to_idle(self):
+        loop = Loop(self.config).run(1800)
+        loop.light_on = False
+        loop.run(3600)
+        self.assertEqual(loop.blower.level, 0)
+        self.assertIn(255, [level for _, level in loop.sends])
+
+
 class ModelMatchesBench(unittest.TestCase):
     """The light-bed model against TL-MFDIG-05 R1 on HW1 (2026-12-08)."""
 

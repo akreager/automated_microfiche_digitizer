@@ -197,6 +197,24 @@ class SupervisionTests(SupervisorTestCase):
         self.assertIsNotNone(error)
 
 
+class FourWireFanTests(SupervisorTestCase):
+    """min_level 0 and no kick: a 4-wire fan that idles at PWM 0 (HW1.5)."""
+    blower = {"min_level": 0, "kick_ms": 0}
+
+    def test_light_on_with_the_fan_idling(self):
+        before = time.monotonic()
+        result, _ = self.client.call("io.backlight", state="on")
+        self.assertEqual(result["blower"], 0)
+        self.assertEqual(self.sent("M355 S1 P128", before)[0][1], "M355 S1 P128")
+        time.sleep(0.5)
+        self.assertEqual(self.sent("M106", before), [], "a cold box: the fan stays at idle, no kick")
+        supervisor = self.status()["supervisor"]
+        self.assertTrue(supervisor["light"]["on"])
+        self.assertEqual((supervisor["blower"]["level"], supervisor["config"]["blower"]["min_level"]), (0, 0))
+        self.client.call("io.backlight", state="off")
+        self.wait_for(lambda s: not s["supervisor"]["light"]["on"], what="light off")
+
+
 class LinkLossTests(SupervisorTestCase):
     """JO-07."""
 

@@ -162,7 +162,7 @@ class ConfigTests(unittest.TestCase):
             ("setpoint_c \\+ override_c", supervisor(runaway_c=43)),
             ("min_level <= kick_level", blower(min_level=100, kick_level=80)),
             ("kick_level", blower(kick_level=256)),
-            ("min_level", blower(min_level=0)),
+            ("min_level", blower(min_level=-1)),
             ("kp", blower(kp=0)),
             ("ti_s", blower(ti_s=-1)),
             # No silent defaults, no curve.
@@ -192,6 +192,14 @@ class ConfigTests(unittest.TestCase):
         data = self.supervised()
         data["supervisor"]["ceiling_c"] = 60
         self.assertEqual(nodeconfig.from_dict(data).supervisor.ceiling_c, 60)
+
+    def test_blower_that_idles_at_level_0(self):
+        # A 4-wire fan that idles at PWM 0, such as HW1.5's 9733, needs no
+        # minimum and no start kick (handoff-supervisor Part 1, item 5).
+        data = self.supervised()
+        data["supervisor"]["blower"].update(min_level=0, kick_ms=0)
+        blower = nodeconfig.from_dict(data).supervisor.blower
+        self.assertEqual((blower.min_level, blower.kick_ms), (0, 0))
 
     def test_calibration_and_illumination(self):
         data = self.base()
