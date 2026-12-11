@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import threading
 
 from .. import errors
 from ..errors import CommandError
@@ -189,8 +190,13 @@ class Dataset:
 
 
 class Staging:
+    """ready/ and incomplete/ for dataset.list and dataset.ack. Those two run
+    in worker threads, since an ack deletes gigabytes; the lock keeps a
+    listing out of a dataset that an ack is deleting."""
+
     def __init__(self, root):
         self.root = Path(root)
+        self._lock = threading.Lock()
 
     def ensure(self):
         for name in (ACTIVE, READY, INCOMPLETE):
@@ -240,6 +246,10 @@ class Staging:
 
     def list(self):
         """Datasets in ready/ and incomplete/ (DN-MFDIG-16 8, step 1)."""
+        with self._lock:
+            return self._list()
+
+    def _list(self):
         entries = []
         for where in (READY, INCOMPLETE):
             for directory in self._datasets(where):
@@ -255,6 +265,10 @@ class Staging:
     def ack(self, dataset_id, sums_sha256):
         """DN-MFDIG-16 8, step 6: check the hash of SHA256SUMS, log the ack,
         then delete the dataset. A mismatch is refused and nothing is deleted."""
+        with self._lock:
+            return self._ack(dataset_id, sums_sha256)
+
+    def _ack(self, dataset_id, sums_sha256):
         if not valid_name(dataset_id):
             raise CommandError(errors.INVALID_PARAMS, "dataset_id is not a dataset name", param="dataset_id")
         if (self.root / INCOMPLETE / dataset_id).is_dir():

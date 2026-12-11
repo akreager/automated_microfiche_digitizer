@@ -959,6 +959,30 @@ class DatasetCommandTests(JobTestCase):
         self.assertEqual(caught.exception.code, errors.NOT_CONTROLLER)
 
 
+    def test_ack_does_not_block_the_node(self):
+        # Deleting a large dataset takes seconds on the Pi's SD card. The event
+        # loop (supervisor, serial, a running job) carries on meanwhile.
+        status = self.run_job(self.job(tiles=tiles((50.0,), (50.0,))))
+        [listed] = self.watcher.call("dataset.list")[0]["datasets"]
+        real_rmtree = shutil.rmtree
+
+        def slow_rmtree(path, *args, **kwargs):
+            time.sleep(1.0)
+            real_rmtree(path, *args, **kwargs)
+
+        with mock.patch("agent.staging.datasets.shutil.rmtree", slow_rmtree):
+            request = self.client.send("dataset.ack", dataset_id=status["dataset_id"],
+                                       sums_sha256=listed["sums_sha256"])
+            time.sleep(0.2)
+            started = time.monotonic()
+            self.watcher.call("job.status")
+            self.assertLess(time.monotonic() - started, 0.3, "job.status answered while the ack deletes")
+            entry = self.client.wait(request)[0]
+        self.assertEqual(entry["dataset_id"], status["dataset_id"])
+        self.assertFalse((self.staging / "ready" / status["dataset_id"]).exists())
+        self.assertEqual(self.status()["state"], "acknowledged")
+
+
 class SessionRulesTests(JobTestCase):
     """While a job runs it owns motion, the camera and the light."""
 

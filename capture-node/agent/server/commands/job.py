@@ -5,6 +5,8 @@ preparing, capturing or paused it owns motion, the camera and the light:
 commands that would move, capture or switch the light reply JOB_ACTIVE.
 """
 
+import asyncio
+
 from ... import errors
 from ...camera import raw
 from ...errors import CommandError
@@ -108,7 +110,7 @@ async def dataset_list(ctx):
     """Datasets in ready/ and incomplete/ with their state, size and, for
     ready/, the SHA-256 of SHA256SUMS that dataset.ack quotes."""
     node = _node_jobs(ctx)
-    return {"datasets": node.staging.list()}
+    return {"datasets": await asyncio.to_thread(node.staging.list)}
 
 
 @command("dataset.ack", params={"dataset_id": str, "sums_sha256": str})
@@ -116,9 +118,10 @@ async def dataset_ack(ctx, dataset_id, sums_sha256):
     """After the server has pulled and verified a ready/ dataset (DN-MFDIG-16
     8): the node checks sums_sha256 against its own SHA256SUMS, logs the ack
     in acks.jsonl and deletes the dataset. A mismatch (ACK_MISMATCH) deletes
-    nothing; incomplete/ datasets are never acknowledged (DATASET_NOT_READY)."""
+    nothing; incomplete/ datasets are never acknowledged (DATASET_NOT_READY).
+    The delete runs off the event loop: a job may be capturing meanwhile."""
     node = _node_jobs(ctx)
-    entry = node.staging.ack(dataset_id, sums_sha256)
+    entry = await asyncio.to_thread(node.staging.ack, dataset_id, sums_sha256)
     if node.job is not None and node.job.dataset.id == dataset_id and node.job.state == STAGED:
         node.job.acknowledged()
     return entry
