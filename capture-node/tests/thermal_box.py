@@ -1,18 +1,28 @@
 """Simulated TH0 sources for TP-MFDIG-05 (DN-MFDIG-16 §9.3).
 
-ThermalBox is the light bed as a first-order lag with dead time, driven by
-the light level and the blower level:
+ThermalBox is the light bed as two thermal masses with a dead time on the
+inputs. TH0 reads the fast one, the LEDs and their aluminium (a); the slow
+one (b) is the glass, the fiche and the frame around them:
 
-    C dT/dt = P(light) - G(blower) (T - ambient)
+    dTa/dt = heat * light/light_ref - (loss_off + loss_blower * blower/255) (Ta - ambient)
+             - couple_a (Ta - Tb)
+    dTb/dt = couple_b (Ta - Tb) - loss_b (Tb - ambient)
 
-P scales with the light level and G = G0 (1 + gain * blower / 255). With G0
-taken as 1, the constants are fitted to TL-MFDIG-03 R2 on HW1 at P128:
+The light heats (a); the blower cools (a) more the faster it runs; (b) soaks
+up heat from (a) and loses it slowly to the room. Fitted to TL-MFDIG-05 R1
+on HW1 (5015 blower, P128, room 21.5 °C) by tests/fit_thermal_box.py, which
+replays R1's recorded light and blower levels: RMS 0.21 °C over 41 minutes,
+against 1.12 °C for the first-order lag fitted to TL-MFDIG-03 R2 that this
+model replaced (2026-12-11). The two masses give what one could not: the
+fast rise, the slow tail while the blower creeps from 162 to 178, and the
+rebound when the blower stops after light-off (R1-5).
 
-- rise_off 42 °C and tau_off 431 s: with the blower off the box passes 48 °C
-  6.5 minutes after the light comes on at 23 °C and is still rising
-  2.4 °C a minute (R2: 48.9 °C, 2.3 °C a minute);
-- gain 1.857 = 42 / 14.7 - 1: with the blower at 255 it settles at 37.7 °C;
-- dead_s 10: the light and blower reach TH0 about 10 s late.
+Closed under the controller at R1's settings (kp 30, ti_s 180, min_level 64)
+it overshoots 1.08 °C (R1: 1.12) and meets the warm-up rule at 25.4 min
+(R1: 23.8). Cross-check against TL-MFDIG-03 R2, which it was not fitted to:
+full blower at P128 settles at 37.4 °C from a 23 °C room (R2: 37.7); blower
+off, it reaches 45.6 °C 6.5 minutes after light-on, rising 1.7 °C a minute
+(R2: 48.9 °C and 2.3). R1 never ran the blower below 64 with the light on.
 
 Th0Script is a list of (seconds, °C) points, interpolated. A point whose
 value is None starts a dropout that lasts until the next point: no reading.
@@ -24,15 +34,22 @@ clock the caller passes, so a closed loop can run an hour in milliseconds.
 from collections import deque
 
 
+# Fitted to TL-MFDIG-05 R1 (tests/fit_thermal_box.py, 2026-12-11).
+R1_FIT = {"heat": 0.1980, "loss_off": 0.001450, "loss_blower": 0.009544, "couple_a": 0.01209,
+          "couple_b": 0.003477, "loss_b": 0.001029, "dead_s": 0.49}
+PARAMETERS = tuple(R1_FIT)
+
+
 class ThermalBox:
-    def __init__(self, ambient=23.0, start=None, rise_off=42.0, tau_off=431.0, gain=1.857, dead_s=10.0,
-                 light_ref=128, speed=1.0):
+    def __init__(self, ambient=23.0, start=None, light_ref=128, speed=1.0, **parameters):
+        unknown = set(parameters) - set(PARAMETERS)
+        if unknown:
+            raise TypeError(f"unknown ThermalBox parameters: {sorted(unknown)}")
+        for name, value in {**R1_FIT, **parameters}.items():
+            setattr(self, name, value)
         self.ambient = ambient
-        self.temp = ambient if start is None else start
-        self.rise_off = rise_off
-        self.tau_off = tau_off
-        self.gain = gain
-        self.dead_s = dead_s
+        self.temp = ambient if start is None else start     # TH0: the LEDs (a)
+        self.mass = self.temp                                # the slow mass (b)
         self.light_ref = light_ref
         self.speed = speed          # simulated seconds per clock second
         self._now = None
@@ -40,10 +57,14 @@ class ThermalBox:
         self._inputs = deque()      # (sim time, light, blower), oldest first
         self._applied = (0, 0)
 
+    def _loss(self, blower_level):
+        return self.loss_off + self.loss_blower * blower_level / 255
+
     def equilibrium(self, light_level, blower_level):
-        """The temperature the box settles at for steady inputs."""
-        heat = self.rise_off * light_level / self.light_ref
-        return self.ambient + heat / (1 + self.gain * blower_level / 255)
+        """The temperature TH0 settles at for steady inputs."""
+        heat = self.heat * light_level / self.light_ref
+        through_mass = self.couple_a * self.loss_b / (self.couple_b + self.loss_b)
+        return self.ambient + heat / (self._loss(blower_level) + through_mass)
 
     def step(self, dt, light_level, blower_level):
         """Advance dt simulated seconds with these inputs; returns TH0."""
@@ -54,9 +75,10 @@ class ThermalBox:
             while self._inputs and self._inputs[0][0] <= self._sim - self.dead_s:
                 self._applied = self._inputs.popleft()[1:]
             light, blower = self._applied
-            target = self.equilibrium(light, blower)
-            conductance = 1 + self.gain * blower / 255
-            self.temp += h * conductance * (target - self.temp) / self.tau_off
+            bed, mass = self.temp, self.mass
+            self.temp += h * (self.heat * light / self.light_ref - self._loss(blower) * (bed - self.ambient)
+                              - self.couple_a * (bed - mass))
+            self.mass += h * (self.couple_b * (bed - mass) - self.loss_b * (mass - self.ambient))
             self._sim += h
             remaining -= h
         return self.temp

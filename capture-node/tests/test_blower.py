@@ -1,14 +1,19 @@
 """TH0 setpoint control (DN-MFDIG-16 9.3) against the light-bed model.
 
-TP-MFDIG-05 JO-08 and JO-20. The controller has no I/O, so these loops run
+TP-MFDIG-05 JO-08 and JO-20, at the gains hw1-marlin.yaml ships, so a gain
+change is tested as shipped. The controller has no I/O, so these loops run
 hours of simulated time in milliseconds: the model is stepped every 0.25 s,
 TH0 is read every report interval (M155 S2) at Marlin's two decimals, and
 the controller is evaluated at each report and at the end of a kick.
+
+The model is fitted to TL-MFDIG-05 R1 on HW1 (tests/fit_thermal_box.py);
+ModelMatchesBench checks it against R1's overshoot and settling time.
 """
 
 import dataclasses
 import unittest
 
+import fit_thermal_box
 import support
 from agent import nodeconfig
 from agent.supervisor.blower import Blower
@@ -16,11 +21,6 @@ from thermal_box import ThermalBox
 
 
 HW1 = nodeconfig.load(support.ROOT / "config" / "hw1-marlin.yaml").supervisor.blower
-# JO-08 (a) needs a gain that holds the overshoot to 1.0 C on the model. At
-# HW1's placeholder kp of 30 the model overshoots 2.3 C with min_level 64 and
-# 2.6 C with R1's 47 (TL-MFDIG-05 Phase A, finding 1). On the bench, R1
-# measured 1.12 C at kp 30 with min_level 64: the model overstates it.
-TEST_KP = 135
 
 
 class Loop:
@@ -63,7 +63,7 @@ class SetpointControlTests(unittest.TestCase):
     """JO-08: warm, hold an hour, step the setpoint, and an unreachable setpoint."""
 
     def setUp(self):
-        self.config = dataclasses.replace(HW1, kp=TEST_KP)
+        self.config = HW1
 
     def assert_sends_follow_the_rules(self, loop, config):
         light_limits = (config.min_level, 255)
@@ -75,29 +75,31 @@ class SetpointControlTests(unittest.TestCase):
                 self.assertTrue(abs(b - a) >= config.deadband_levels or b in light_limits,
                                 f"{a} -> {b} is inside the deadband")
 
-    def test_a_warm_up_holds_min_level_then_overshoots_at_most_1_c(self):
-        loop = Loop(self.config).run(1800)
+    def test_a_warm_up_holds_min_level_until_the_setpoint(self):
+        loop = Loop(self.config).run(3600)
         setpoint = self.config.setpoint_c
         warming = [(t, th0, d) for t, th0, d in loop.reports if d.mode != "kick"
                    and t < next(t for t, th0, d in loop.reports if th0 >= setpoint)]
         self.assertTrue(warming)
         self.assertEqual({d.level for _, _, d in warming}, {self.config.min_level},
                          "the blower left min_level before TH0 reached the setpoint")
-        overshoot = max(th0 for _, th0, _ in loop.reports) - setpoint
-        self.assertLessEqual(overshoot, 1.0)
         self.assertTrue(all(d.level >= self.config.min_level for _, _, d in loop.reports))
-
-    def test_a_at_hw1_placeholder_gains(self):
-        # Recorded for the architect (TL-MFDIG-05 Phase A, finding 1): the
-        # placeholder gains warm and hold, but overshoot more than JO-08 (a)
-        # allows. The high override (setpoint + 3 C) is not reached.
-        loop = Loop(HW1).run(3600)
-        overshoot = max(th0 for _, th0, _ in loop.reports) - HW1.setpoint_c
-        self.assertGreater(overshoot, 1.0)
-        self.assertLess(overshoot, HW1.override_c)
+        overshoot = max(th0 for _, th0, _ in loop.reports) - setpoint
+        self.assertLess(overshoot, self.config.override_c)
         self.assertNotIn("override", {d.mode for _, _, d in loop.reports})
         held = [th0 for _, th0, _ in loop.since(2400)]
-        self.assertLessEqual(max(abs(th0 - HW1.setpoint_c) for th0 in held), 0.3)
+        self.assertLessEqual(max(abs(th0 - setpoint) for th0 in held), 0.3)
+
+    @unittest.expectedFailure
+    def test_a_overshoot_at_most_1_c(self):
+        # Fails at the shipped placeholder gains (kp 30, ti_s 180, min_level
+        # 47): the model fitted to R1 overshoots 1.45 C from 23 C, and R1 on
+        # the bench overshot 1.12 C at min_level 64 (TL-MFDIG-05 Phase A,
+        # finding 6). The gains are retuned on HW1.5's blower
+        # (handoff-supervisor Part 2); remove the decorator when this passes.
+        loop = Loop(self.config).run(1800)
+        overshoot = max(th0 for _, th0, _ in loop.reports) - self.config.setpoint_c
+        self.assertLessEqual(overshoot, 1.0)
 
     def test_b_holds_for_a_simulated_hour(self):
         loop = Loop(self.config).run(1800)
@@ -125,7 +127,6 @@ class SetpointControlTests(unittest.TestCase):
         self.assert_sends_follow_the_rules(loop, self.config)
 
     def test_d_unreachable_setpoint_saturates(self):
-        # Full blower holds the box at 37.7 C at P128 (TL-MFDIG-03 R2).
         config = dataclasses.replace(HW1, setpoint_c=36.0)
         loop = Loop(config).run(3600)
         last = loop.reports[-1][2]
@@ -140,10 +141,13 @@ class SetpointControlTests(unittest.TestCase):
             with self.subTest(t=t):
                 self.assertEqual(d.saturated, since is not None and t - since > config.ti_s)
         self.assertIsNotNone(since)
-        self.assertAlmostEqual(loop.th0, 37.7, delta=0.1)
+        # Full blower's equilibrium is above this setpoint: 37.4 C at P128 on
+        # the model, 37.7 C in TL-MFDIG-03 R2.
+        self.assertGreater(loop.box.equilibrium(128, 255), config.setpoint_c)
+        self.assertAlmostEqual(loop.th0, loop.box.equilibrium(128, 255), delta=0.1)
 
     def test_never_below_min_level_with_the_light_on(self):
-        for kp, ti_s in ((HW1.kp, HW1.ti_s), (TEST_KP, HW1.ti_s), (300, 30)):
+        for kp, ti_s in ((HW1.kp, HW1.ti_s), (4 * HW1.kp, HW1.ti_s), (300, 30)):
             with self.subTest(kp=kp, ti_s=ti_s):
                 loop = Loop(dataclasses.replace(HW1, kp=kp, ti_s=ti_s)).run(3600)
                 self.assertGreaterEqual(min(d.level for _, _, d in loop.reports), HW1.min_level)
@@ -190,6 +194,23 @@ class SetpointControlTests(unittest.TestCase):
         blower.request(10)
         decision = blower.update(7.0, 30.0, True)
         self.assertEqual(decision.level, self.config.min_level, "a request lowered the blower")
+
+
+class ModelMatchesBench(unittest.TestCase):
+    """The light-bed model against TL-MFDIG-05 R1 on HW1 (2026-12-08)."""
+
+    def test_replays_r1_within_a_quarter_degree(self):
+        record = fit_thermal_box.read_r1()
+        self.assertLess(fit_thermal_box.rms(record), 0.25)
+
+    def test_r1_overshoot_and_settling_under_r1_gains(self):
+        # Acceptance (handoff-supervisor Part 1, item 3): at kp 30 and ti_s
+        # 180, overshoot within 0.5 C of R1's 1.12 C and settling time within
+        # 25 % of R1's 23.8 min, by the JO-05 warm-up rule.
+        overshoot, settled = fit_thermal_box.r1_closed_loop()
+        self.assertAlmostEqual(overshoot, fit_thermal_box.R1_OVERSHOOT_C, delta=0.5)
+        self.assertIsNotNone(settled)
+        self.assertAlmostEqual(settled, fit_thermal_box.R1_SETTLE_S, delta=0.25 * fit_thermal_box.R1_SETTLE_S)
 
 
 class KickTests(unittest.TestCase):
