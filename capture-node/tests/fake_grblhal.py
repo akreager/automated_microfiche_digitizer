@@ -1,5 +1,12 @@
 """grblHAL serial simulator on a pty.
 
+UNVERIFIED AGAINST HARDWARE. This fake is written from grblHAL's documented
+protocol and has never been checked against a real grblHAL board. A test
+that passes against it shows that the node's code matches this fake, not
+that it works with the firmware. It stays unverified until HW2's SKR Pico
+runs grblHAL (DN-MFDIG-11, CR-MFDIG-02). The fake Marlin, by contrast, is
+checked against HW1's logs.
+
 Realtime bytes (?, !, 0x85, 0x18) act immediately. G-code is buffered and
 run in simulated time; G4 P0 is acknowledged only once the buffer is empty.
 With boot_alarm=True the controller starts in the homing-required alarm, as

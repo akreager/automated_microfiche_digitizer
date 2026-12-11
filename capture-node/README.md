@@ -103,6 +103,8 @@ python3 -m unittest discover -s tests
 
 The tests need NumPy, PyYAML, pyserial and Pillow. They run the same command, controller and focus-sweep tests against both simulators, with a fake camera whose sharpness peaks at a configured Z.
 
+The grblHAL simulator, `tests/fake_grblhal.py`, has never been checked against a grblHAL board. A grblHAL test that passes shows that the code matches the fake, not the firmware. It stays unverified against hardware until HW2.
+
 ## Design Philosophy
 
 The capture node is intentionally thin. It does not run a web server or any user-facing interface. All serving, processing, and operator interaction is handled by the processing server.
