@@ -400,7 +400,7 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 
 ## 14. Effect on current work
 
-- `handoff-still-full-locked.md`: `still.full` should write the §7.3 payload and a JSON sidecar, not a PNG (D1). Viewing images are made on the workstation. The one-shot `capture` stays as the CS-02 bring-up regression.
+- `handoff-still-full-locked.md`: `still.full` should write the §7.3 payload and a JSON sidecar, not a PNG (D1). Viewing images are made on the workstation. The one-shot `capture` stays as the CS-02 bring-up regression. *Retired 2026-12-11 with `agent/hw1.py` and its `gcode` subcommand: it encoded PNGs on the node, against D1, and wrote G-code past the controller. `serve`, with `still.full` and `tools/raw2png.py`, replaced it.*
 - `io.backlight` and `led_fan` become supervisor requests (§9.1). Clients stop switching the blower themselves.
 - `MotionController` gains temperature parsing in the Marlin dialect and a relay drop on serial loss while energized.
 - The planned pair TP-MFDIG-05 and TL-MFDIG-05 will test the job and supervisor: offline first, with the simulators extended to emit scripted TH0 ramps and to inject each §12 failure; then a 3 × 3 vertical slice on HW1. On HW1 it also qualifies `map` focus with sweeps between grid nodes, and answers Q9 with two fiches and one reseat.
@@ -461,3 +461,4 @@ TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mos
 - §4 and §9.5, 2026-12-07: the blower curve's last references now point to the §9.3 rules. §15 Q2 and Q6 still describe the curve; their proposals stay as the operator answered them.
 - §15 Q2 and Q6, 2026-12-11: reworded for setpoint control. The substance the operator agreed to is unchanged: on link loss the light goes off at once and the blower does not stop at once (Q2); no automatic thermal hold in v1 (Q6).
 - §9.3, 2026-12-11, for HW1.5's 4-wire 9733 blower: `min_level` may be 0, with no kick, for a fan that idles at PWM 0. The config loader accepted 1 to 255 before.
+- §14, 2026-12-11: the one-shot `capture` bring-up tool is retired; `serve` replaced it (2026-12-11 test audit, finding 1).

@@ -4,9 +4,9 @@ Lightweight Python agent software for the Raspberry Pi 3B+ capture nodes. Intend
 
 ## Hardware 1 bring-up
 
-The first image provides a command to send one line of Marlin G-code over USB and a command to take one full-resolution HQ camera still over CSI. Each command runs once and exits.
+The first HW1 image (December 3, 2026) had two one-shot commands: `gcode` sent one line of Marlin G-code over USB, and `capture` saved one full-resolution PNG with `rpicam-still`. Both worked on the assembled HW1. [Bench run and original PNGs](../docs/TL-MFDIG-03.md#hw1-2026-12-03--first-stationary-captures)
 
-Both commands worked on the assembled HW1 on December 3, 2026. Marlin answered the identification query, and two 4056 × 3040 PNGs were recovered from the Pi. BL-01 still needs a focused, readable fiche tile. [Bench run and original PNGs](../docs/TL-MFDIG-03.md#hw1-2026-12-03--first-stationary-captures)
+They were retired on 2026-12-11, with their launcher `run-hw1.sh`: `gcode` sent G-code around the motion controller, and `capture` encoded on the node, which decision D1 rules out (DN-MFDIG-16 §2). The command socket below replaces them. The bring-up prerelease keeps the original image. [HW1 bring-up prerelease](https://github.com/akreager/automated_microfiche_digitizer/releases/tag/hw1-bringup-2026-12-03)
 
 ### Prepare the Pi
 
@@ -29,54 +29,33 @@ rpicam-still --nopreview --width 4056 --height 3040 --encoding png --output hw1-
 
 ### Build and transfer the image
 
-To load the image used for the first HW1 captures, download `mfdig-hw1.tar`, `run-hw1.sh` and `SHA256SUMS` into one directory on the Pi. In that directory run `sha256sum -c SHA256SUMS`, then `chmod +x run-hw1.sh` and `sudo docker load -i mfdig-hw1.tar`. [HW1 bring-up prerelease](https://github.com/akreager/automated_microfiche_digitizer/releases/tag/hw1-bringup-2026-12-03)
-
 On the amd64 workstation, create a dedicated Buildx builder once. The official BuildKit container includes QEMU so it can execute the Pi's ARM64 programs during the build. Use `sudo` for both Docker commands if your workstation requires it. [Docker multi-platform builds](https://docs.docker.com/build/building/multi-platform/#qemu)
 
 ```sh
 docker buildx create --name mfdig-arm64 --driver docker-container --bootstrap
 ```
 
-From the project root, select that builder explicitly each time you build. When the export finishes, copy the archive and launcher to the Pi, substituting your Pi's SSH destination for `user@hw1.local`.
+From the project root, select that builder explicitly each time you build. When the export finishes, copy the archive and the launcher to the Pi, substituting your Pi's SSH destination for `user@hw1.local`.
 
 ```sh
-docker buildx build --builder mfdig-arm64 --platform linux/arm64 -t mfdig-capture:hw1 \
-  --output type=docker,dest=mfdig-hw1.tar capture-node
-scp mfdig-hw1.tar capture-node/run-hw1.sh user@hw1.local:
+docker buildx build --builder mfdig-arm64 --platform linux/arm64 -t mfdig-capture:node \
+  --output type=docker,dest=mfdig-node.tar capture-node
+scp mfdig-node.tar capture-node/run-node.sh user@hw1.local:
 ```
 
-On the Pi, load the image with `docker load -i ~/mfdig-hw1.tar`. A native build is also possible if the workstation builder lacks ARM64 support. Copy the current `capture-node` directory to the Pi and run `docker build -t mfdig-capture:hw1 ~/capture-node`. The launcher for a native build is `~/capture-node/run-hw1.sh`.
+On the Pi, load the image with `docker load -i ~/mfdig-node.tar`. A native build is also possible if the workstation builder lacks ARM64 support. Copy the current `capture-node` directory to the Pi and run `docker build -t mfdig-capture:node ~/capture-node`.
 
-### Check both interfaces
+### The HW1 backlight
 
-Run these commands from a Pi account that can use Docker. HW1 identified its controller with the LeafLabs USB name below. Check the name on the current host and choose a fresh capture filename for each run. Keep the axes stationary for this first check.
+With the relay on, `tools/mfdig-cli.py --host hw1.local call io.backlight level=10` reproduces the operator's first backlight setting (`M355 S1 P10`).
 
-```sh
-export MARLIN_DEVICE=/dev/serial/by-id/usb-LeafLabs_Maple-if00
-./run-hw1.sh gcode M115
-./run-hw1.sh capture first.png
-file captures/first.png
-```
-
-The serial reply should contain `FIRMWARE_NAME:Marlin`, the configured `MACHINE_TYPE:Microfiche Digitizer`, and a final `ok` after the capability lines. The default baud rate is **250000**. The launcher recognizes a single USB ID containing “Marlin”. For any other name or ambiguous result, set `MARLIN_DEVICE` to the confirmed controller path on the Pi.
-
-Open `captures/first.png` and compare it with `hw1-native.png`. The container capture should show the illuminated target and measure **4056 × 3040** pixels. To use another staging directory, set `CAPTURE_DIR` on the Pi before running the launcher.
-
-### Set the HW1 backlight
-
-With the motion controller powered on, run this command on the Pi from the directory containing `run-hw1.sh` to reproduce the operator's backlight setting.
-
-```sh
-sudo env MARLIN_DEVICE=/dev/serial/by-id/usb-LeafLabs_Maple-if00 ./run-hw1.sh gcode 'M355 S1 P10'
-```
-
-The case light defaults to off whenever the controller powers up, including after `relay.on` in the command socket. HW1's build has no EEPROM to keep a setting. The operator wants the light off except while capturing, because it heats the light bed, fiche and glass. Send this line, or `io.backlight on`, just before capturing, and `M355 S0` or `io.backlight off` afterwards. `S1` switches the light on. Marlin takes brightness on a 0–255 scale, so `P10` requests about 3.9% of the command range. For a nominal 10% setting, use `P26`. [Marlin case light control](https://marlinfw.org/docs/gcode/M355.html)
+The case light defaults to off whenever the controller powers up, including after `relay.on` in the command socket. HW1's build has no EEPROM to keep a setting. The operator wants the light off except while capturing, because it heats the light bed, fiche and glass. Send `io.backlight on` just before capturing and `io.backlight off` afterwards; with a `supervisor` section the node also turns it off by itself (DN-MFDIG-16 §9.4). `S1` switches the light on. Marlin takes brightness on a 0–255 scale, so `P10` requests about 3.9% of the command range. For a nominal 10% setting, use `P26`. [Marlin case light control](https://marlinfw.org/docs/gcode/M355.html)
 
 The firmware's own default brightness is 128 (`CASE_LIGHT_DEFAULT_BRIGHTNESS`), which the TFT menu shows as 50 %. The command socket's HW1 config now uses the same value for `io.backlight on`, and `io.backlight level=N` sets any value from 0 to 255. At 50 % the light bed, the fiche and the glass cover become warm to the touch within minutes (operator, 2026-12-04). A blower on the board's FAN0 header cools the LEDs: `io.output name=led_fan state=on` (or `level=N`) runs it, and a thermistor on TH0 reports the light-bed temperature as `C:` in M105. [Pins](../docs/DN-MFDIG-14.md#3-hw1-as-built-motion-firmware-fills-a-repository-gap)
 
 ## Command socket
 
-**Status: proposed, not yet run on HW1.** The same image adds a long-running `serve` mode: a TCP command socket for a workstation client such as the autofocus viewer. It switches the GPIO22 relay, homes and jogs, sets the backlight, and returns uncompressed ROI stills taken after a confirmed, settled Z move. `gcode` and `capture` are unchanged. Don't run them while `serve` holds the camera and serial port. [Protocol and commands](agent/server/README.md) · [Bench plan](../docs/TP-MFDIG-04.md)
+**Status: proposed, not yet run on HW1.** The same image adds a long-running `serve` mode: a TCP command socket for a workstation client such as the autofocus viewer. It switches the GPIO22 relay, homes and jogs, sets the backlight, and returns uncompressed ROI stills taken after a confirmed, settled Z move. [Protocol and commands](agent/server/README.md) · [Bench plan](../docs/TP-MFDIG-04.md)
 
 ### Configure
 
@@ -88,7 +67,7 @@ With a `supervisor` section, as in the HW1 file, the node owns the light and the
 
 ### Build and run
 
-Build as above but tag the image `mfdig-capture:node`. Copy `run-node.sh` to the Pi next to `node.yaml`, then start it in the foreground:
+Build as above. Put `run-node.sh` on the Pi next to `node.yaml`, then start it in the foreground:
 
 ```sh
 ./run-node.sh
@@ -122,7 +101,7 @@ python3 -m agent serve --config config/offline-sim.yaml --serial /dev/pts/N
 python3 -m unittest discover -s tests
 ```
 
-The tests need NumPy, PyYAML, pyserial and Pillow. They run the same command, controller and focus-sweep tests against both simulators, with a fake camera whose sharpness peaks at a configured Z. `tests/test_hw1.py` opens its pty at 250000 baud. Some Linux hosts reject that rate on a pty (`termios.error: Invalid argument`), so those four tests can fail on a workstation for that reason alone.
+The tests need NumPy, PyYAML, pyserial and Pillow. They run the same command, controller and focus-sweep tests against both simulators, with a fake camera whose sharpness peaks at a configured Z.
 
 ## Design Philosophy
 
@@ -155,6 +134,6 @@ See [motion interface](agent/motion/README.md), [firmware decision](../docs/DN-M
 
 ## Deployment
 
-The HW1 one-shot image runs on the Pi 3B+ for USB identification and CSI still capture. Automated motion, focus, and complete-batch operation still require qualification. [Deployment architecture](../docs/DN-MFDIG-12.md)
+The capture image runs `serve` on the Pi 3B+. Automated motion, focus, and complete-batch operation still require qualification. [Deployment architecture](../docs/DN-MFDIG-12.md)
 
 HW1 boots with `dtoverlay=vc4-kms-v3d,cma-384` in `/boot/firmware/config.txt`, a 384 MiB CMA pool, and runs the camera with two buffer sets (`camera.buffer_count: 2` in `config/hw1-marlin.yaml`). Check `CmaTotal: 393216 kB` in `/proc/meminfo` after a reboot. R4 screened this setting against 256 MiB with one buffer. CS-15 passed on it in R6: 200 tiles and ten session reopens under a full page cache, with no CMA allocation failure. [TL-04 R4 to R6](../docs/TL-MFDIG-04.md#hw1-2026-12-06-run-r6-200-tile-soak-on-v2-with-lost-reply-recovery)
