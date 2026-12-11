@@ -111,11 +111,15 @@ class CommandServer:
         return self._server.sockets[0].getsockname()[1]
 
     async def close(self):
+        # Connections first: since Python 3.12 wait_closed() also waits for
+        # every connection, so a client left connected kept SIGTERM from
+        # reaching node.shutdown() and the relay off.
         if self._server is not None:
             self._server.close()
-            await self._server.wait_closed()
         for connection in list(self.connections):
             connection.close()
+        if self._server is not None:
+            await self._server.wait_closed()
 
     # ---------------------------------------------------------------- events
 
