@@ -151,7 +151,7 @@ A focus sweep at a point is two-stage: a coarse sweep over `window_mm` centred o
 | `map` | Sweep at each `points_xy`, which must form a rectangular grid of at least 2 × 2 covering every tile. Interpolate Z for each tile bilinearly within its grid cell. Record every sweep, and for each interior or edge node the difference between its peak and the value interpolated from its neighbours without it. | Approved default plan with a 3 × 3 grid after warm-up. Qualification pending. |
 | `per_tile` | Sweep at every tile. | Fallback if `map` fails its own check; it multiplies scan time. |
 
-**Tolerance.** Half the smallest 90 % focus depth, where the 90 % depth is the Z range in which the focus score stays at or above 90 % of its peak. TL-MFDIG-03 R2 measured depths of 150–198 µm at 16 periods and P128, so the tolerance is 75 µm. If a `map` node misses its interpolated value by more than the tolerance, the node runs the job `per_tile` and says so in `dataset.json`.
+**Tolerance.** Half the smallest 90 % focus depth, where the 90 % depth is the Z range in which the focus score stays at or above 90 % of its peak. TL-MFDIG-03 R2 measured depths of 150–198 µm at 16 periods and P128, so the tolerance is 75 µm. If a `map` node misses its interpolated value by more than the tolerance, the node runs the job `per_tile` and says so in `dataset.json`. So does a `plane` with a residual over the tolerance. The node reads the tolerance from `job.focus_tolerance_mm` in its config.
 
 **Evidence (TL-MFDIG-03 R2, one fiche).**
 - The five peaks at the corner frames and the centre spread 551 µm, so `fixed` fails.
@@ -302,7 +302,7 @@ The light is on only while a job is preparing or capturing, or while a bench cli
 
 - when the server link is lost (D2);
 - at the end of a job, on pause, and on any fault;
-- after `light_idle_s` with no capture (placeholder 60 s);
+- after `light_idle_s` with no capture (placeholder 60 s), except while a job is preparing or capturing: its warm-up runs longer;
 - when the latest TH0 reading is older than three report intervals. Until a reading arrives, a request to switch the light on is refused with `THERMAL_SENSOR`.
 
 Light-off cannot wait. A light-off the node decides on, or a client asks for, does not take the motion lock and must be acknowledged within `light_off_timeout_s`. Otherwise the node drops the relay, which removes the light's power, and latches `LIGHT_OFF_TIMEOUT`. In TL-MFDIG-04 R5 a light-off waited 64 s behind an unanswered `M400` (finding 13).
@@ -336,10 +336,10 @@ TL-MFDIG-03 R2 adopted 16 periods at P128: 15 980 µs requested, 15 972 µs deli
 
 | Command | Params | Notes |
 |---|---|---|
-| `job.submit` | `job` | Validates (§6.3) and starts. Returns `dataset_id`. Needs the session. |
+| `job.submit` | `job` | Validates (§6.3) and starts. Returns `dataset_id`. Needs the session. `job` is the job file's text as a string, kept byte-for-byte as `job.json`, or the object, kept as compact JSON. A refusal is `JOB_REJECTED` with `details.reason`. |
 | `job.status` | none | State, tile progress, elapsed time, last fault, pause reason. Read-only. |
-| `job.pause` | none | Finishes the current tile, light off, holds position. |
-| `job.resume` | none | Only from `paused`. Re-confirms position (completion barrier and position check), light on, warm-up, then continues with the next uncaptured tile. |
+| `job.pause` | none | Light off at once, then the job stops after the step in flight and holds position. |
+| `job.resume` | none | Only from `paused`. Re-confirms position (completion barrier and position check), light on, `light_warmup_ms`, then continues with the next uncaptured tile. A job paused while preparing repeats the warm-up and the focus plan. |
 | `job.abort` | `reason` | Stops, light off; the dataset moves to `incomplete/`. |
 | `dataset.list` | none | Datasets in `ready/` and `incomplete/`, with sizes and states. |
 | `dataset.ack` | `dataset_id`, `sums_sha256` | §8 step 6. |
@@ -349,6 +349,9 @@ TL-MFDIG-03 R2 adopted 16 periods at P128: 15 980 µs requested, 15 972 µs deli
 | `job` | State changes and per-tile progress. |
 | `thermal` | TH0, blower level, light state, at each report. |
 | `power` | Relay drops with their cause. |
+| `link` | Server link up or lost (§5), with the reason for a loss. |
+
+While a job is preparing, capturing or paused, commands that would move, capture or switch the light are refused with `JOB_ACTIVE`. Other new error codes: `JOB_STATE`, `FOCUS_FAILED`, `STAGING_ERROR`, `DATASET_UNKNOWN`, `DATASET_NOT_READY`, `ACK_MISMATCH`, and in a failed job's fault `ABORTED`, `TIME_BUDGET`, `PAUSE_TIMEOUT` and `INTERRUPTED`.
 
 ## 11. Job states
 
@@ -357,7 +360,9 @@ stateDiagram-v2
     [*] --> preparing: job.submit, valid
     [*] --> rejected: job.submit, invalid
     preparing --> capturing: homed, light on, focus plan made
+    preparing --> paused: link lost, job.pause
     capturing --> paused: link lost, job.pause
+    paused --> preparing: job.resume, if paused while preparing
     paused --> capturing: job.resume
     preparing --> failed: fault, job.abort
     capturing --> failed: fault, cutoff, job.abort, time budget
@@ -370,7 +375,7 @@ stateDiagram-v2
 
 A pause is not a fault: position stays trusted, so resuming needs no rehome. It needs an explicit `job.resume`. In v1 the server sends it only on operator action, never on reconnect by itself.
 
-Motors must stay energized through a pause. Marlin's idle stepper timeout can drop holding current; DN-MFDIG-14 already lists idle Z disable as a concern. Check the HW1 build's timeout. Either disable it for the job (Marlin `M84 S0`, through the dialect) or fail any pause that outlasts it.
+Motors must stay energized through a pause. Marlin's idle stepper timeout can drop holding current; DN-MFDIG-14 already lists idle Z disable as a concern. Check the HW1 build's timeout. Either disable it for the job (Marlin `M84 S0`, through the dialect) or fail any pause that outlasts it. The node disables it at the job's start and restores `controller.stepper_timeout_s` from its config at the end.
 
 On agent start, any dataset left in `active/` moves to `incomplete/` with state `interrupted`. The relay starts off, as today.
 
@@ -378,7 +383,7 @@ On agent start, any dataset left in `active/` moves to `incomplete/` with state 
 
 | Event | Light | Motion | Relay | Job | Dataset |
 |---|---|---|---|---|---|
-| Server link lost | Off | Stop | On | Paused | Stays in `active/` |
+| Server link lost | Off | Stop after the move in flight | On | Paused | Stays in `active/` |
 | Controller alarm, reset, timeout or position mismatch | Off if the link allows | Latched fault | On | Failed | `incomplete/` |
 | Controller reply lost (no ok and no keepalive for reply_silence_s) | On unless light-off times out | Idempotent line: resent behind a sync marker, then continues. Otherwise latched fault (LOST_REPLY) | On | Continues if recovered; otherwise failed | Unchanged if recovered; otherwise incomplete/ |
 | Serial link lost with relay on | Unpowered | None | Off | Failed | `incomplete/` |
@@ -462,3 +467,11 @@ TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mos
 - §15 Q2 and Q6, 2026-12-11: reworded for setpoint control. The substance the operator agreed to is unchanged: on link loss the light goes off at once and the blower does not stop at once (Q2); no automatic thermal hold in v1 (Q6).
 - §9.3, 2026-12-11, for HW1.5's 4-wire 9733 blower: `min_level` may be 0, with no kick, for a fan that idles at PWM 0. The config loader accepted 1 to 255 before.
 - §14, 2026-12-11: the one-shot `capture` bring-up tool is retired; `serve` replaced it (2026-12-11 test audit, finding 1).
+- 2026-12-11, from the job-runner build (TP-MFDIG-05 Phase A):
+  - §10: `job.submit` takes the job as text, kept byte-for-byte, or as an object, kept as compact JSON. The error codes are listed, and a `link` event added.
+  - §10 and §11: `job.pause` turns the light off at once, not after the current tile, so a pause behind a stuck line still darkens the light (JO-19). An exposure it cuts is taken again after `job.resume`. A pause during `preparing` is allowed; resume then repeats the warm-up and the focus plan.
+  - §10: `job.resume` waits `light_warmup_ms` after the light-on, not a thermal warm-up.
+  - §12: on link loss a running job is not stopped with `M410`. It stops after the move in flight, so position stays trusted and no rehome is needed (§11).
+  - §9.4: `light_idle_s` does not apply while a job is preparing or capturing; the warm-up runs up to `warmup_max_s` with no capture.
+  - §6.4: the tolerance is the config value `job.focus_tolerance_mm`, and `plane` falls back to `per_tile` like `map`.
+  - §11: the stepper idle timeout to restore is the config value `controller.stepper_timeout_s`.

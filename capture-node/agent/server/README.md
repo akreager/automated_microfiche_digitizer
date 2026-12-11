@@ -16,15 +16,15 @@ A plain TCP interface inside the capture agent. A workstation client, first the 
 | Failure | `{"id": 17, "ok": false, "error": {"code": "NOT_HOMED", "message": "...", "details": {...}}}` |
 | Event | `{"event": "relay", "data": {"on": true}, "t": 1733321234.12}`, with no `id` |
 
-Requests on one connection run concurrently and replies can arrive out of order, so match them by `id`. Commands that share a lock still run one at a time. Events are `relay`, `controller`, `disconnected`, `alarm`, `homed`, `session`, and with the [supervisor](#supervisor) `thermal` and `power`. A `controller` event with `"kind": "lost_reply"` reports each [lost-reply recovery](#lost-replies): `line`, `resent`, `surplus_oks`, `ms` (from the line's write to the end of recovery) and `recovered`.
+Requests on one connection run concurrently and replies can arrive out of order, so match them by `id`. Commands that share a lock still run one at a time. Events are `relay`, `controller`, `disconnected`, `alarm`, `homed`, `session`, with the [supervisor](#supervisor) `thermal`, `power` and `link`, and during a [scan job](#scan-jobs) `job`. A `controller` event with `"kind": "lost_reply"` reports each [lost-reply recovery](#lost-replies): `line`, `resent`, `surplus_oks`, `ms` (from the line's write to the end of recovery) and `recovered`.
 
 ### Sessions
 
 Exactly one client controls the node. The first `session.claim` wins. If `server.auth_token` is set, the claim must include it as `token`. Other clients may run the commands marked read-only below. A claim ends with `session.release` or when its connection closes.
 
-If the controlling client disconnects while motion is in progress, the node stops motion. `motion.stop` is accepted from **any** client, deliberately, so a second terminal can always stop the machine.
+If the controlling client disconnects while motion is in progress, the node stops motion, except under a running job, which pauses after the move in flight instead. `motion.stop` is accepted from **any** client, deliberately, so a second terminal can always stop the machine; during a job, that fails the job.
 
-The session holder is the server link (DN-MFDIG-16 §5). With the [supervisor](#supervisor), the link is up while the holder has a request in flight, or has sent one or had its reply within `job.link_timeout_s`. It is lost when the holder disconnects or releases the session, or after that time with nothing in flight. Then the light goes off at once, and on a timeout motion stops too. A holder that waits longer between requests sends `system.ping`. The next request restores the link; the light stays off until asked for again.
+The session holder is the server link (DN-MFDIG-16 §5). With the [supervisor](#supervisor), the link is up while the holder has a request in flight, or has sent one or had its reply within `job.link_timeout_s`. It is lost when the holder disconnects or releases the session, or after that time with nothing in flight. Then the light goes off at once, and on a timeout motion stops too, except under a running job, which pauses after the move in flight so position stays trusted (§11). A holder that waits longer between requests sends `system.ping`. The next request restores the link; the light stays off until asked for again, and a paused job until `job.resume`. Each change emits `link`: `up`, and when lost `reason`.
 
 ## Commands
 
@@ -48,6 +48,14 @@ The session holder is the server link (DN-MFDIG-16 §5). With the [supervisor](#
 | `still.roi` | `roi?, format?=y8, discard_frames?` | Uncompressed crop taken now, with no motion |
 | `still.full` | `path?, settle_ms?, discard_frames?` | Full 4056 × 3040 raw Bayer tile and a JSON sidecar, saved under the staging directory with nothing sent over the socket. See [still.full](#stillfull). |
 | `focus.step` | `z, settle_ms?, discard_frames?, roi?, format?=y8, approach?=from_below` | Composite step described below |
+| `job.submit` | `job`: the job file's text as a string, stored byte-for-byte as `job.json`, or the object, stored as compact JSON | Validates the job (DN-MFDIG-16 §6.3) and starts it in the background; returns `job_id`, `dataset_id` and `state`. A refusal is `JOB_REJECTED` with `details.reason`: `json`, `schema`, `missing_field`, `node_id`, `invalid`, `out_of_limits`, `focus_window`, `focus_grid`, `pwm`, `job_running`, `job_staged`, `staging_space`, `faulted` or `relay`. Nothing moves and no dataset is made before every check passes. It switches the relay on if it is off. Needs the `supervisor` and `job` config sections. See [Scan jobs](#scan-jobs). |
+| `job.status` | none | Read-only. The current or last job: `state`, `where` (`active`, `ready`, `incomplete`), `tiles` (`total`, `captured`), `elapsed_s`, `fault`, `pause_reason`, `focus` (`mode`, `used`), the last `warmup`, and `sums_sha256` once staged. `job` is null if none was submitted since the agent started. |
+| `job.pause` / `job.resume` | none | Pause: light off at once, then the job stops after the step in flight and holds position with the motors energized; replies once paused. Resume, only from `paused`: completion barrier and position check, light on, `job.light_warmup_ms`, then the next uncaptured tile. Nothing resumes by itself. |
+| `job.abort` | `reason?` | Stops after the move in flight, light off; the dataset moves to `incomplete/` with `ABORTED`. Replies once the job has failed. |
+| `dataset.list` | none | Read-only. Datasets in `ready/` and `incomplete/`: `dataset_id`, `where`, `state`, `job_id`, `bytes`, `files`, and for `ready/` `sums_sha256`. |
+| `dataset.ack` | `dataset_id, sums_sha256` | After the server has pulled and verified a `ready/` dataset (§8): the node compares `sums_sha256` with the SHA-256 of its own `SHA256SUMS`, appends a line to `acks.jsonl`, then deletes the dataset. A mismatch is `ACK_MISMATCH` and deletes nothing. A dataset in `active/` or `incomplete/` is `DATASET_NOT_READY`. |
+
+While a job is preparing, capturing or paused it owns motion, the camera and the light: `motion.home`, `jog`, `move`, `wait_idle` and `position`, `io.backlight`, `io.output`, `still.roi`, `still.full` and `focus.step` reply `JOB_ACTIVE`.
 
 Moves wait for completion unless `wait` is false. When they wait, the controller's completion barrier must finish and a fresh position report must match the target within `controller.position_tolerance_mm`. Only then does the reply arrive.
 
@@ -99,6 +107,18 @@ To view a tile, copy both files to the workstation and run `tools/raw2png.py <na
 
 `result.timing` reports `t_motion_complete`, `t_settle_end` and `t_exposure_start` (Unix seconds), plus phase durations. The node logs the same values as `CLOCK_BOOTTIME` nanoseconds. Picamera2 exposure start is `SensorTimestamp − ExposureTime`. The rpicam fallback reports the process start instead, which is earlier than the real exposure and therefore conservative.
 
+## Scan jobs
+
+A job (DN-MFDIG-16 §6, `mfdig.job/1`) runs on the node with no client in the loop. It goes from `preparing` to `capturing`, and ends `staged`, with its dataset in `ready/`, or `failed`, with it in `incomplete/` (§11). The server watches `job` events or polls `job.status`, pulls `ready/<dataset_id>/`, checks `SHA256SUMS` and calls `dataset.ack`. The layout is in [staging](../staging/README.md).
+
+- **Preparing:** the firmware is recorded and the job's camera controls locked. The node homes if it is not homed; otherwise it runs the completion barrier and a position check. It turns the stepper idle timeout off through the dialect (`M84 S0` on Marlin), so a pause keeps holding current. The light comes on; the job holds it, so `job.light_idle_s` does not apply. Warm-up lasts until TH0 has stayed within `job.settle_band_c` of the setpoint for `job.settle_s`, or `job.warmup_max_s`. Then the focus plan: `fixed` (`z_start`), or `plane` or `map` from two-stage sweeps at `points_xy` (§6.4). A `map` whose leave-one-out check misses a node by more than `job.focus_tolerance_mm`, or a `plane` with a residual over it, falls back to `per_tile`, a sweep at every tile, and `dataset.json` says so.
+- **Capturing:** for each tile not yet captured, the move, with every final Z approach from below by `focus.backlash_mm`; the completion barrier and a fresh position check; `focus.settle_ms`, once; then the exposure, no earlier than `job.light_warmup_ms` after the light came on. An exposure that starts before the settle ends is a `CAMERA_ERROR`. The payload is written under a temporary name, synced and renamed, and then its `mfdig.tile/1` record is appended to `tiles.jsonl`.
+- **End:** light off, the stepper idle timeout back to `controller.stepper_timeout_s`, the configured camera controls back, `SHA256SUMS`, then the rename to `ready/`. A failure does the same as far as the controller link allows and moves the dataset to `incomplete/`, with the fault in `dataset.json`.
+- **Between steps:** a pause, an abort, a fault, the time budget and link loss take effect after the step in flight, so the move finishes and position stays trusted. On `job.pause` and on link loss the light goes off at once, even behind a stuck line; an exposure it cuts is taken again after resume. A pause during preparing repeats the warm-up and the focus plan. A pause longer than the smaller of `limits.max_pause_s` and `job.max_pause_s` fails the job with `PAUSE_TIMEOUT`; running past `limits.max_duration_s` fails it with `TIME_BUDGET`.
+- **Restart:** at start the node moves any dataset still in `active/` to `incomplete/` with state `interrupted` (`INTERRUPTED`). The relay starts off.
+
+`job` events carry `job_id`, `dataset_id`, `state`, `tiles_captured` and `tiles_total`; for each tile captured also `tile` (`tile_id`, `seq`, `z`, `source`), for a pause `reason`, for a failure `fault`, and once staged `sums_sha256`. Every node event while the job runs is also appended to its `telemetry.jsonl`.
+
 ## Error codes
 
 | Code | Meaning |
@@ -116,6 +136,13 @@ To view a tile, copy both files to the workstation and run `tools/raw2png.py <na
 | `STOPPED` | `motion.stop` (or the watchdog) aborted this command |
 | `UNKNOWN_OUTPUT` | The output or state is not in `controller.outputs`, or a level was asked of an output with no level template |
 | `CAMERA_ERROR`, `CAMERA_NOT_CONFIGURED`, `FILE_EXISTS` | Camera and staging |
+| `JOB_REJECTED` | `job.submit` refused the job; `details.reason` names the rule. Nothing moved and no dataset was made. |
+| `JOB_ACTIVE` | A job owns motion, the camera and the light until it ends |
+| `JOB_STATE` | No job, or the job is not in a state the command needs, such as `job.resume` while capturing |
+| `ABORTED`, `TIME_BUDGET`, `PAUSE_TIMEOUT`, `INTERRUPTED` | In a failed job's fault: `job.abort`; past `limits.max_duration_s`; a pause past its limit; the agent stopped mid-job |
+| `FOCUS_FAILED` | A job's focus sweep found no peak inside its window |
+| `STAGING_ERROR` | A dataset file could not be written. The fault has `errno` and `disk_full`. |
+| `DATASET_UNKNOWN`, `DATASET_NOT_READY`, `ACK_MISMATCH` | `dataset.ack`: no such dataset; not in `ready/`; the hash differs, and nothing was deleted |
 | `INTERNAL` | A bug. The traceback is in the node log. |
 
 ## Supervisor
@@ -123,7 +150,7 @@ To view a tile, copy both files to the workstation and run `tools/raw2png.py <na
 With a `supervisor` section in the config (DN-MFDIG-16 §9; [config](../../config/README.md)), the node supervises the light, the light-bed blower and the controller power whenever the relay is on, with or without a client. It is the only code that switches the light and the blower. TH0 comes from Marlin's chamber sensor, auto-reported every `report_interval_s`; a report is never taken as a command's reply.
 
 - **Blower:** holds TH0 at `setpoint_c` while the light is on, with proportional plus integral control, never below `min_level` and never above 255 (§9.3). From off it starts with `kick_level` for `kick_ms`. At or above `setpoint_c + override_c` it runs at 255. With the light off it runs at 255 until TH0 is below `cool_off_c`, then stops. `M106` goes only on changes of at least `deadband_levels`, or at a limit, at most every 2 s.
-- **Light off:** on server link loss, after `job.light_idle_s` with no capture, on a controller fault, and when TH0 is stale. Every light-off takes the `io.backlight off` path above, without the motion lock.
+- **Light off:** on server link loss, on a job's pause, after `job.light_idle_s` with no capture (not while a job holds the light), on a controller fault, and when TH0 is stale. Every light-off takes the `io.backlight off` path above, without the motion lock.
 - **Stale TH0:** no reading for `stale_reports` intervals: light off, blower 255, `M105`. Still none within `stale_query_s`: the relay drops and `THERMAL_SENSOR` latches.
 - **Runaway:** blower commanded 255, TH0 at or above `runaway_c` and at least `runaway_rise_c` above its value `runaway_window_s` earlier: the relay drops and `THERMAL_RUNAWAY` latches. So does `ceiling_c` when it is set.
 - **Serial loss with the relay on:** the relay drops; `DISCONNECTED` stays latched.

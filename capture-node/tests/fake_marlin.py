@@ -87,6 +87,7 @@ class FakeMarlin(PtyDevice):
         self.coalesce_replies = False
         self.drop_ok = {}         # executed, but the ok is never sent
         self.drop_in = {}         # lost on the way in: never executed, never answered
+        self.position_error = {}  # mm added to M114's position, as lost steps would (POSITION_MISMATCH)
         self.delay_ok = {}        # seconds to hold the ok, once
         self.keepalive = True     # False: no busy lines while a command blocks
         self.m118 = True          # False: M118 is an unknown command
@@ -206,6 +207,7 @@ class FakeMarlin(PtyDevice):
     def report(self, p=None):
         """M114's position line, as HW1 prints it: no E with no extruder."""
         p = self.motion.planned() if p is None else p
+        p = {axis: value + self.position_error.get(axis, 0.0) for axis, value in p.items()}
         return (f"X:{p['x']:.2f} Y:{p['y']:.2f} Z:{p['z']:.2f} "
                 f"Count X:{round(p['x'] * 93)} Y:{round(p['y'] * 93)} Z:{round(p['z'] * 1097.5)}")
 

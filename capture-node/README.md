@@ -118,15 +118,15 @@ python3 -m coverage report
 The capture node is intentionally thin. It does not run a web server or any user-facing interface. All serving, processing, and operator interaction is handled by the processing server.
 
 The agent is responsible for:
-- Receiving job instructions from the processing server
+- Receiving scan jobs from the processing server over the command socket (`job.submit`)
 - Sending motion commands over USB serial to the dedicated motion controller
 - Verifying motion completion and coordinating autofocus, illumination and mechanical settling
 - Capturing tiles via `raspistill` / `rpicam-still`
-- Staging a complete fiche capture locally before transfer
-- Transferring the complete batch to the processing server on success
+- Staging each dataset locally: `active/` while it is written, `ready/` once complete
+- Keeping a complete dataset until the server has pulled and verified it (`dataset.ack`)
 - Sending periodic heartbeat and status to the server
 
-A fiche dataset is only transferred when the full capture completes without error. Partial captures remain in local staging and are never sent to the server.
+A fiche dataset is only pulled when the full capture completes without error. Partial captures stay in `incomplete/` and are never acknowledged ([scan jobs](agent/server/README.md#scan-jobs), [DN-MFDIG-16](../docs/DN-MFDIG-16.md)).
 
 ## Hardware
 
@@ -144,6 +144,6 @@ See [motion interface](agent/motion/README.md), [firmware decision](../docs/DN-M
 
 ## Deployment
 
-The capture image runs `serve` on the Pi 3B+. Automated motion, focus, and complete-batch operation still require qualification. [Deployment architecture](../docs/DN-MFDIG-12.md)
+The capture image runs `serve` on the Pi 3B+. The job runner passes TP-MFDIG-05 Phase A offline; its bench qualification (Phase B) is pending. [Deployment architecture](../docs/DN-MFDIG-12.md)
 
 HW1 boots with `dtoverlay=vc4-kms-v3d,cma-384` in `/boot/firmware/config.txt`, a 384 MiB CMA pool, and runs the camera with two buffer sets (`camera.buffer_count: 2` in `config/hw1-marlin.yaml`). Check `CmaTotal: 393216 kB` in `/proc/meminfo` after a reboot. R4 screened this setting against 256 MiB with one buffer. CS-15 passed on it in R6: 200 tiles and ten session reopens under a full page cache, with no CMA allocation failure. [TL-04 R4 to R6](../docs/TL-MFDIG-04.md#hw1-2026-12-06-run-r6-200-tile-soak-on-v2-with-lost-reply-recovery)
