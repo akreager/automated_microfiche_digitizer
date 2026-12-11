@@ -57,7 +57,8 @@ class CoreTestCase(unittest.TestCase):
 class StaleSensorTests(CoreTestCase):
     """JO-10."""
 
-    def test_stale_after_three_intervals_then_m105(self):
+    def go_stale(self):
+        """Light on at 1 s with no reading after: stale at 6.2 s, then M105."""
         self.light_on(1.0)
         self.assertEqual(self.core.tick(6.0), [], "2 s reports: not stale at 5.9 s")
         actions = self.core.tick(6.2)
@@ -67,17 +68,19 @@ class StaleSensorTests(CoreTestCase):
         with self.assertRaises(CommandError) as caught:
             self.core.light_request(6.5, 128)
         self.assertEqual(caught.exception.code, errors.THERMAL_SENSOR)
-        return actions
+
+    def test_stale_after_three_intervals_then_m105(self):
+        self.go_stale()
 
     def test_a_reading_after_m105_keeps_the_relay(self):
-        self.test_stale_after_three_intervals_then_m105()
+        self.go_stale()
         self.core.reading(9.0, 24.0)
         self.assertEqual([a for a in self.core.tick(20.0) if a.kind == "drop"], [])
         self.assertTrue(self.core.running)
         self.assertFalse(self.core.light, "nothing turns the light back on")
 
     def test_b_no_reading_drops_the_relay(self):
-        self.test_stale_after_three_intervals_then_m105()
+        self.go_stale()
         self.assertEqual([a for a in self.core.tick(16.2) if a.kind == "drop"], [], "10 s after M105, not yet")
         [drop] = [a for a in self.core.tick(16.3) if a.kind == "drop"]
         code, cause, message, details = drop.args
