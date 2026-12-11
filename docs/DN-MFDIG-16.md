@@ -411,11 +411,11 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 | ID | Question | Proposal |
 |---|---|---|
 | Q1 | Channel: the socket's `job.*` group, or the node polling a server HTTP API? | Socket (§5). |
-| Q2 | On server-link loss, the operator wrote "turn it off": this note reads that as the light. Should the blower also stop at once? | Light off at once; blower follows its curve until cool (§9.5). |
+| Q2 | On server-link loss, the operator wrote "turn it off": this note reads that as the light. Should the blower also stop at once? | Light off at once; the blower follows the §9.3 light-off rule, 255 until TH0 is below `cool_off_c`, then off (§9.5). |
 | Q3 | Thresholds: report interval, blower curve points, minimum running level, light-on floor, link timeout, light idle and warm-up times, max pause. | Placeholders here; measure on HW1. Blower minimum, kick and setpoint gains in TL-MFDIG-05 R1. |
 | Q4 | HW2 temperature source under grblHAL. | Decide with the HW2 backlight and controller I/O map. |
 | Q5 | Default focus mode. | Allen approved `map` on 2026-12-06 (§16) for use on a 3 × 3 grid, after warm-up (§6.4). TL-MFDIG-03 R2 ruled out `fixed` and `plane`. |
-| Q6 | Thermal hold: pause and resume automatically below a lower threshold instead of only cutting off at 55 °C? | Not in v1. The light-on floor should keep TH0 near 38 °C at 50 %. |
+| Q6 | Thermal hold: pause and resume automatically below a lower threshold instead of only cutting off at 55 °C? | Not in v1. While the light is on the blower holds TH0 at `setpoint_c` (§9.3, placeholder 40.0 °C), with 255 at `setpoint_c + override_c`; the 55 °C runaway rule stays. |
 | Q7 | How the server learns the fiche's machine-frame region: fixture stops on HW1, overview camera on HW2. | Fixture measurement on HW1, recorded in the node calibration. Rough frame area recorded 2026-12-06 (§7.5). |
 | Q8 | Server-side retention and backup of `datasets/`. | Decide with the processing-server design. |
 | Q9 | Does the focus surface come from the machine (glass, holder, gantry) or from each fiche? | Map two fiches and one reseat in the planned TP-MFDIG-05. If the surface repeats within 75 µm after one offset, map once per warm session and check one point per fiche; otherwise map every fiche. |
@@ -459,4 +459,5 @@ TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mos
 - §5, 2026-12-07, from the supervisor build (TP-MFDIG-05 Phase A): a request in flight keeps the link up, and the timeout runs from the last request or reply. Under the earlier wording a `motion.home` or focus sweep longer than `link_timeout_s` would lose the link and stop its own motion. `session.release` also loses the link.
 - §9.4, 2026-12-07, from the same build: a light-on is refused with `THERMAL_SENSOR` while TH0 is stale, the state in which the node would turn it off.
 - §4 and §9.5, 2026-12-07: the blower curve's last references now point to the §9.3 rules. §15 Q2 and Q6 still describe the curve; their proposals stay as the operator answered them.
+- §15 Q2 and Q6, 2026-12-11: reworded for setpoint control. The substance the operator agreed to is unchanged: on link loss the light goes off at once and the blower does not stop at once (Q2); no automatic thermal hold in v1 (Q6).
 - §9.3, 2026-12-11, for HW1.5's 4-wire 9733 blower: `min_level` may be 0, with no kick, for a fan that idles at PWM 0. The config loader accepted 1 to 255 before.
