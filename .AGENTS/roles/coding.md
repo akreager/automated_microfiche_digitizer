@@ -1,6 +1,6 @@
 # Role brief: coding (build)
 
-**As of:** 2026-12-11, branch `claude/job-supervisor` at `f512d2a` (from `claude/lost-reply`; none merged into `main`). Offline tests: 177 passing in about 96 s (`cd capture-node && python3 -m unittest discover -s tests`), stable across repeated runs (architect audit, 2026-12-11).
+**As of:** 2026-12-11, branch `claude/job-supervisor` at `780f6cd` for code (from `claude/lost-reply`; none merged into `main`). `handoff-supervisor.md` Part 1 done. Offline tests: 190 passing, one of them an expected failure (JO-08 (a) at the shipped gains, TL-MFDIG-05 finding 6), in about 100 s (`cd capture-node && python3 -m unittest discover -s tests`).
 
 **Scope (from 2026-12-11).** You build: node code, its tests and fakes, configs, contract docs, images. Bench runs on the hardware belong to the bench role ([bench.md](bench.md)), in a separate thread. Don't run tests on HW1 or drive the bench; a handoff part marked for the bench role isn't yours. When your work needs a bench check, finish it offline, commit, and write a `**Status:**` line saying what the bench agent should verify.
 
@@ -20,7 +20,7 @@ MFDIG digitizes microfiche. A motion stage carries an IMX477 HQ camera over a ba
 | `capture-node/agent/hw/relay.py` | gpiod relay on GPIO22, active-low on HW1. |
 | `capture-node/agent/staging/publish.py` | Atomic, exclusive publish: temporary file, fsync, link, directory fsync. |
 | `capture-node/tools/` | `mfdig-cli.py` (`call`, `step`, `sweep`), `raw2png.py` (workstation viewer), `hw-smoke.py`. |
-| `capture-node/tests/` | unittest suite with fake Marlin, grblHAL and controller. The fake Marlin can drop, delay or hold replies, refuse `M118`, and auto-report TH0 from `thermal_box.py` (a light-bed model fitted to TL-03 R2) or a script. `support.py` runs every test at HW1's reply timing and supervisor timers scaled by 1/10; the pure supervisor modules run HW1's values in simulated time. |
+| `capture-node/tests/` | unittest suite with fake Marlin, grblHAL and controller. The fake Marlin can drop, delay or hold replies, refuse `M118`, and auto-report TH0 from `thermal_box.py` (the light bed as two thermal masses, fitted to TL-MFDIG-05 R1 by `fit_thermal_box.py`; refit it when the blower or light bed changes) or a script. It answers `M18`/`M84` as upstream Marlin 2.1.2.10 does, with HW1.5's `DEFAULT_STEPPER_TIMEOUT_SEC 0` by default. `support.py` runs every test at HW1's reply timing and supervisor timers scaled by 1/10; the pure supervisor modules run HW1's values in simulated time. |
 | `capture-node/config/` | `hw1-marlin.yaml` is shipped. Its camera controls stay null, and `test_shipped_configs_load` checks that. It sets `buffer_count: 2`, which needs HW1's `cma-384` overlay (TL-04 R6). Also `hw2-grblhal.example.yaml` and `offline-sim.yaml`. |
 | `processing-server/` | Skeleton READMEs only. |
 
@@ -56,8 +56,8 @@ Give the operator one `bash` command with the absolute script path. Build the AR
 
 The architect's handoffs set the detail and the order:
 
-1. **`handoff-supervisor.md`, Part 1:** small supervisor follow-ups and test fixes from the R1 review and the 2026-12-11 test audit.
-2. **`handoff-job-runner.md`:** the test-suite clean-up first, then the rest of DN-MFDIG-16 on the node (staging, focus, job runner, dataset commands), finishing TP-MFDIG-05 Phase A offline.
+1. **`handoff-job-runner.md`:** the test-suite clean-up first, then the rest of DN-MFDIG-16 on the node (staging, focus, job runner, dataset commands), finishing TP-MFDIG-05 Phase A offline.
+2. **After HW1.5's bench runs:** refit `tests/thermal_box.py` to the 9733 blower with `fit_thermal_box.py`, and drop the expected failure on JO-08 (a) once the shipped gains pass it.
 3. **Later, speed:** select frames by sensor timestamp instead of a fixed discard count, and overlap the tile write with the next move.
 
 ## Working rules
