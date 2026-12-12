@@ -49,7 +49,7 @@ Exact signatures and error semantics remain implementation decisions. Keep machi
 
 ## Implementation (proposed, offline-tested)
 
-`controller.py` provides `MotionController`, the semantic API the command socket uses: `connect`, `disconnect`, `home`, `move`, `jog`, `wait_idle`, `position`, `stop` and `set_output`. One writer task sends a line, waits for its `ok`, and applies a timeout. Marlin `busy:` keepalives extend the timeout up to the homing limit. Soft limits and feed caps from the node config are checked before anything is sent. The controller tracks homed axes. Alarms, resets, disconnects, timeouts, rejected motion lines and position mismatches latch a fault. Recovery is an explicit home or a relay cycle.
+`controller.py` provides `MotionController`, the semantic API the command socket uses: `connect`, `disconnect`, `home`, `move`, `jog`, `wait_idle`, `position`, `stop` and `set_output`. One writer task sends a line, waits for its `ok`, and applies a timeout. Marlin `busy:` keepalives extend the timeout up to the homing limit. A Marlin line that hears neither an `ok` nor a keepalive for `controller.reply_silence_s` starts a lost-reply recovery (TL-MFDIG-04 finding 13): the line is resent if the dialect calls it idempotent, then a sync marker follows. The marker's echo proves every earlier line has run, because Marlin runs lines in order. The resend's reply resolves the line, and `ok`s before the marker that belong to neither are discarded. A line that is not idempotent latches `LOST_REPLY`, and no echo within `command_timeout_s` latches `TIMEOUT`. Connect checks the marker once (`MFDIGSYNC0`). Each recovery emits a `controller` event with `kind: lost_reply` and counts in `lost_replies`. Soft limits and feed caps from the node config are checked before anything is sent. The controller tracks homed axes. Alarms, resets, disconnects, timeouts, rejected motion lines and position mismatches latch a fault. Recovery is an explicit home or a relay cycle.
 
 Only `dialects/` emits firmware text:
 
@@ -62,6 +62,9 @@ Only `dialects/` emits firmware text:
 | Completion | `M400`, then `M114` | `G4 P0`, then poll `?` until `Idle` |
 | Stop | `M410` (needs `EMERGENCY_PARSER`). Homed state is cleared. | `0x85` and `!`, then `0x18` once `Hold:0` |
 | Outputs | From `controller.outputs` in config | From `controller.outputs` in config |
+| Sync marker (lost-reply recovery) | `M118 MFDIGSYNC<n>`, echoed as `MFDIGSYNC<n>`. Resent if lost: `M400`, `M114`, `M105`, `M115`, `G90`, `M355`, `M106`, `M107`, `M155`. | None: plain timeouts |
+
+Marlin's line numbers and checksums (`N<n> ... *<cs>`, with `Resend:` requests) would also catch a line corrupted or lost on its way to Marlin. They are not used yet; they are an option for later.
 
 After the barrier, the node compares the reported position with the commanded target. Marlin's `M114` prints two decimals, so `position_tolerance_mm` defaults to 0.02. `tests/fake_marlin.py` and `tests/fake_grblhal.py` are pty simulators with timed motion. The same test suite runs against both.
 

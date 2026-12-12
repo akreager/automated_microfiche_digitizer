@@ -1,0 +1,120 @@
+"""After soak.py, collect and analyse a completed screen or soak.
+Usage: python3 analyse.py V1. Reads Pi files only. Inspect logs and kernel
+OOM evidence separately before issuing a CS-15 disposition.
+"""
+import argparse
+import csv
+import hashlib
+import json
+import re
+import subprocess
+import tarfile
+
+import numpy as np
+from soak import HERE, SSH, ROOT, ERROR, MIN_CMA, grid, require, samples
+import raw2png
+
+
+def summary(tiles, rows):
+    low=min(rows,key=lambda r:r['cmafree'])
+    rss={}
+    for n in (20,100,200):
+        if len(tiles)>=n:
+            row=min(rows,key=lambda r:abs(r['t']-tiles[n-1]['end']))
+            rss[n]=row['rss']
+    seconds=tiles[-1]['end']-tiles[0]['start']
+    avail=min(r['avail'] for r in rows)
+    return dict(tiles=len(tiles),seconds=seconds,tiles_per_minute=len(tiles)*60/seconds,
+                cma_min_kib=low['cmafree'],cma_min_epoch=low['t'],rss_kib=rss,
+                used_mib=[min(r['used'] for r in rows),max(r['used'] for r in rows)],
+                available_min_mib=avail,
+                memory_pass=len(tiles)==200 and avail>=300 and low['cmafree']*1024>=MIN_CMA
+                and abs(rss[200]-rss[20])<=16384,
+                median_p95={k:np.percentile([t[k] for t in tiles],[50,95]).tolist()
+                            for k in ('move_s','step_s','full_s')})
+
+
+def collect(variant):
+    name='tl04r4-'+variant.lower()
+    records=[json.loads(l) for l in (HERE/f'{variant}.jsonl').read_text().splitlines()]
+    log=next(e['log'] for e in records if e['kind']=='preflight')
+    require(re.fullmatch(r'logs/serve-TL04R4-\d+\.log',log),'bad log')
+    tiles=[t for t in records if t['kind']=='tile']
+    evidence=HERE.parents[3]/'evidence'/HERE.name
+    evidence.mkdir(exist_ok=True)
+    def fetch(path):
+        data=subprocess.check_output(SSH+[f'cat {ROOT}/{path}'])
+        ((HERE if len(data)<=1000000 else evidence)/path.split('/')[-1]).write_bytes(data)
+        return data.decode()
+    serve=fetch(log)
+    mem=fetch(f'logs/{name}-grid-mem.txt')
+    labels=[label for label,_ in grid()][:len(tiles)]
+    require(labels and labels==[t['label'] for t in tiles],'empty or unordered grid')
+    names=[f'{name}-{label}' for label in labels]
+    selected={names[i] for i in np.linspace(0,len(names)-1,5,dtype=int)}
+    calls=[r for r in records if r['kind']=='call' and r['cmd'] in ('still.full','focus.step','still.roi')]
+    result=summary(tiles,samples(mem,calls[0]['start'],calls[-1]['t']))
+    result['session_open_lines']=[l for l in serve.splitlines() if 'camera session opened' in l]
+    result['possible_errors']=[l for l in serve.splitlines() if re.search(ERROR,l,re.I)]
+    result['call_errors']=[e for e in records if e['kind']=='error']
+    result['screen']=[e for e in records if e['kind']=='screen']
+    cd=f'cd {ROOT}/captures && '
+    sums=subprocess.check_output(SSH+[cd+f'sha256sum {name}-r??c??.raw'])
+    (evidence/f'{variant}-pi.sha256').write_bytes(sums)
+    hashes={file:digest for digest,file in (line.split() for line in sums.decode().splitlines())}
+    require(set(hashes)=={n+'.raw' for n in names},'Pi tile list differs from call log')
+    scan = subprocess.check_output(SSH+[cd+'(set -e; exe=$(mktemp); '
+        + 'gcc -x c -O2 -o "$exe" -; "$exe" '+name+'-r??c??.raw; rm "$exe")'],
+        input=(HERE/'pixels.c').read_bytes())
+    stats={file:(int(high),int(count)) for file,high,count in (l.split() for l in scan.decode().splitlines())}
+    require(set(stats)==set(hashes),'pixel scan incomplete')
+    files=[n+'.json' for n in names]+[n+'.raw' for n in sorted(selected)]
+    seen=set()
+    maxima=[]
+    proc=subprocess.Popen(SSH+[cd+'tar -cf - '+' '.join(files)],stdout=subprocess.PIPE)
+    try:
+        with tarfile.open(fileobj=proc.stdout,mode='r|') as tar:
+            for member in tar:
+                file=member.name
+                require(member.isfile() and file in files and file not in seen,'unexpected file')
+                seen.add(file)
+                data=tar.extractfile(member).read()
+                path=evidence/file
+                if path.suffix=='.json':
+                    path.write_bytes(data)
+                    rec=json.loads(data)
+                    fmt=rec['format']
+                    raw=path.with_suffix('.raw').name
+                    require(rec['file']==raw and rec['sha256']==hashes[raw],file)
+                    require((fmt['width'],fmt['height'],fmt['fourcc'],fmt['stride'],fmt['bit_depth'],fmt['packing'])==
+                            (4056,3040,'SBGGR12_CSI2P',6112,12,'CSI2P')
+                            and rec['bytes']==18580480 and rec['exposure']['buffer_count']==(1 if variant=='V1' else 2),file)
+                    maxima.append((raw,*stats[raw]))
+                else:
+                    require(hashes[file]==hashlib.sha256(data).hexdigest(),file)
+                    path.write_bytes(data)
+                    pixels,_,_=raw2png.load(path)
+                    require((int(pixels.max()),int((pixels==4095).sum()))==stats[file],file)
+        require(proc.wait()==0 and seen==set(files),'incomplete transfer')
+    finally:
+        proc.stdout.close()
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+    with (HERE/f'{variant}-pixels.csv').open('w') as f:
+        writer=csv.writer(f,lineterminator='\n')
+        writer.writerow(['file','max_dn','clipped_pixels'])
+        writer.writerows(maxima)
+    result.update(max_dn=max(r[1] for r in maxima),clipped=sum(r[2] for r in maxima),samples=sorted(selected))
+    (HERE/f'{variant}-summary.json').write_text(json.dumps(result,indent=2)+'\n')
+    manifest=''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n'
+                     for p in sorted(evidence.iterdir()) if p.is_file() and p.name!='SHA256SUMS')
+    (evidence/'SHA256SUMS').write_text(manifest)
+    (HERE/'SHA256SUMS.evidence').write_text(manifest)
+    print(json.dumps(result,indent=2))
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('variant',choices=['V1','V2'])
+    collect(parser.parse_args().variant)

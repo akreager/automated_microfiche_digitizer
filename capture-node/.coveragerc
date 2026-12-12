@@ -1,0 +1,9 @@
+# Offline test coverage, reported, not a gate (capture-node/README.md):
+#   python3 -m coverage run -m unittest discover -s tests
+#   python3 -m coverage combine
+#   python3 -m coverage report
+# patch = subprocess (coverage 7.10 or later) also measures `serve` started by
+# tests/test_main.py in its own process.
+[run]
+source = agent, tools
+patch = subprocess

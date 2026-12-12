@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 
 from ... import clock, errors
 from ...errors import CommandError
+from ...camera import raw
 from ...staging.publish import publish
 from ..registry import Enum, Opt, Roi, command
 from ..socket_server import Reply
@@ -59,7 +60,7 @@ async def camera_status(ctx):
 
 
 @command("still.roi", params={"roi": Opt(Roi), "format": Opt(FORMAT, "y8"), "discard_frames": Opt(int)},
-         lock=("motion", "camera"))
+         requires=["no_job"], lock=("motion", "camera"))
 async def still_roi(ctx, roi=None, format="y8", discard_frames=None):
     """Uncompressed full-resolution crop taken now, with no motion.
 
@@ -101,27 +102,9 @@ def staged_paths(staging_dir, name):
     return path, sidecar
 
 
-def _stamp(ns):
-    """A CLOCK_BOOTTIME instant as a tile-record time: UTC and boot-time ns."""
-    if ns is None:
-        return None
-    utc = datetime.fromtimestamp(clock.wall_from_ns(ns), timezone.utc)
-    return {"utc": utc.isoformat(timespec="microseconds").replace("+00:00", "Z"), "boottime_ns": ns}
-
-
-def _black_levels(metadata, bit_depth):
-    """libcamera reports SensorBlackLevels on a 16-bit scale."""
-    levels = metadata.get("SensorBlackLevels")
-    if levels is None or not bit_depth:
-        return None
-    return [level / 2 ** (16 - bit_depth) for level in levels]
-
-
 def still_record(ctx, path, frame, digest, commanded, confirmed, timing):
     """The sidecar: the DN-MFDIG-16 §7.4 tile-record fields that apply to a
     still taken outside a job."""
-    metadata = frame.metadata
-    camera = ctx.config.camera
     return {
         "schema": "mfdig.still/1",
         "node_id": ctx.config.node_id,
@@ -132,21 +115,8 @@ def still_record(ctx, path, frame, digest, commanded, confirmed, timing):
         "commanded": commanded,
         "confirmed": confirmed,
         "timing": timing,
-        "exposure": {
-            "exposure_us": metadata.get("ExposureTime"),
-            "analogue_gain": metadata.get("AnalogueGain"),
-            "digital_gain": metadata.get("DigitalGain"),
-            "colour_gains": metadata.get("ColourGains"),
-            "black_level": _black_levels(metadata, frame.format.get("bit_depth")),
-            "frames_discarded": frame.frames_discarded,
-            "timestamp_source": frame.timestamp_source,
-            "requested": {
-                "exposure_us": camera.exposure_us,
-                "analogue_gain": camera.analogue_gain,
-                "colour_gains": list(camera.colour_gains),
-            },
-        },
-        "metadata": metadata,
+        "exposure": raw.exposure_record(ctx.camera.config, frame),
+        "metadata": frame.metadata,
     }
 
 
@@ -155,7 +125,7 @@ def _sha256(data):
 
 
 @command("still.full", params={"path": Opt(str), "settle_ms": Opt(int), "discard_frames": Opt(int)},
-         lock=("motion", "camera"))
+         requires=["no_job"], lock=("motion", "camera"))
 async def still_full(ctx, path=None, settle_ms=None, discard_frames=None):
     """Full-resolution raw Bayer tile and a JSON sidecar, saved on the node.
 
@@ -186,9 +156,9 @@ async def still_full(ctx, path=None, settle_ms=None, discard_frames=None):
 
     digest = await asyncio.to_thread(_sha256, frame.data)
     timing = {
-        "t_motion_complete": _stamp(completed),
-        "t_settle_end": _stamp(settle_end),
-        "t_exposure_start": _stamp(frame.exposure_start_ns),
+        "t_motion_complete": clock.stamp(completed),
+        "t_settle_end": clock.stamp(settle_end),
+        "t_exposure_start": clock.stamp(frame.exposure_start_ns),
         "settle_ms": settle_ms if completed is not None else None,
     }
     commanded = dict(ctx.motion.planned) if position is not None and ctx.motion.planned else None

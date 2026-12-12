@@ -1,6 +1,6 @@
 # TL-MFDIG-04 — Capture-node command socket bench log
 
-**Status:** R3 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on. In run R3 on 2026-12-05, on the image from `577d388`, ten CS-10 stops ran with no stall, so finding 2 is fixed. `still.full` saved unencoded raw tiles with sidecars under the locked controls, with banding at the predicted 0.03 % level. CS-13 was recorded again.
+**Status:** CS-15 passed in R6 on V2: 200 tiles and ten session reopens, with `cma_alloc_fail` 0 → 0. HW1 adopts 384 MiB CMA and two buffers. One lost controller reply was recovered without operator action. R5 had failed on tile 77, when no completion reply reached the node (finding 13). R3 complete. HW1 is qualified for bench use with CS-11 waived by the operator. In run R1 on 2026-12-04, CS-01 to CS-06, CS-08 and CS-10 passed. CS-07 and CS-13 were recorded, CS-09 missed its latency target, and CS-12 was partial. In run R2 on 2026-12-05, on the image from `0cb0082`, CS-01, CS-02, CS-05, CS-06 with levels and CS-10 passed again, and CS-14 and CS-12 passed. R2 also measured the case-light PWM period (998 µs) and logged the light-bed heat with the blower off and on. In run R3 on 2026-12-05, on the image from `577d388`, ten CS-10 stops ran with no stall, so finding 2 is fixed. `still.full` saved unencoded raw tiles with sidecars under the locked controls, with banding at the predicted 0.03 % level. CS-13 was recorded again.
 
 **Paired plan:** [TP-MFDIG-04](TP-MFDIG-04.md)
 
@@ -298,3 +298,263 @@ Finding 2 is fixed. `still.full` now uses the locked controls, which answers fin
 - Decide whether `still.full` should wait `settle_ms` after its own stationary check when the machine has not just moved. That wait costs 200 ms per tile.
 - Measure how far tiles move over time, with the light on and off, before stitching relies on commanded positions (finding 11).
 - Watch CmaFree and the agent's RSS through the first long run of tiles, because the open session leaves less than 0.4 MB of CMA free.
+
+## HW1, 2026-12-06, run R4 — camera memory and 200-tile soak
+
+R4 stopped after both screens failed the 20 MB free CMA criterion. CS-15 failed at screening. The 200-tile soak was not run. Times below are UTC. Allen handled privileged deployment. Codex used SSH and the command socket. The [run directory](../assets/images/HW1-2026-12-06-TL04-R4/) contains the driver, analysis code, host records, call and memory logs, configurations and checksums. Large evidence is under `~/Documents/mfdig/evidence/HW1-2026-12-06-TL04-R4/`. [SHA256SUMS.evidence](../assets/images/HW1-2026-12-06-TL04-R4/SHA256SUMS.evidence) identifies each copied file.
+
+| Run parameter | Value |
+|---|---|
+| Image | `mfdig-capture:node` built from `6f36c74`, ARM64, archive config digest `sha256:3a0d475e11d40811d1045c3335de251d601799d52e5cbc848618ae67a4779586`. Verified the running buffer setting over the socket. |
+| Archive SHA-256, both hosts | `bc5a07351fe47494a74771022575ea9b469f1e97b165b167ff01ebda938e89f2` |
+| Original node.yaml SHA-256 | `34241d80fc8cb235e416eaa8e13f91e92b17bd814802ebfd639ba418ec9aa884`, TL-03 R2 at 16 periods. Exposure 15980 µs, analogue gain 1, colour gains [2.543, 2.149]. |
+| Host | Pi 3B+, kernel `6.18.65+rpt-rpi-v8`. Initial overlay `dtoverlay=vc4-kms-v3d`. Each preflight records free space, CMA and configuration. |
+| Offline checks | 100 capture-node tests passed in 39.781 s. Eight workstation procedure tests passed after the timing correction in `dec046f`. |
+
+The first V1 attempt reached the 600 s warm-up limit and completed the sweeps. The workstation driver then looked for `capture_ms` outside `timing` in the first ROI reply. It shut down before any grid tile. The corrected attempt started with a new home and warm-up. The first attempt's calls, console and memory samples are retained separately. Both V1 attempts share `serve-TL04R4-1.log`.
+
+At (54.5, 95.1) mm the fine-text ROI was (1516, 1008, 1024, 1024) from TL-03 R2. The coarse sweep ended at 40.2 mm to respect the exclusive 40.3 mm dust bound. The fine sweep covered ±0.2 mm in 0.02 mm steps. Each grid began from (17, 37) mm. Each tile used a 256 × 256 focus step from below and a locked full still. The blower was commanded to 255 before P128 illumination. The driver monitored the 30 s TH0 reports, with a 45 °C cutoff. Light and blower switch times appear in the call logs, with the most recent TH0 report for each tile. Sampling was detached and bracketed the captures. Timing columns are workstation round trips, except the node's ROI capture time.
+
+### V1 — 256 MiB CMA, 1 buffer
+
+Overlay `dtoverlay=vc4-kms-v3d`. Configuration SHA-256 `d3ce4bd426c001bc685bd86b4c13f4a5e4b11c7a7e1f71d1c446564efff8a187`. Service log `logs/serve-TL04R4-1.log`. TH0 went from 33.54 °C before illumination to 36.79 °C at the rate threshold. Fine peak 39.1201 mm. Grid 19:05:25.558–19:06:44.720. Largest gap between tiles 0.000 s. See [V1 summary](../assets/images/HW1-2026-12-06-TL04-R4/V1-summary.json) for session opening timestamps.
+
+| 20-tile screen | Observed | Limit |
+|---|---:|---:|
+| Minimum free CMA | 0 KiB | ≥20 MB |
+| Median full still | 2.557 s | ≤2.6 s |
+| Median focus step | 1.019 s | ≤1.2 s |
+| Call errors / allocation log matches | 0 / 0 | 0 |
+| 10 warm ROI captures, median | 1206.4 ms | R1 finding 3 measured 890 ms |
+| Screen result | Fail on free CMA only | The other three limits passed |
+
+| Memory during capture blocks | Observed |
+|---|---|
+| Lowest free CMA | 0 KiB at 19:05:44.480 |
+| RSS at tile 20 / 100 / 200, nearest sample to reply | 212192 / — / — KiB |
+| Host used / lowest available | 393–492 / 412 MiB |
+| Kernel OOM kill counter before / after | 0 / 0 |
+
+| Grid call | Median (s) | 95th percentile (s) |
+|---|---:|---:|
+| move | 0.318 | 0.410 |
+| step | 1.019 | 1.321 |
+| full | 2.557 | 2.602 |
+
+20 tiles in 79.16 s, 15.16 tiles/min. Each sidecar matched the Pi payload SHA-256, 4056 × 3040 SBGGR12_CSI2P, stride 6112 and 18,580,480 bytes. Scanning every payload gave a maximum of 3060 DN and 0 saturated pixels. Five distributed payloads were copied and independently decoded with `raw2png.load()`. Their hashes, all sidecars and `V1-pi.sha256` are in the evidence manifest.
+
+### V2 — 384 MiB CMA, 2 buffers
+
+Overlay `dtoverlay=vc4-kms-v3d,cma-384`. Configuration SHA-256 `3a89710562c1719b3553d0abc7f94df35cada5580ef45bf2a0b3bf45ec9e66b4`. Service log `logs/serve-TL04R4-2.log`. TH0 went from 29.04 °C before illumination to 36.45 °C at the rate threshold. Fine peak 39.1363 mm. Grid 19:24:09.356–19:25:18.121. Largest gap between tiles 0.000 s. See [V2 summary](../assets/images/HW1-2026-12-06-TL04-R4/V2-summary.json) for session opening timestamps.
+
+| 20-tile screen | Observed | Limit |
+|---|---:|---:|
+| Minimum free CMA | 3096 KiB | ≥20 MB |
+| Median full still | 2.131 s | ≤2.6 s |
+| Median focus step | 0.949 s | ≤1.2 s |
+| Call errors / allocation log matches | 0 / 0 | 0 |
+| 10 warm ROI captures, median | 756.2 ms | R1 finding 3 measured 890 ms |
+| Screen result | Fail on free CMA only | The other three limits passed |
+
+| Memory during capture blocks | Observed |
+|---|---|
+| Lowest free CMA | 3096 KiB at 19:24:44.848 |
+| RSS at tile 20 / 100 / 200, nearest sample to reply | 211168 / — / — KiB |
+| Host used / lowest available | 359–471 / 434 MiB |
+| Kernel OOM kill counter before / after | 0 / 0 |
+
+| Grid call | Median (s) | 95th percentile (s) |
+|---|---:|---:|
+| move | 0.321 | 0.366 |
+| step | 0.949 | 1.129 |
+| full | 2.131 | 2.298 |
+
+20 tiles in 68.77 s, 17.45 tiles/min. Each sidecar matched the Pi payload SHA-256, 4056 × 3040 SBGGR12_CSI2P, stride 6112 and 18,580,480 bytes. Scanning every payload gave a maximum of 3091 DN and 0 saturated pixels. Five distributed payloads were copied and independently decoded with `raw2png.load()`. Their hashes, all sidecars and `V2-pi.sha256` are in the evidence manifest.
+
+| Test | Disposition |
+|---|---|
+| CS-15 | R4 stopped after both screens failed the 20 MB free CMA criterion. CS-15 failed at screening. The 200-tile soak was not run. |
+
+Counting only memory samples between the first grid move and the last full reply, V1 was below 20,000,000 bytes in 217 of 233 samples, first on tile 1. V2 was below it in 20 of 205 samples, first on tile 9. Both minima occurred during the grid. Each grid stayed in one camera session. The Z home-phase warning appeared on all three homes (trigger phases 584, 1000 and 216). No home retry was needed.
+
+### Architect review after R4
+
+12. **Free CMA counts page cache, not camera headroom.** With the relay off and the camera closed, V2 had 37.6 MiB of 384 MiB free at preflight, and V1's first attempt 7.8 MiB of 256 MiB. During the V2 grid, free CMA fell 13–20 MiB at each `still.full`, about one tile written to page cache, then recovered in steps (3.0 → 49.7 → 92.3 MiB over two tiles) as the kernel migrated pages out. No allocation failed. The camera allocates its buffers when the session opens, so the measure of headroom is the kernel's `cma_alloc_fail` count and session reopens under a full cache, not free CMA. The architect withdrew the free-CMA criterion on 2026-12-06 (TP-MFDIG-04 CS-15 revision). Judged by the revised criterion, the R4 screens show no allocation failure in the service log; the kernel counter was not read.
+
+Page migration is the architect’s interpretation of the samples. R4 did not trace page ownership or migration.
+
+**Disposition after R4.** Neither candidate meets the specified headroom. Both 20-tile screens completed without allocation errors or OOM kills. The 200-tile soak, RSS comparison at tile 200 and post-soak focus drift remain unmeasured. No setting was adopted in the shipped HW1 YAML. Both the buffer count and the boot reservation changed between trials, and V2 followed a reboot. The difference cannot be attributed to either setting alone.
+
+HW1 remains configured for the V2 trial (384 MiB CMA and two buffers). The original overlay is backed up in `/boot/firmware/config.txt.before-TL04R4` and the original node config in `~/mfdig-hw1-transfer/node-before-TL04R4-1.yaml`. The final socket check shows the relay off, camera idle, no axes homed and no motion fault. The 40 screen tiles and their sidecars remain on the Pi. Only five payloads per variant were retained on the workstation. The handoff stops after the two failed screens, pending architect review. TP-05 Phase A has not begun.
+
+HW1 stays on V2 for R5, which was faster than V1 in every timing (architect review, 2026-12-06). The grid move median was an exception (0.321 s on V2 and 0.318 s on V1).
+
+## HW1, 2026-12-06, run R5: 200-tile soak on V2
+
+| Test | Result | Evidence |
+|---|---|---|
+| CS-15 | **Fail (procedure interrupted)** | 76/200 tiles. The workstation timed out awaiting `focus.step` on tile 77. No full capture was requested at that position. The counters cover the partial grid only. |
+
+### Run block
+
+| Field | Entry |
+|---|---|
+| Date and operator | 2026-12-06 local (EST), Allen attending, Codex driving. UTC 2026-12-06 23:45:58 preflight through 2026-12-07 00:03:27 shutdown. |
+| Source | `claude/camera-memory`, driver `43a25f5`, plan `4b2a40c`. Nine procedure tests passed before motion. The 100 capture-node tests passed in 39.704 s after the run. |
+| Host and controller | Pi 3B+, kernel `6.18.65+rpt-rpi-v8`, Marlin 2.1.2.1, 22,958,344 KiB available on staging at preflight. Z home warning, selected phase 896 and trigger phase 1000. One home. |
+| Existing image | R4 deployment from `6f36c74`. `mfdig-node-TL04R4-6f36c74.tar` SHA-256 `bc5a07351fe47494a74771022575ea9b469f1e97b165b167ff01ebda938e89f2` on workstation and Pi. No build, deployment, service restart or reboot. |
+| Config | `node.yaml` SHA-256 `3a89710562c1719b3553d0abc7f94df35cada5580ef45bf2a0b3bf45ec9e66b4`, R4 V2. `CmaTotal` 393216 KiB, two buffers, 15980 µs, gain 1, colour gains [2.543, 2.149]. |
+| Heat and focus | TH0 23.29 °C before illumination, 36.59 °C at the 600 s warm-up limit (rate threshold unmet), maximum reported 37.42 °C. Blower 255 before light P128. Centre (54.5, 95.1) mm, fitted fine peak 39.11616 mm. |
+| Grid | 10 × 20 serpentine from (20, 40) mm, pitch (6.6, 5) mm, Z 39.116 mm. Complete through `r07c04`. |
+| Logs | [R5 evidence in git](../assets/images/HW1-2026-12-06-TL04-R5/). Service log is the R5 suffix of `logs/serve-TL04R4-2.log` starting at byte offset 152639. `V2.jsonl` records every call with its start and reply/error time, including light and blower requests. |
+
+### Memory through the interrupted run
+
+3,464 samples bracket relay-on through the final relay status, with a largest interval of 0.310 s. The end column follows the idle camera close and relay drop. The [analysis](../assets/images/HW1-2026-12-06-TL04-R5/V2-summary.json) excludes later samples.
+
+| Metric | Start | End | Observation |
+|---|---:|---:|---|
+| `cma_alloc_success` | 30 | 49 | +19 |
+| `cma_alloc_fail` | 0 | 0 | Unchanged throughout |
+| `oom_kill` | 0 | 0 | Unchanged throughout |
+| Host used (MiB) | 387 | 401 | 384–489 |
+| Host available (MiB) | 518 | 504 | Minimum 416, limit ≥300 |
+| Cached (KiB) | 473004 | 439468 | 439356 at tile 76 |
+| CmaFree (KiB) | 70668 | 75148 | Minimum 0, descriptive only |
+| Agent RSS (KiB) | 211172 | 214012 | 213960 at tile 20, 213984 at tile 76 (nearest samples). Tile 200 comparison unavailable. |
+
+No `CAMERA_ERROR` or allocation error in the R5 service log. Allen supplied the [filtered kernel log](../assets/images/HW1-2026-12-06-TL04-R5/operator-dmesg.txt) after shutdown. It records the 384 MiB reservation and no allocation failure. Chat formatting has been removed.
+
+| Session reopens | Before reopen (CmaFree / Cached) | Reply / capture time |
+|---|---|---|
+| 0/10 attempted | Unmeasured | Unmeasured |
+
+One session served the sweeps and partial grid. It closed on idle during the stall. The post-grid drift sweep was never reached.
+
+| Completed grid calls (76 of each) | Median (s) | 95th percentile (s) |
+|---|---:|---:|
+| XY move | 0.319 | 0.491 |
+| Focus step | 0.970 | 1.105 |
+| Full still | 2.114 | 2.341 |
+
+76 tiles in 263.258 s (17.32 tiles/min), excluding the stall. Median warm ROI capture time was 745.0 ms over ten calls before the grid.
+
+### Finding 13 — no motion completion reply on tile 77
+
+| UTC, December 7 | Observation |
+|---|---|
+| 00:02:23.106 | XY move for `r07c03` completed with fresh reported (39.80, 75.00, 39.12) mm. |
+| 00:02:23.128–.129 | Marlin acknowledged `G1 Z39.116 F180`. The agent logged `TX M400`. No subsequent `ok` or position check appears. The 76 earlier barriers following the same Z command had a median reply time of 2 ms and a maximum of 519 ms. |
+| 00:02:37.939 / 00:03:07.939 | TH0 reports continued at 37.32 and 37.42 °C. Camera session closed at 00:02:52.078. No exposure was initiated for the pending step. |
+| 00:03:23.170 | The workstation's 60 s socket timeout expired before the configured 120 s node motion timeout. The light-off call waited behind the motion lock and timed out after 4 s. No light-off line reached the controller log. Separate blower-off and report-off calls were skipped. |
+| 00:03:27.216 | `relay.off` removed controller power. The pending step ended with `DISCONNECTED` during shutdown. The driver confirmed relay off. A [fresh socket check](../assets/images/HW1-2026-12-06-TL04-R5/final-status.json) also showed camera idle, controller disconnected, no axes homed and no motion fault. |
+
+The log establishes the missing acknowledgement at the node. It cannot establish whether the controller received the barrier or sent a reply. The position after the Z command is unconfirmed. A focused offline regression could withhold the barrier reply while continuing TH0 reports and verify exposure inhibition and independent relay shutdown.
+
+### Evidence and disposition
+
+All 76 sidecars matched the Pi payload SHA-256 and expected raw format and byte count. The pixel scan covered all 76 payloads (maximum 3085 DN, 0 saturated pixels). Five distributed raw samples were independently decoded and verified. Their hashes, all sidecars and `V2-pi.sha256` are in [SHA256SUMS.evidence](../assets/images/HW1-2026-12-06-TL04-R5/SHA256SUMS.evidence) for `~/Documents/mfdig/evidence/HW1-2026-12-06-TL04-R5/`. All 76 R5 and 40 R4 payloads remain on the Pi.
+
+**Disposition after R5.** Stopped on the call error. No retry or change of settings. HW1 remains on V2 for testing with the relay off. The shipped configuration remains unchanged. The 200-tile memory criterion and ten reopens are unqualified. TP-05 Phase A awaits architect review under the handoff stop rule.
+
+## HW1, 2026-12-06, run R6: 200-tile soak on V2 with lost-reply recovery
+
+| Test | Result | Evidence |
+|---|---|---|
+| CS-15 | **Pass** | 200/200 tiles and 10/10 session reopens. `cma_alloc_fail` 0 → 0 and `oom_kill` 0 → 0, unchanged throughout. No `CAMERA_ERROR`, failed capture or allocation error in the service log. Agent RSS at tile 200 was 1144 KiB below tile 20. Host available memory was at least 391 MiB. One lost controller reply was recovered without operator action. |
+
+### Run block
+
+| Field | Entry |
+|---|---|
+| Date and operator | 2026-12-06 local (EST). Allen attended and ran the deployment; Claude drove the run. UTC 2026-12-07 02:00:51 preflight to 02:30:21 shutdown. |
+| Source | `claude/lost-reply`. Node from `cd4b608` (handoff Part 1); image, driver and analysis from `a56677f`. Before deployment, 116 capture-node tests and 16 procedure tests passed. |
+| Image | `mfdig-node-TL04R6-a56677f.tar`, built by [`deploy-r6.sh`](../assets/images/HW1-2026-12-06-TL04-R6/deploy-r6.sh) from `git archive HEAD`. SHA-256 `cad44dff560708ab9726bc2ce483a3661129735fe65845113b50a96381db4c3f`; `run-node.sh` `b9068d28e5dd5d659bb5981e3a766814685f600fbb95561bafeafd83f30d6ed9`. Both checked on the workstation and on the Pi. Service restarted at 01:28:50; no reboot. The script's socket check found the relay off, no fault, `lost_replies` 0, camera idle, two buffers and the locked controls. |
+| Host and controller | Pi 3B+, kernel `6.18.65+rpt-rpi-v8`. Marlin 2.1.2.1. At preflight, 21,339,488 KiB available on `/`. One home, with the Z home warning: selected phase 896, trigger phase 760. |
+| Config | `node.yaml` SHA-256 `3a89710562c1719b3553d0abc7f94df35cada5580ef45bf2a0b3bf45ec9e66b4` (R4 V2, unchanged). `CmaTotal` 393216 KiB, two buffers, 15980 µs, gain 1, colour gains [2.543, 2.149]. The file does not set `reply_silence_s` or `light_off_timeout_s`, so the defaults of 5 s and 10 s applied. |
+| Heat and focus | TH0 23.59 °C before illumination, 36.40 °C at the 600 s warm-up limit (rate threshold not met), maximum reported 36.75 °C. Blower 255 before light P128. Centre (54.5, 95.1) mm. Coarse peak 39.182 mm, fitted fine peak 39.16626 mm. Ten warm ROI captures before the grid had a median of 758.8 ms. |
+| Grid | 10 × 20 serpentine from (20, 40) mm, pitch (6.6, 5) mm, Z 39.166 mm. Complete through `r19c00`, 02:12:49.274 to 02:24:25.729, with no gap over 0.027 s between tiles. |
+| Logs | [R6 evidence in git](../assets/images/HW1-2026-12-06-TL04-R6/). The service log is `logs/serve-TL04R6-1.log` from byte offset 1097, after the deployment check. `V2.jsonl` records every call with its start and reply or error time, including light and blower requests. |
+
+### M118 check
+
+`relay.on` connected the controller and passed the sync-marker check. These are the DEBUG lines from the service log:
+
+| UTC, December 7 | Line |
+|---|---|
+| 02:00:59.829 | `TX M118 MFDIGSYNC0` |
+| 02:00:59.832 | `RX MFDIGSYNC0` |
+| 02:00:59.834 | `sync marker 'M118 MFDIGSYNC0' echoed` |
+
+### Memory through the run
+
+5,848 samples cover relay-on through the final relay status, with a largest interval of 0.321 s. The end column was taken after the drift sweep, while the camera session was still open; it closed on idle at 02:30:51.736. The [analysis](../assets/images/HW1-2026-12-06-TL04-R6/V2-summary.json) excludes later samples.
+
+| Metric | Start | End | Observation |
+|---|---:|---:|---|
+| `cma_alloc_success` | 49 | 258 | +209 |
+| `cma_alloc_fail` | 0 | 0 | Unchanged throughout |
+| `oom_kill` | 0 | 0 | Unchanged throughout |
+| Host used (MiB) | 381 | 488 | 378–514 |
+| Host available (MiB) | 523 | 417 | Minimum 391, limit ≥300 |
+| Cached (KiB) | 394208 | 286908 | Maximum 445340 |
+| CmaFree (KiB) | 135848 | 127004 | Minimum 11388 at 02:14:22.649, during `r02c06`. Recorded only, not a criterion. |
+| Agent RSS (KiB) | 185788 | 214460 | 211796 at tile 20, 211820 at tile 100 and 210652 at tile 200 (nearest samples). Tile 200 minus tile 20 is −1144 KiB, against a limit of 16 MiB. |
+
+The service log has no `CAMERA_ERROR` and no allocation error. Allen supplied the [filtered kernel log](../assets/images/HW1-2026-12-06-TL04-R6/operator-dmesg.txt) (`sudo dmesg | grep -iE 'cma|alloc'`) after shutdown. It records the 384 MiB reservation (393216 KiB `cma-reserved`) and no allocation failure. Every line is from boot, the last at 11.5 s.
+
+### Session reopens
+
+The service log shows 11 `camera session opened` lines: one session for the sweeps and the grid, then the ten reopens. Before each reopen the driver polled until `camera.status` showed the session closed. Each reopen took one 512 × 512 y8 `still.roi` at `r19c00`, with the light and blower on only for the capture.
+
+| Reopen | Reply after tile 200 (s) | CmaFree / Cached before (KiB) | Reply (s) / capture (ms) |
+|---:|---:|---|---|
+| 1 | 30.9 | 189332 / 297512 | 1.281 / 1188.7 |
+| 2 | 64.2 | 191976 / 297992 | 1.389 / 1258.7 |
+| 3 | 97.3 | 193460 / 298004 | 1.415 / 1154.9 |
+| 4 | 130.1 | 194400 / 298044 | 1.242 / 1165.3 |
+| 5 | 163.3 | 197232 / 298100 | 1.239 / 1152.9 |
+| 6 | 195.4 | 190988 / 298132 | 1.239 / 1156.6 |
+| 7 | 227.8 | 194236 / 296632 | 1.510 / 1237.0 |
+| 8 | 260.8 | 193092 / 286720 | 1.280 / 1173.2 |
+| 9 | 294.0 | 195180 / 286760 | 1.366 / 1149.5 |
+| 10 | 327.1 | 192668 / 286800 | 1.416 / 1150.8 |
+
+All ten succeeded. The median capture time was 1161.0 ms and the median reply 1.323 s. Each capture was the first in a new session, so these figures are not comparable with the warm ROI median.
+
+### Timing and drift
+
+| Grid calls (200 of each) | Median (s) | 95th percentile (s) |
+|---|---:|---:|
+| XY move | 0.319 | 0.473 |
+| Focus step | 0.955 | 1.177 |
+| Full still | 2.125 | 2.348 |
+
+200 tiles took 696.455 s, 17.23 tiles/min. That includes the 7.232 s full still at `r13c05`, which carried the recovery below.
+
+After the reopens, with the blower and light on, the fine sweep at the centre peaked at 39.18833 mm. That is a drift of +22.07 µm from the pre-grid peak, measured 5.9 min after tile 200. TH0 read 31.08 °C at 02:30:00, because the light had been off between the reopens.
+
+### Lost-reply recoveries
+
+| Tile | Line | Resent | Surplus `ok`s | ms | Recovered |
+|---|---|---|---:|---:|---|
+| `r13c05` | `M114` | Yes | 0 | 5051.5 | Yes |
+
+| UTC, December 7 | Observation |
+|---|---|
+| 02:20:33.238–.240 | The `still.full` completion barrier for `r13c05`: Marlin acknowledged `M400`. |
+| 02:20:33.242 | `TX M114`. Nothing followed: no position report, no `ok` and no keepalive. |
+| 02:20:38.249 | After 5.0 s of silence, the agent resent `M114` and then sent `M118 MFDIGSYNC1`. |
+| 02:20:38.279–.281 | The position report (53.00, 105.00, 39.17) mm and the `ok` for the resent `M114` arrived. |
+| 02:20:38.293–.295 | `MFDIGSYNC1` was echoed and acknowledged. The agent logged the recovery, with no surplus `ok` to discard. |
+| 02:20:40.456 | `still.full` saved `r13c05` at the confirmed position, 7220.0 ms after the request at the node. |
+
+This is the failure in finding 13, this time on a position check instead of a barrier. No reply to the first `M114` reached the node. The log cannot show whether the controller lost the line or the node lost the reply. Exposure waited for the confirmed position. The `r13c05` sidecar and payload checks passed like every other tile's.
+
+### Shutdown, evidence and disposition
+
+No call failed, so the shutdown ran in its usual order on the run's connection. The light went off (`M355 S0`, echoed `Case light: OFF`), then the blower (`M107 P0`), then `temp_report` (`M155 S0`), then `relay.off`. `relay.status` confirmed the relay off at 02:30:21.274. A [later socket check](../assets/images/HW1-2026-12-06-TL04-R6/final-status.json) showed the relay off, controller disconnected, camera idle, no axes homed, no motion fault and `lost_replies` 1.
+
+All 200 sidecars matched the Pi payload SHA-256, with the expected raw format (4056 × 3040 SBGGR12_CSI2P, stride 6112) and 18,580,480 bytes each. The pixel scan covered all 200 payloads: maximum 2925 DN, 0 saturated pixels. Five distributed payloads (`r00c00`, `r04c09`, `r09c00`, `r14c09`, `r19c00`) were copied and decoded independently with `raw2png.load()`. Their hashes, all sidecars and `V2-pi.sha256` are in [SHA256SUMS.evidence](../assets/images/HW1-2026-12-06-TL04-R6/SHA256SUMS.evidence) for `~/Documents/mfdig/evidence/HW1-2026-12-06-TL04-R6/`. The 200 R6, 76 R5 and 40 R4 payloads remain on the Pi.
+
+**Disposition after R6.** CS-15 passes. HW1 adopts 384 MiB CMA and two buffers. The shipped `hw1-marlin.yaml` now sets `buffer_count: 2` explicitly, and the capture-node deployment notes require `dtoverlay=vc4-kms-v3d,cma-384` on HW1. This is the first bench observation of lost-reply recovery: the one lost reply in 200 tiles was recovered in 5.05 s with no operator action, and the run continued.

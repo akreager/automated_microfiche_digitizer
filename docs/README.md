@@ -34,10 +34,6 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | `TP` | Test Plan | Test objectives, scope, procedure, and pass/fail criteria. |
 | `TL` | Test Log | Companion data-collection document to a Test Plan. Always paired 1:1 with a TP of the same number. |
 
-## Documents on the supervisor branch
-
-TP-MFDIG-05 and TL-MFDIG-05 cover job and supervisor qualification under [DN-MFDIG-16](DN-MFDIG-16.md). Both are registered on `claude/job-supervisor` at `909eddc`. Add their rows here when the documents reach `main`.
-
 ## Document Register
 
 | Document | Title | Paired With | Status |
@@ -55,7 +51,7 @@ TP-MFDIG-05 and TL-MFDIG-05 cover job and supervisor qualification under [DN-MFD
 | [DN-MFDIG-13](DN-MFDIG-13.md) | HW2 USB-PD Power Architecture | — | Active Direction / Pending Qualification |
 | [DN-MFDIG-14](DN-MFDIG-14.md) | Historical HW1 Marlin Baseline, A8 Conversion and Capture-Node Operator Interface Discussion | — | Historical / Superseded where indicated |
 | [DN-MFDIG-15](DN-MFDIG-15.md) | HW1 Illumination Baseline and Through-Lit Backlight Candidates | — | Proposed / Pending Measurement. Edge-lit option dropped 2026-12-05 |
-| [DN-MFDIG-16](DN-MFDIG-16.md) | Scan job, dataset and node supervision contract | — | Proposed contract. Allen approved the focus plan on 2026-12-06. Qualification pending |
+| [DN-MFDIG-16](DN-MFDIG-16.md) | Scan job, dataset and node supervision contract | — | Proposed contract. Allen approved the focus plan on 2026-12-06 and chose setpoint blower control on 2026-12-07. Qualification pending |
 | [CR-MFDIG-02](CR-MFDIG-02.md) | SKR Pico Firmware Compatibility | — | In Progress |
 | [TP-MFDIG-01](TP-MFDIG-01.md) | Motion Controller Qualification | TL-MFDIG-01 | Draft |
 | [TL-MFDIG-01](TL-MFDIG-01.md) | Motion Controller Qualification Test Log | TP-MFDIG-01 | Not Started |
@@ -64,7 +60,9 @@ TP-MFDIG-05 and TL-MFDIG-05 cover job and supervisor qualification under [DN-MFD
 | [TP-MFDIG-03](TP-MFDIG-03.md) | Assembled Capture and Backlight Comparison | TL-MFDIG-03 | Draft, revised 2026-12-06 |
 | [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | In progress. BL-01 passed in R2; 16-period exposure adopted; R2 concluded `per_tile`. See the subsequent [Q5 decision](DN-MFDIG-16.md#16-answers-from-the-operator) approving `map`. BL-07 HW1 mosaic baseline recorded |
 | [TP-MFDIG-04](TP-MFDIG-04.md) | Capture-Node Command Socket Bench Qualification | TL-MFDIG-04 | Draft |
-| [TL-MFDIG-04](TL-MFDIG-04.md) | Capture-Node Command Socket Bench Log | TP-MFDIG-04 | R3 complete. HW1 bench use qualified, CS-11 waived by operator. Finding 2 fixed; `still.full` saves raw tiles under the locked controls |
+| [TL-MFDIG-04](TL-MFDIG-04.md) | Capture-Node Command Socket Bench Log | TP-MFDIG-04 | CS-15 passed in R6 on V2, adopted for HW1 (384 MiB CMA, two buffers). One lost controller reply was recovered without operator action. R3 bench qualification remains in force, with CS-11 waived. |
+| [TP-MFDIG-05](TP-MFDIG-05.md) | Scan job and node supervision qualification | TL-MFDIG-05 | Draft. Phase A ready to run. Phase B outline |
+| [TL-MFDIG-05](TL-MFDIG-05.md) | Scan job and node supervision qualification log | TP-MFDIG-05 | Phase A run offline 2026-12-11 with the job runner: JO-01 to JO-20 pass except JO-08 (a), an expected failure at the shipped gains. Resume warms up again after a long pause (2026-12-12). R1 on HW1 2026-12-08: blower minimum 47, no kick; placeholder gains hold 40 °C, 1.12 °C overshoot, slow settle. Awaiting architect review |
 | [TP-MFDIG-06](TP-MFDIG-06.md) | Optical stack calibration | TL-MFDIG-06 | Draft |
 | [TL-MFDIG-06](TL-MFDIG-06.md) | Optical stack calibration log | TP-MFDIG-06 | Not started |
 

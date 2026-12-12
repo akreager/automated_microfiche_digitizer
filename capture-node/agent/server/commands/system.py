@@ -1,11 +1,9 @@
 import platform
 import time
 
+from ... import __version__ as AGENT_VERSION
 from .. import protocol, registry
 from ..registry import command
-
-
-AGENT_VERSION = "0.1.0"
 
 
 @command("system.ping", control=False)

@@ -163,10 +163,11 @@ class Picamera2RawTests(unittest.TestCase):
     def test_raw_frame_is_the_first_settled_buffer_unmodified(self):
         stub = types.ModuleType("picamera2")
         stub.Picamera2, stub.MappedArray = StubPicamera2, None
-        config = support.config("marlin", "/dev/null", camera={"backend": "picamera2", "sensor_size": [64, 48]})
+        config = support.config("marlin", "/dev/null", camera={"backend": "picamera2", "buffer_count": 1, "sensor_size": [64, 48]})
         with mock.patch.dict(sys.modules, {"picamera2": stub}):
             session = backends.Picamera2Session(config.camera)
         camera = StubPicamera2.instances[-1]
+        self.assertEqual(camera.still['buffer_count'], 1)
         self.assertEqual(camera.still["controls"]["ExposureTime"], 2000)
         self.assertFalse(camera.still["controls"]["AeEnable"])
         self.assertEqual(session.raw_format["stride"], 96)

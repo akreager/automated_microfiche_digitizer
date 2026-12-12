@@ -1,0 +1,81 @@
+relay on; TH0 21.5 C; light {'on': False, 'level': 0}; blower {'level': 0, 'requested': 0, 'cooling': False, 'integral': None}
+setpoint 40.0 C, kp 30, ti_s 180, min_level 64; TH0 21.5 C
+light on at P128; blower 255
+  0.2 min  TH0 23.20  level 64  mode control
+  1.2 min  TH0 30.21  level 64  mode control
+  2.2 min  TH0 33.19  level 64  mode control
+  3.2 min  TH0 35.47  level 64  mode control
+  4.2 min  TH0 37.13  level 64  mode control
+  5.2 min  TH0 38.57  level 64  mode control
+TH0 39.76 C at 367 s: hold starts, 30 min
+  6.2 min  TH0 39.86  level 64  mode control
+  7.2 min  TH0 40.66  level 80  mode control
+  8.2 min  TH0 40.95  level 97  mode control
+  9.2 min  TH0 41.03  level 113  mode control
+ 10.2 min  TH0 41.04  level 122  mode control
+ 11.2 min  TH0 41.00  level 130  mode control
+ 12.2 min  TH0 40.93  level 138  mode control
+ 13.2 min  TH0 40.78  level 146  mode control
+ 14.2 min  TH0 40.75  level 154  mode control
+ 15.2 min  TH0 40.65  level 154  mode control
+ 16.2 min  TH0 40.56  level 162  mode control
+ 17.2 min  TH0 40.58  level 162  mode control
+ 18.2 min  TH0 40.42  level 170  mode control
+ 19.2 min  TH0 40.24  level 170  mode control
+ 20.2 min  TH0 40.14  level 170  mode control
+ 21.2 min  TH0 40.17  level 170  mode control
+ 22.2 min  TH0 40.16  level 170  mode control
+ 23.2 min  TH0 40.16  level 170  mode control
+ 24.2 min  TH0 40.11  level 170  mode control
+ 25.2 min  TH0 40.12  level 170  mode control
+ 26.2 min  TH0 40.13  level 170  mode control
+ 27.2 min  TH0 40.13  level 170  mode control
+ 28.2 min  TH0 40.10  level 170  mode control
+ 29.2 min  TH0 40.14  level 178  mode control
+ 30.2 min  TH0 40.13  level 178  mode control
+ 31.2 min  TH0 40.12  level 178  mode control
+ 32.2 min  TH0 40.05  level 178  mode control
+ 33.2 min  TH0 40.14  level 178  mode control
+ 34.2 min  TH0 40.06  level 178  mode control
+ 35.2 min  TH0 40.12  level 178  mode control
+light off: complete. Recording the cooling for 300 s.
+{
+ "stop_reason": "complete",
+ "reports": 1233,
+ "reports_lit": 1083,
+ "setpoint": 40.0,
+ "th0_at_light_on": 21.55,
+ "to_setpoint_s": 380.2,
+ "to_39_7_s": 364.2,
+ "peak": 41.12,
+ "overshoot_c": 1.12,
+ "level_range": [
+  64,
+  178
+ ],
+ "saturated_reports": 0,
+ "last_20_min": {
+  "th0": [
+   40.02,
+   40.65
+  ],
+  "about_setpoint": [
+   0.02,
+   0.65
+  ],
+  "th0_sd": 0.134,
+  "level": [
+   162,
+   178
+  ],
+  "oscillates": true
+ },
+ "stills": {
+  "n": 107,
+  "mean_luma": [
+   47.11,
+   254.15
+  ]
+ },
+ "m106_sends_while_lit": 15
+}

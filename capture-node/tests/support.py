@@ -1,6 +1,7 @@
 """Shared fixtures: test config, simulators and an in-thread command server."""
 
 import asyncio
+import dataclasses
 from pathlib import Path
 import sys
 import threading
@@ -26,6 +27,13 @@ OUTPUTS = {
 # What io.backlight on sends with OUTPUTS.
 BACKLIGHT_ON = {"marlin": ["M355 S1 P128"], "grblhal": ["M64 P0"]}
 PEAK_Z = 5.0
+# HW1's reply timing scaled by 1/10, so lost-reply tests run quickly with the
+# same ratios: Marlin's 2 s keepalive, reply_silence_s 5 s, light_off_timeout_s
+# 10 s. The loader's floors are for real Marlin, so config() sets the scaled
+# values after validation.
+KEEPALIVE_S = 0.2
+REPLY_SILENCE_S = 0.5
+LIGHT_OFF_TIMEOUT_S = 1.0
 
 
 def config(dialect, port, staging_dir="/tmp", **sections):
@@ -50,10 +58,55 @@ def config(dialect, port, staging_dir="/tmp", **sections):
     }
     for name, values in sections.items():
         data[name] = {**data.get(name, {}), **values}
-    return nodeconfig.from_dict(data)
+    loaded = nodeconfig.from_dict(data)
+    timing = {"reply_silence_s": REPLY_SILENCE_S, "light_off_timeout_s": LIGHT_OFF_TIMEOUT_S}
+    timing = {key: value for key, value in timing.items() if key not in sections.get("controller", {})}
+    return dataclasses.replace(loaded, controller=dataclasses.replace(loaded.controller, **timing))
+
+
+# Supervision (DN-MFDIG-16 9) with HW1's values, as hw1-marlin.yaml states them.
+SUPERVISOR = {
+    "report_interval_s": 2, "stale_reports": 3, "stale_query_s": 10, "runaway_c": 55, "runaway_rise_c": 0.2,
+    "runaway_window_s": 30, "ceiling_c": None,
+    "blower": {"setpoint_c": 40.0, "kp": 30, "ti_s": 180, "min_level": 47, "kick_level": 255, "kick_ms": 500,
+               "override_c": 3, "cool_off_c": 30, "deadband_levels": 8},
+}
+JOB = {"link_timeout_s": 15, "light_idle_s": 60, "light_warmup_ms": 500, "warmup_max_s": 1800,
+       "settle_band_c": 0.3, "settle_s": 300, "max_pause_s": 1800, "focus_tolerance_mm": 0.075}
+# What a job section needs from other sections: the firmware's stepper idle
+# timeout to restore, and the focus window around the fake camera's PEAK_Z.
+STEPPER_TIMEOUT_S = 120
+FOCUS_WINDOW_MM = [3.0, 7.0]
+FAN_OUTPUT = {"led_fan": {"level": ["M106 P0 S{level}"], "on_level": 255, "off": ["M107 P0"]}}
+# Timers scaled by 1/10 like the reply timing, set after validation (M155
+# takes whole seconds on Marlin; the fake accepts 0.2). Gains are not scaled.
+SUPERVISOR_SCALED = {"report_interval_s": 0.2, "stale_query_s": 1.0, "runaway_window_s": 3.0, "tick_s": 0.02}
+BLOWER_SCALED = {"send_interval_s": 0.2, "kick_ms": 50}
+JOB_SCALED = {"link_timeout_s": 1.5, "light_idle_s": 6.0, "light_warmup_ms": 50, "warmup_max_s": 180.0,
+              "settle_s": 30.0, "max_pause_s": 180.0}
+
+
+def supervised_config(port, staging_dir="/tmp", supervisor=None, blower=None, job=None, **sections):
+    """A Marlin config with the supervisor, its timers scaled; supervisor,
+    blower and job override values after validation."""
+    controller = {"stepper_timeout_s": STEPPER_TIMEOUT_S, **sections.pop("controller", {})}
+    controller["outputs"] = {**OUTPUTS["marlin"], **FAN_OUTPUT}
+    calibration = {"focus_window_mm": {"value": FOCUS_WINDOW_MM, "source": "tests", "flag": "placeholder"},
+                   **sections.pop("calibration", {})}
+    loaded = config("marlin", port, staging_dir, controller=controller, calibration=calibration,
+                    supervisor={key: dict(value) if isinstance(value, dict) else value
+                                for key, value in SUPERVISOR.items()},
+                    job=dict(JOB), **sections)
+    blower_config = dataclasses.replace(loaded.supervisor.blower, **{**BLOWER_SCALED, **(blower or {})})
+    supervisor_config = dataclasses.replace(loaded.supervisor, blower=blower_config,
+                                            **{**SUPERVISOR_SCALED, **(supervisor or {})})
+    job_config = dataclasses.replace(loaded.job, **{**JOB_SCALED, **(job or {})})
+    return dataclasses.replace(loaded, supervisor=supervisor_config, job=job_config)
 
 
 def simulator(dialect, **options):
+    if dialect == "marlin":
+        options.setdefault("keepalive_s", KEEPALIVE_S)
     device = (FakeMarlin if dialect == "marlin" else FakeGrblHal)(**options)
     device.start()
     return device

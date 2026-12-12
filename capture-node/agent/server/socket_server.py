@@ -36,6 +36,7 @@ class Connection:
         self.peer = writer.get_extra_info("peername")
         self.outbox = asyncio.Queue(OUTBOX_LIMIT)
         self.closed = False
+        self.in_flight = 0      # requests not yet answered
         self.sender = asyncio.create_task(self._send_loop(), name=f"send-{self.id}")
 
     def send(self, header, payload=None):
@@ -110,11 +111,15 @@ class CommandServer:
         return self._server.sockets[0].getsockname()[1]
 
     async def close(self):
+        # Connections first: since Python 3.12 wait_closed() also waits for
+        # every connection, so a client left connected kept SIGTERM from
+        # reaching node.shutdown() and the relay off.
         if self._server is not None:
             self._server.close()
-            await self._server.wait_closed()
         for connection in list(self.connections):
             connection.close()
+        if self._server is not None:
+            await self._server.wait_closed()
 
     # ---------------------------------------------------------------- events
 
@@ -136,14 +141,24 @@ class CommandServer:
             self.controller = connection
             log.info("session claimed by %s", connection.peer)
             self.broadcast("session", {"claimed": True, "holder": str(connection.peer)})
+        self._link(connection)
         return {"controller": True}
 
-    def release(self, connection):
+    def release(self, connection, reason="session released"):
         if self.controller is connection:
             self.controller = None
             log.info("session released by %s", connection.peer)
             self.broadcast("session", {"claimed": False})
+            if self.node.supervisor is not None:
+                self.node.supervisor.link_lost(reason)
         return {"controller": False}
+
+    def _link(self, connection):
+        """The server link (DN-MFDIG-16 5): the session holder sent a request or
+        got a reply. It is lost on disconnect, release, or link_timeout_s with
+        no request and none in flight."""
+        if self.node.supervisor is not None and self.controller is connection:
+            self.node.supervisor.link_activity(busy=connection.in_flight > 0)
 
     # ------------------------------------------------------------ connection
 
@@ -175,9 +190,10 @@ class CommandServer:
         self.connections.discard(connection)
         log.info("client %s disconnected", connection.peer)
         if self.controller is connection:
-            self.release(connection)
-            if self.node.motion.moving:
+            self.release(connection, "client disconnected")
+            if self.node.motion.moving and not self.node.job_running:
                 # Watchdog: the client that started this motion can no longer stop it.
+                # A running job pauses after the move in flight instead (DN-MFDIG-16 11).
                 log.warning("controlling client dropped during motion; stopping")
                 try:
                     await self.node.motion.stop("controlling client disconnected")
@@ -191,6 +207,8 @@ class CommandServer:
         name = header.get("cmd")
         started = time.monotonic()
         payload = None
+        connection.in_flight += 1
+        self._link(connection)
         try:
             if not isinstance(name, str):
                 raise CommandError(errors.BAD_REQUEST, "request needs a string 'cmd'")
@@ -218,6 +236,8 @@ class CommandServer:
             log.exception("command %s failed", name)
             response = {"id": request_id, "ok": False,
                         "error": {"code": errors.INTERNAL, "message": f"{type(error).__name__}: {error}"}}
+        connection.in_flight -= 1
+        self._link(connection)
         elapsed_ms = (time.monotonic() - started) * 1000
         outcome = "ok" if response["ok"] else response["error"]["code"]
         log.info("id=%s cmd=%s %s %.1f ms", request_id, name, outcome, elapsed_ms)

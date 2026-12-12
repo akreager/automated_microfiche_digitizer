@@ -1,0 +1,14 @@
+{
+ "spin_s": 3.0,
+ "start_level": 40,
+ "stop_level": 31,
+ "lowest_running": 39,
+ "kicked_start_level": 40,
+ "proposed": {
+  "min_level": 47,
+  "kick_needed": false,
+  "kick_level": 255,
+  "kick_ms": 500
+ },
+ "stop_reason": "complete"
+}

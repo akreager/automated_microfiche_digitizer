@@ -1,0 +1,8 @@
+bc5a07351fe47494a74771022575ea9b469f1e97b165b167ff01ebda938e89f2  mfdig-node-TL04R4-6f36c74.tar
+d3ce4bd426c001bc685bd86b4c13f4a5e4b11c7a7e1f71d1c446564efff8a187  node.yaml
+34241d80fc8cb235e416eaa8e13f91e92b17bd814802ebfd639ba418ec9aa884  node-before-TL04R4-1.yaml
+Linux mfdig-n01 6.18.65+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.18.65-1+rpt1 (2026-11-27) aarch64 GNU/Linux
+dtoverlay=vc4-kms-v3d
+oom_kill 0
+workstation bc5a07351fe47494a74771022575ea9b469f1e97b165b167ff01ebda938e89f2
+oom_kill 0

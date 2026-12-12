@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+import termios
 
 import serial
 
@@ -43,10 +44,15 @@ class SerialLink:
     def write(self, data):
         if self._port is None:
             raise OSError("serial port is closed")
-        written = self._port.write(data)
+        try:
+            written = self._port.write(data)
+            self._port.flush()
+        except termios.error as error:
+            # flush() is tcdrain(), whose error is not an OSError: EIO when the
+            # port goes away mid-write.
+            raise OSError(*error.args) from error
         if written != len(data):
             raise OSError("incomplete serial write")
-        self._port.flush()
 
     def close(self):
         port, self._port = self._port, None

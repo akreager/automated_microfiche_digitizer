@@ -22,12 +22,24 @@ controller:
   motion_timeout_s: 120
   home_timeout_s: 180
   position_tolerance_mm: 0.02   # M114 prints 2 decimals; X/Y step is 1/93 mm
+  # No ok and no 2 s busy keepalive for this long starts lost-reply recovery
+  # behind an M118 sync marker (TL-MFDIG-04 finding 13). At least 4 s.
+  reply_silence_s: 5
+  # An unacknowledged backlight off drops the relay after this. Must exceed
+  # reply_silence_s + 2 s, so a recovery can finish first.
+  light_off_timeout_s: 10
+  # Marlin's DEFAULT_STEPPER_TIMEOUT_SEC in the build in use: a job sends
+  # M84 S0 so a pause keeps holding current, and restores this at its end
+  # (DN-MFDIG-16 11, JO-16). PLACEHOLDER: 0 is HW1.5's build
+  # (handoff-supervisor); stock Marlin is 120. TP-MFDIG-05 JB-02 checks it.
+  stepper_timeout_s: 0
   outputs:
     # Keep the light off except while capturing (operator, 2026-12-04): at
-    # 50 % it warms the light bed, fiche and glass within minutes. Clients
-    # send io.backlight on just before capturing and off afterwards; the node
-    # does not enforce this. The case light is off at every controller
-    # power-up, and HW1's Marlin has no EEPROM (M115 Cap:EEPROM:0).
+    # 50 % it warms the light bed, fiche and glass within minutes. The
+    # supervisor below owns the light and the blower: io.backlight and
+    # io.output name=led_fan are requests to it, and it turns the light off
+    # after job.light_idle_s with no capture. The case light is off at every
+    # controller power-up, and HW1's Marlin has no EEPROM (M115 Cap:EEPROM:0).
     # Case light: PC9, the board's HB (bed heater) MOSFET, PWM 0-255 through
     # M355 P (DN-MFDIG-14).
     backlight:
@@ -36,7 +48,9 @@ controller:
                                    # CASE_LIGHT_DEFAULT_BRIGHTNESS. R1 used P10.
       "off": ["M355 S0"]
     # Blower cooling the LED light bed, on the FAN0 header (PC6). Operator,
-    # 2026-12-04; M106 P0 / M107 P0 started and stopped it on HW1.
+    # 2026-12-04; M106 P0 / M107 P0 started and stopped it on HW1. The
+    # supervisor sets it (supervisor.blower); a client may raise it, not
+    # lower it below the supervisor's level.
     led_fan:
       level: ["M106 P0 S{level}"]  # io.output name=led_fan level=1..255
       on_level: 255
@@ -106,8 +120,131 @@ camera:
   exposure_us: null
   analogue_gain: null
   colour_gains: null       # [red, blue]
+  # Two buffer sets with dtoverlay=vc4-kms-v3d,cma-384 (384 MiB CMA) in
+  # /boot/firmware/config.txt. TL-MFDIG-04 R5/R6: CS-15 passed in R6, with
+  # 200 tiles and ten session reopens under a full page cache and no CMA
+  # allocation failure. Needs the 384 MiB pool (capture-node/README.md).
+  buffer_count: 2
   idle_timeout_s: 30
   default_roi_size: [512, 512]
+
+# Supervision of the light, the blower and the controller power while the
+# relay is on (DN-MFDIG-16 9). TH0 is the thermistor taped to the LEDs, read
+# by Marlin as the chamber sensor; it reads the light bed, not the fiche.
+supervisor:
+  report_interval_s: 2     # PLACEHOLDER: M155 S2 (9.2); R2 ran S30 with no effect on motion
+  stale_reports: 3         # no TH0 for 3 intervals: light off, blower 255, M105 (9.4, 9.5)
+  stale_query_s: 10        # then no reading within 10 s drops the relay (THERMAL_SENSOR)
+  runaway_c: 55            # operator rule (D2): blower commanded 255, TH0 >= 55 C
+  runaway_rise_c: 0.2      # and at least 0.2 C above its value
+  runaway_window_s: 30     # 30 s earlier: drop the relay (THERMAL_RUNAWAY)
+  ceiling_c: null          # operator decision pending (DN-16 §9.5); the proposal is 60
+  # Hold TH0 at a setpoint while the light is on (9.3, Allen 2026-12-07).
+  # PLACEHOLDER except min_level, measured in TL-MFDIG-05 R1 (2026-12-08).
+  blower:
+    setpoint_c: 40.0       # PLACEHOLDER (architect). Must be above full blower's
+                           # 37.7 C at P128 (TL-03 R2), or the blower saturates.
+    kp: 30                 # PLACEHOLDER: levels per C of TH0 above the setpoint
+    ti_s: 180              # PLACEHOLDER: integral time. R1 ran these at P128 from
+                           # 21.5 C: overshoot 1.12 C, no oscillation, a slow
+                           # settle (within 0.3 C from 19 min after light-on);
+                           # the blower held 40 C at 170 to 178.
+    min_level: 47          # R1, by ear: the blower stops at 31 coming down (still
+                           # turning at 39); the stop level + 16 (Q3)
+    kick_level: 255        # R1: no kick needed. From off the blower starts at 40,
+    kick_ms: 500           # below min_level, and a 500 ms kick at 255 did not lower
+                           # that. Kept as margin, PLACEHOLDER, for the architect.
+    override_c: 3          # PLACEHOLDER: 255 at or above setpoint + 3 C
+    cool_off_c: 30         # PLACEHOLDER: light off: 255 until TH0 is below this, then off (Q2)
+    deadband_levels: 8     # PLACEHOLDER: send M106 only on changes of 8 or more, or a limit
+
+# Job and light timers (DN-MFDIG-16 5, 6.4, 9.4, 11). PLACEHOLDER, every value.
+job:
+  link_timeout_s: 15       # PLACEHOLDER: no request from the session holder for this long
+                           # (and none in flight) is server link loss: light off
+  light_idle_s: 60         # PLACEHOLDER: light off after this with no capture
+  light_warmup_ms: 500     # PLACEHOLDER: LED output after switch-on is unmeasured
+  warmup_max_s: 1800       # warm-up before mapping ends by this at the latest. TL-MFDIG-05 R1
+                           # met the rule below at 23.8 min with the placeholder gains, past the
+                           # earlier 1200 s; 1800 s leaves margin (architect, 2026-12-11)
+  settle_band_c: 0.3       # PLACEHOLDER: warm-up ends when TH0 has stayed within this
+  settle_s: 300            #   of the setpoint for this long (PLACEHOLDER)
+  max_pause_s: 1800        # PLACEHOLDER: a longer pause fails the job
+  focus_tolerance_mm: 0.075  # half the smallest 90 % focus depth, 150 um in TL-MFDIG-03 R2:
+                             # a map node further than this from its leave-one-out
+                             # value sends the job per_tile (DN-MFDIG-16 6.4)
+
+illumination:
+  pwm_period_us: 998       # case-light PWM, measured in TL-MFDIG-04 R2 (9.6)
+
+# Calibration in force, copied into each dataset (DN-MFDIG-16 7.5). It
+# records values for the server; it does not set the camera or motion
+# (camera.*, focus.* and limits do). flag: measured or placeholder.
+calibration:
+  steps_per_mm_xy:
+    value: 93
+    source: "firmware configuration (DN-MFDIG-14); not checked against a reference"
+    flag: placeholder
+  steps_per_mm_z:
+    value: 1097.5
+    source: "firmware configuration; Z counts match (TL-MFDIG-04 R2)"
+    flag: measured
+  image_scale_px_per_mm:
+    value: {x: 554.4, y: 542.8}
+    source: "TL-MFDIG-03 R2 mosaic (1.804 and 1.842 um/px)"
+    flag: measured
+  field_of_view_mm:
+    value: [7.32, 5.60]
+    source: "from the image scale, TL-MFDIG-03 R2"
+    flag: measured
+  axis_angles_deg:
+    value: {x: -0.71, y: -1.19}
+    source: "TL-MFDIG-03 R2; the axes are 0.48 deg out of square, so the prior is affine"
+    flag: measured
+  lost_motion_mm:
+    value: {x: [0.04, 0.09], y: [0.01, 0.02]}
+    source: "TL-MFDIG-03 R2; X depends on move history"
+    flag: measured
+  stage_residual_um:
+    value: {rms: 19.6, max: 48.5}
+    source: "TL-MFDIG-03 R2, after the affine and lost-motion fit"
+    flag: measured
+  registration_window_px:
+    value: {x: 155, y: 29}
+    source: "TL-MFDIG-03 R2: twice the largest residual plus the fitted lost motion"
+    flag: measured
+  z_backlash_mm:
+    value: 0.2
+    source: "focus.backlash_mm"
+    flag: placeholder
+  settle_ms:
+    value: 200
+    source: "focus.settle_ms"
+    flag: placeholder
+  pwm_period_us:
+    value: 998
+    source: "TL-MFDIG-04 R2"
+    flag: measured
+  line_time_us:
+    value: 27.6
+    source: "TL-MFDIG-04 R2"
+    flag: measured
+  exposure:
+    value: {periods: 16, requested_us: 15980, delivered_us: 15972, analogue_gain: 1.0, backlight_level: 128}
+    source: "TL-MFDIG-03 R2"
+    flag: measured
+  soft_limits_mm:
+    value: {x: [0, 126], y: [0, 176], z: [0, 100]}
+    source: "firmware travel (DN-MFDIG-14), not measured camera travel"
+    flag: placeholder
+  focus_window_mm:
+    value: [38.6, 39.9]
+    source: "TL-MFDIG-03 R2"
+    flag: measured
+  frame_area_mm:
+    value: {tile_centres: {x: [15.0, 93.9], y: [30.0, 160.2]}, imaged: {x: [11.3, 97.6], y: [27.2, 163.0]}}
+    source: "operator's rough corner frames, confirmed by eye in TL-MFDIG-03 R2 (Q7)"
+    flag: placeholder
 
 staging:
   dir: /captures

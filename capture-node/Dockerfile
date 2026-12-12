@@ -4,9 +4,9 @@ FROM debian:trixie-slim
 # Use the Raspberry Pi archive's keyring to verify its camera packages.
 ADD --checksum=sha256:2e727149d7acb8cc7f604e66d0049161039c8aa1eaf1175e54f9e69d963d60e4 \
     https://archive.raspberrypi.com/debian/pool/main/r/raspberrypi-archive-keyring/raspberrypi-archive-keyring_2025.1+rpt1_all.deb /tmp/rpi-keyring.deb
-# rpicam-apps-lite, python3-serial and python3-pil serve the HW1 one-shot commands.
-# The command socket adds Picamera2 (persistent ROI stills), NumPy, PyYAML and
-# libgpiod (relay). python3-libcamera pins Python 3.13, trixie's default.
+# The command socket uses Picamera2 (persistent stills), rpicam-apps-lite (its
+# fallback for ROI stills), pyserial, NumPy, PyYAML and libgpiod (relay); the
+# tools use Pillow. python3-libcamera pins Python 3.13, trixie's default.
 RUN test "$(dpkg --print-architecture)" = arm64 \
     && apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \

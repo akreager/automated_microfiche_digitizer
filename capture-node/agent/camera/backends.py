@@ -74,7 +74,7 @@ class Picamera2Session:
                 main={"size": size, "format": "YUV420"},
                 # A full-size raw stream forces the unbinned 4056x3040 sensor mode.
                 raw={"size": size},
-                buffer_count=2,
+                buffer_count=config.buffer_count,
                 queue=False,
                 controls=self._controls,
             )
@@ -265,7 +265,7 @@ class FakeSession:
         width, height = self._config.fake.get("full_size", self._config.sensor_size)
         start, dropped = self._next_frame(not_before_ns, discard_frames)
         pixels = self._render([0, 0, width, height], self._z_source()).astype(np.uint16) * 16
-        stride = -(-width * 3 // 2 // 32) * 32
+        stride = raw.raw12_stride(width)
         data = raw.pack_csi2p12(pixels, stride)
         metadata = {
             "SensorTimestamp": start + int(self.exposure_us * 1000),

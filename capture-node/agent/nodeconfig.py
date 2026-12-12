@@ -5,7 +5,7 @@ Software defaults (timeouts, port numbers) are filled in here. Machine values
 them, so an unmeasured number is never applied silently.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import MISSING, dataclass, field
 import math
 from pathlib import Path
 
@@ -18,9 +18,19 @@ CAMERA_BACKENDS = ("auto", "picamera2", "rpicam", "fake")
 RELAY_BACKENDS = ("gpiod", "fake")
 # Named machine positions. after_home: where a full motion.home ends.
 POSITION_NAMES = ("after_home",)
+# Marlin sends a busy keepalive every 2 s while a command runs (HOST_KEEPALIVE_FEATURE).
+# A reply is lost only after at least two keepalives would have arrived.
+KEEPALIVE_S = 2.0
+REPLY_SILENCE_MIN_S = 2 * KEEPALIVE_S
 # Output levels run 0-255, as Marlin's M355 P and M106 S do. 0 sends the off lines.
 OUTPUT_LEVEL_MAX = 255
 LEVEL_PLACEHOLDER = "{level}"
+# The outputs the supervisor owns (DN-MFDIG-16 9.1). Both need a level template.
+LIGHT_OUTPUT = "backlight"
+BLOWER_OUTPUT = "led_fan"
+# Marlin's M155 takes whole seconds.
+REPORT_INTERVAL_MAX_S = 60
+CALIBRATION_FLAGS = ("measured", "placeholder")
 
 
 class ConfigError(ValueError):
@@ -68,6 +78,14 @@ class ControllerConfig:
     home_timeout_s: float = 180.0
     position_tolerance_mm: float = 0.02
     status_poll_s: float = 0.05
+    # No ok and no keepalive for this long starts lost-reply recovery (Marlin).
+    reply_silence_s: float = 5.0
+    # A light-off not acknowledged in this time drops the relay.
+    light_off_timeout_s: float = 10.0
+    # The firmware's own stepper idle timeout (Marlin DEFAULT_STEPPER_TIMEOUT_SEC;
+    # 0: never). A job disables it and restores this value at its end (JO-16).
+    # Marlin cannot report it, so the config states it; required with a job section.
+    stepper_timeout_s: float | None = None
 
 
 @dataclass(frozen=True)
@@ -97,6 +115,63 @@ class CameraConfig:
     default_roi_size: tuple = (512, 512)
     max_frames_per_capture: int = 12
     fake: dict = field(default_factory=dict)
+    buffer_count: int = 2
+
+
+@dataclass(frozen=True)
+class BlowerConfig:
+    """TH0 setpoint control (DN-MFDIG-16 9.3). No defaults: every value is a
+    bench placeholder until TL-MFDIG-05 R1, so the file must state it."""
+    setpoint_c: float
+    kp: float               # levels per °C
+    ti_s: float             # integral time
+    min_level: int          # minimum running level while the light is on (Q3); 0 for a fan that idles
+    kick_level: int         # sent for kick_ms when the blower starts from off
+    kick_ms: int
+    override_c: float       # 255 at or above setpoint_c + override_c
+    cool_off_c: float       # light off: 255 until TH0 is below this, then off
+    deadband_levels: int    # send only changes of at least this, or a limit
+    send_interval_s: float = 2.0    # at most one M106 this often (9.3)
+
+
+@dataclass(frozen=True)
+class SupervisorConfig:
+    """Light, blower and controller-power supervision (DN-MFDIG-16 9)."""
+    report_interval_s: float    # TH0 auto-report interval (M155 S<n>)
+    stale_reports: int          # intervals without a reading before light off and M105
+    stale_query_s: float        # then no reading for this long drops the relay
+    runaway_c: float            # operator rule (D2): blower 255 and TH0 at or above this ...
+    runaway_rise_c: float       # ... and at least this much above ...
+    runaway_window_s: float     # ... its value this long before: drop the relay
+    ceiling_c: float | None     # proposal: drop the relay at this regardless of trend
+    blower: BlowerConfig
+    tick_s: float = 0.5         # how often the timers are checked
+
+
+@dataclass(frozen=True)
+class JobConfig:
+    """Job and light timers (DN-MFDIG-16 5, 6.4, 9.4, 11). All placeholders."""
+    link_timeout_s: float       # the server link is lost after this with no request
+    light_idle_s: float         # light off after this with no capture
+    light_warmup_ms: int        # wait after light-on before the first exposure
+    warmup_max_s: float         # warm-up before mapping ends by this at the latest
+    settle_band_c: float        # warm-up ends when TH0 has stayed this close to the setpoint ...
+    settle_s: float             # ... for this long
+    max_pause_s: float          # a pause longer than this fails the job
+    focus_tolerance_mm: float   # a map node further than this from its leave-one-out value: per_tile (6.4)
+
+
+@dataclass(frozen=True)
+class IlluminationConfig:
+    pwm_period_us: float | None = None  # light PWM period; exposures must be whole periods (9.6)
+
+
+@dataclass(frozen=True)
+class CalibrationEntry:
+    """One calibration value with its source and flag (DN-MFDIG-16 7.5)."""
+    value: object
+    source: str
+    flag: str
 
 
 @dataclass(frozen=True)
@@ -111,6 +186,10 @@ class NodeConfig:
     camera: CameraConfig
     staging_dir: Path
     positions: dict = field(default_factory=dict)
+    supervisor: SupervisorConfig | None = None
+    job: JobConfig | None = None
+    illumination: IlluminationConfig = field(default_factory=IlluminationConfig)
+    calibration: dict = field(default_factory=dict)
     source: str = "<memory>"
 
 
@@ -197,11 +276,131 @@ def _outputs(raw):
     return outputs
 
 
+def _required(section, cls, where):
+    names = [name for name, f in cls.__dataclass_fields__.items()
+             if f.default is MISSING and f.default_factory is MISSING]
+    missing = [name for name in names if name not in section]
+    if missing:
+        raise ConfigError(f"{where} needs {', '.join(missing)} (no defaults: state each value)")
+
+
+def _level(value, where, low=0):
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= OUTPUT_LEVEL_MAX:
+        raise ConfigError(f"{where} must be an integer from {low} to {OUTPUT_LEVEL_MAX}")
+    return value
+
+
+def _blower(raw):
+    where = "supervisor.blower"
+    if not isinstance(raw, dict):
+        raise ConfigError(f"{where} must be a mapping")
+    _required(raw, BlowerConfig, where)
+    blower = _build(BlowerConfig, raw, where,
+                    numbers=("setpoint_c", "kp", "ti_s", "kick_ms", "override_c", "cool_off_c", "send_interval_s"),
+                    positive=("kp", "ti_s", "override_c", "send_interval_s"))
+    _level(blower.min_level, f"{where}.min_level")   # 0: a 4-wire fan that idles at PWM 0
+    _level(blower.kick_level, f"{where}.kick_level", low=1)
+    _level(blower.deadband_levels, f"{where}.deadband_levels", low=1)
+    if blower.kick_level < blower.min_level:
+        raise ConfigError(f"{where}: min_level <= kick_level <= {OUTPUT_LEVEL_MAX} is required")
+    if isinstance(blower.kick_ms, bool) or not isinstance(blower.kick_ms, int) or blower.kick_ms < 0:
+        raise ConfigError(f"{where}.kick_ms must be a whole number of milliseconds, 0 or more")
+    if blower.cool_off_c >= blower.setpoint_c:
+        raise ConfigError(f"{where}.cool_off_c must be below setpoint_c")
+    return blower
+
+
+def _supervisor(raw, controller):
+    where = "supervisor"
+    raw = dict(raw)
+    blower_raw = raw.pop("blower", None)
+    if blower_raw is None:
+        raise ConfigError("supervisor.blower is required")
+    raw["blower"] = _blower(blower_raw)
+    _required(raw, SupervisorConfig, where)
+    supervisor = _build(SupervisorConfig, raw, where,
+                        numbers=("report_interval_s", "stale_query_s", "runaway_c", "runaway_rise_c",
+                                 "runaway_window_s", "ceiling_c", "tick_s"),
+                        positive=("report_interval_s", "stale_query_s", "runaway_c", "runaway_window_s",
+                                  "ceiling_c", "tick_s"))
+    interval = supervisor.report_interval_s
+    if interval != int(interval) or interval > REPORT_INTERVAL_MAX_S:
+        raise ConfigError(f"supervisor.report_interval_s must be whole seconds from 1 to {REPORT_INTERVAL_MAX_S} "
+                          "(Marlin M155 S)")
+    if isinstance(supervisor.stale_reports, bool) or not isinstance(supervisor.stale_reports, int) \
+            or supervisor.stale_reports < 2:
+        raise ConfigError("supervisor.stale_reports must be an integer of at least 2")
+    if supervisor.runaway_rise_c < 0:
+        raise ConfigError("supervisor.runaway_rise_c must not be negative")
+    if supervisor.runaway_window_s < interval:
+        raise ConfigError("supervisor.runaway_window_s must span at least one report interval")
+    blower = supervisor.blower
+    if blower.setpoint_c + blower.override_c >= supervisor.runaway_c:
+        raise ConfigError("supervisor.blower: setpoint_c + override_c must be below supervisor.runaway_c "
+                          f"({supervisor.runaway_c:g} °C, DN-MFDIG-16 9.5)")
+    if supervisor.ceiling_c is not None and supervisor.ceiling_c <= blower.setpoint_c + blower.override_c:
+        raise ConfigError("supervisor.ceiling_c must be above setpoint_c + override_c")
+    if controller.dialect != "marlin":
+        raise ConfigError(f"supervisor needs a temperature input; the {controller.dialect} dialect has none "
+                          "(DN-MFDIG-16 Q4)")
+    for name in (LIGHT_OUTPUT, BLOWER_OUTPUT):
+        output = controller.outputs.get(name)
+        if output is None or output.level is None:
+            raise ConfigError(f"supervisor needs controller.outputs.{name} with a level template")
+    return supervisor
+
+
+def _job(raw):
+    where = "job"
+    _required(raw, JobConfig, where)
+    keys = ("link_timeout_s", "light_idle_s", "light_warmup_ms", "warmup_max_s", "settle_band_c", "settle_s",
+            "max_pause_s", "focus_tolerance_mm")
+    job = _build(JobConfig, raw, where, numbers=keys,
+                 positive=tuple(key for key in keys if key != "light_warmup_ms"))
+    if job.light_warmup_ms < 0:
+        raise ConfigError("job.light_warmup_ms must not be negative")
+    return job
+
+
+def _job_needs(controller, calibration, limits):
+    """What the job runner reads from other sections (DN-MFDIG-16 6.3, 11)."""
+    if controller.stepper_timeout_s is None:
+        raise ConfigError("a job section needs controller.stepper_timeout_s, the firmware's own stepper idle "
+                          "timeout (Marlin DEFAULT_STEPPER_TIMEOUT_SEC), which each job restores at its end")
+    window = calibration.get("focus_window_mm")
+    value = None if window is None else window.value
+    if (not isinstance(value, list) or len(value) != 2
+            or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)
+            or not value[0] < value[1]):
+        raise ConfigError("a job section needs calibration.focus_window_mm, [low, high] in mm: focus sweeps "
+                          "stay inside it (DN-MFDIG-16 6.3, 7.5)")
+    low, high = limits["z"]
+    if not low <= value[0] < value[1] <= high:
+        raise ConfigError("calibration.focus_window_mm must lie inside limits.z")
+
+
+def _calibration(raw):
+    entries = {}
+    for name, entry in raw.items():
+        where = f"calibration.{name}"
+        if not isinstance(entry, dict):
+            raise ConfigError(f"{where} must be a mapping with value, source and flag")
+        _unknown(entry, ("value", "source", "flag"), where)
+        if entry.get("value") is None:
+            raise ConfigError(f"{where}.value is required")
+        if not isinstance(entry.get("source"), str) or not entry["source"].strip():
+            raise ConfigError(f"{where}.source must name the document the value comes from")
+        if entry.get("flag") not in CALIBRATION_FLAGS:
+            raise ConfigError(f"{where}.flag must be one of {', '.join(CALIBRATION_FLAGS)}")
+        entries[str(name)] = CalibrationEntry(**entry)
+    return entries
+
+
 def from_dict(data, source="<memory>"):
     if not isinstance(data, dict):
         raise ConfigError("configuration must be a mapping")
     _unknown(data, ("node", "server", "controller", "limits", "feeds", "relay", "focus", "camera", "staging",
-                    "positions"), "top level")
+                    "positions", "supervisor", "job", "illumination", "calibration"), "top level")
 
     node = _section(data, "node", required=False)
     node_id = str(node.get("id", "node"))
@@ -225,10 +424,19 @@ def from_dict(data, source="<memory>"):
     controller = _build(
         ControllerConfig, controller_raw, "controller",
         numbers=("baud", "connect_settle_s", "command_timeout_s", "motion_timeout_s", "home_timeout_s",
-                 "position_tolerance_mm", "status_poll_s"),
+                 "position_tolerance_mm", "status_poll_s", "reply_silence_s", "light_off_timeout_s",
+                 "stepper_timeout_s"),
         positive=("baud", "command_timeout_s", "motion_timeout_s", "home_timeout_s",
-                  "position_tolerance_mm", "status_poll_s"),
+                  "position_tolerance_mm", "status_poll_s", "reply_silence_s", "light_off_timeout_s"),
     )
+    if controller.reply_silence_s < REPLY_SILENCE_MIN_S:
+        raise ConfigError(f"controller.reply_silence_s must be at least {REPLY_SILENCE_MIN_S:g} s, "
+                          f"twice Marlin's {KEEPALIVE_S:g} s keepalive")
+    if controller.stepper_timeout_s is not None and controller.stepper_timeout_s < 0:
+        raise ConfigError("controller.stepper_timeout_s must not be negative (0: the steppers never time out)")
+    if controller.light_off_timeout_s <= controller.reply_silence_s + KEEPALIVE_S:
+        raise ConfigError("controller.light_off_timeout_s must exceed controller.reply_silence_s "
+                          f"+ {KEEPALIVE_S:g} s, so a lost-reply recovery can finish first")
 
     limits_raw = _section(data, "limits")
     _unknown(limits_raw, AXES, "limits")
@@ -274,6 +482,8 @@ def from_dict(data, source="<memory>"):
     camera = _build(CameraConfig, camera_raw, "camera",
                     numbers=("exposure_us", "analogue_gain", "idle_timeout_s", "max_frames_per_capture"),
                     positive=("exposure_us", "analogue_gain", "idle_timeout_s", "max_frames_per_capture"))
+    if type(camera.buffer_count) is not int or not 1 <= camera.buffer_count <= 4:
+        raise ConfigError("camera.buffer_count must be an integer from 1 to 4")
     if camera.backend not in CAMERA_BACKENDS:
         raise ConfigError(f"camera.backend must be one of {', '.join(CAMERA_BACKENDS)}")
     if camera.colour_gains is not None and (
@@ -303,6 +513,19 @@ def from_dict(data, source="<memory>"):
                 raise ConfigError(f"positions.{name}: {axis.upper()}{v:g} is outside limits.{axis} [{low:g}, {high:g}]")
         positions[name] = point
 
+    supervisor_raw = _section(data, "supervisor", required=False)
+    job_raw = _section(data, "job", required=False)
+    if bool(supervisor_raw) != bool(job_raw):
+        raise ConfigError("supervisor and job go together: the supervisor uses the job's link and light timers")
+    supervisor = _supervisor(supervisor_raw, controller) if supervisor_raw else None
+    job = _job(job_raw) if job_raw else None
+
+    illumination = _build(IlluminationConfig, _section(data, "illumination", required=False), "illumination",
+                          numbers=("pwm_period_us",), positive=("pwm_period_us",))
+    calibration = _calibration(_section(data, "calibration", required=False))
+    if job is not None:
+        _job_needs(controller, calibration, limits)
+
     return NodeConfig(
         node_id=node_id,
         server=server,
@@ -314,6 +537,10 @@ def from_dict(data, source="<memory>"):
         camera=camera,
         staging_dir=Path(staging.get("dir", "/captures")),
         positions=positions,
+        supervisor=supervisor,
+        job=job,
+        illumination=illumination,
+        calibration=calibration,
         source=source,
     )
 

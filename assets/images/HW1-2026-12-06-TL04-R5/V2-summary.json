@@ -1,0 +1,96 @@
+{
+  "tiles": 76,
+  "seconds": 263.2578866481781,
+  "tiles_per_minute": 17.32141839341761,
+  "cma_min_kib": 0,
+  "cma_min_epoch": 1796601541.7304225,
+  "rss_kib": {
+    "20": 213960
+  },
+  "used_mib": [
+    384,
+    489
+  ],
+  "available_min_mib": 416,
+  "memory_pass": false,
+  "median_p95": {
+    "move_s": [
+      0.3193569380091503,
+      0.49088827401283197
+    ],
+    "step_s": [
+      0.9697243059636094,
+      1.105075314786518
+    ],
+    "full_s": [
+      2.1136175364954397,
+      2.3406571272935253
+    ]
+  },
+  "start": {
+    "t": 1796600759.7842383,
+    "used": 387,
+    "avail": 518,
+    "cmafree": 70668,
+    "rss": 211172,
+    "cached": 473004,
+    "cma_alloc_success": 30,
+    "cma_alloc_fail": 0,
+    "oom_kill": 0
+  },
+  "end": {
+    "t": 1796601807.9734325,
+    "used": 401,
+    "avail": 504,
+    "cmafree": 75148,
+    "rss": 214012,
+    "cached": 439468,
+    "cma_alloc_success": 49,
+    "cma_alloc_fail": 0,
+    "oom_kill": 0
+  },
+  "samples_count": 3464,
+  "session_open_lines": [
+    "2026-12-06T23:56:46.284 INFO mfdig.camera: camera session opened (picamera2)"
+  ],
+  "possible_errors": [],
+  "call_errors": [
+    {
+      "kind": "error",
+      "t": 1796601803.1701488,
+      "cmd": "focus.step",
+      "start": 1796601743.110236,
+      "args": {
+        "z": 39.116,
+        "roi": [
+          1900,
+          1392,
+          256,
+          256
+        ]
+      },
+      "error": "timed out"
+    },
+    {
+      "kind": "error",
+      "t": 1796601807.1749895,
+      "cmd": "io.backlight",
+      "start": 1796601803.1705499,
+      "args": {
+        "level": 0
+      },
+      "error": "timed out"
+    }
+  ],
+  "reopens": [],
+  "passed": false,
+  "max_dn": 3085,
+  "clipped": 0,
+  "samples": [
+    "tl04r5-r00c00",
+    "tl04r5-r01c01",
+    "tl04r5-r03c02",
+    "tl04r5-r05c03",
+    "tl04r5-r07c04"
+  ]
+}

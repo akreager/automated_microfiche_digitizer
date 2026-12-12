@@ -1,6 +1,5 @@
 """Capture-node entry point.
 
-  gcode, capture   the HW1 one-shot commands, unchanged (see hw1.py)
   serve            run the command socket until SIGTERM or SIGINT
 """
 
@@ -12,14 +11,11 @@ import signal
 import sys
 
 
-USAGE = """usage: mfdig-agent {gcode,capture,serve} ...
+USAGE = """usage: mfdig-agent serve ...
 
-  gcode 'M115'          send one Marlin line and print the reply (HW1 one-shot)
-  capture first.png     save one full-resolution PNG (HW1 one-shot)
   serve --config FILE   run the command socket (port 5555 by default)
 
-Run a subcommand with --help for its options. The one-shot commands and
-serve both use the camera and serial port; do not run them at the same time.
+Run it with --help for its options.
 """
 
 
@@ -69,11 +65,6 @@ def serve(argv):
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     mode = argv[0] if argv else None
-    if mode in ("gcode", "capture"):
-        from . import hw1
-
-        sys.argv = ["mfdig-agent", *argv]
-        return hw1.main()
     if mode == "serve":
         return serve(argv[1:])
     print(USAGE, end="", file=sys.stdout if mode in ("-h", "--help") else sys.stderr)

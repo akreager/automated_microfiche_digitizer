@@ -16,11 +16,16 @@ controller:
   port: /dev/null           # replaced by --serial
   baud: 115200
   connect_settle_s: 0.2
+  stepper_timeout_s: 0      # as HW1.5's build
   outputs:
     backlight:
       level: ["M355 S1 P{level}"]
       on_level: 128
       "off": ["M355 S0"]
+    led_fan:
+      level: ["M106 P0 S{level}"]
+      on_level: 255
+      "off": ["M107 P0"]
 
 limits:
   x: [0, 100]
@@ -49,6 +54,45 @@ camera:
     blur_per_mm: 25
     frame_ms: 30
     full_size: [4056, 3040]
+
+# The fake Marlin reports TH0 from a constant 23 C unless a test gives it a
+# script or the light-bed model (tests/thermal_box.py). Values as HW1's.
+supervisor:
+  report_interval_s: 2
+  stale_reports: 3
+  stale_query_s: 10
+  runaway_c: 55
+  runaway_rise_c: 0.2
+  runaway_window_s: 30
+  ceiling_c: null
+  blower:
+    setpoint_c: 40.0
+    kp: 30
+    ti_s: 180
+    min_level: 64
+    kick_level: 255
+    kick_ms: 500
+    override_c: 3
+    cool_off_c: 30
+    deadband_levels: 8
+
+job:
+  link_timeout_s: 15
+  light_idle_s: 60
+  light_warmup_ms: 500
+  warmup_max_s: 1800
+  settle_band_c: 0.3
+  settle_s: 300
+  max_pause_s: 1800
+  focus_tolerance_mm: 0.075
+
+# Focus sweeps stay inside this window (DN-MFDIG-16 6.3, 7.5); the fake
+# camera is sharpest at Z 10.0.
+calibration:
+  focus_window_mm:
+    value: [9.0, 11.0]
+    source: "offline simulation"
+    flag: placeholder
 
 staging:
   dir: ./captures

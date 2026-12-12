@@ -1,0 +1,40 @@
+{
+ "stop_reason": "complete",
+ "reports": 1233,
+ "reports_lit": 1083,
+ "setpoint": 40.0,
+ "th0_at_light_on": 21.55,
+ "to_setpoint_s": 380.2,
+ "to_39_7_s": 364.2,
+ "peak": 41.12,
+ "overshoot_c": 1.12,
+ "level_range": [
+  64,
+  178
+ ],
+ "saturated_reports": 0,
+ "last_20_min": {
+  "th0": [
+   40.02,
+   40.65
+  ],
+  "about_setpoint": [
+   0.02,
+   0.65
+  ],
+  "th0_sd": 0.134,
+  "level": [
+   162,
+   178
+  ],
+  "oscillates": true
+ },
+ "stills": {
+  "n": 107,
+  "mean_luma": [
+   47.11,
+   254.15
+  ]
+ },
+ "m106_sends_while_lit": 15
+}

@@ -1,2 +1,4 @@
 /mfdig-hw1.tar
 __pycache__/
+.coverage
+.coverage.*

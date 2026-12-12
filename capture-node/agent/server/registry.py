@@ -12,10 +12,12 @@ else needs editing:
         ...
 
 params      name -> spec. A spec is float, int, str, bool, Enum(...), Roi,
-            ListOf(spec) or Opt(spec, default). Unknown or missing params
+            Json (an object, or its text as a string), ListOf(spec) or
+            Opt(spec, default). Unknown or missing params
             are rejected with INVALID_PARAMS.
 requires    preconditions checked before the lock is taken, in order:
-            relay_on, controller_ready, not_faulted, homed.
+            relay_on, controller_ready, not_faulted, homed, no_job (refused
+            with JOB_ACTIVE while a job owns motion, the camera and the light).
 lock        a resource name or tuple of names ("power", "motion", "camera").
 control     False lets a client that has not claimed the session run it.
 The docstring is published by system.list_commands.
@@ -53,7 +55,14 @@ class _Roi:
 
 Roi = _Roi()
 
-PRECONDITIONS = ("relay_on", "controller_ready", "not_faulted", "homed")
+
+class _Json:
+    """A JSON object, or its text as a string."""
+
+
+Json = _Json()
+
+PRECONDITIONS = ("relay_on", "controller_ready", "not_faulted", "homed", "no_job")
 LOCKS = ("power", "motion", "camera")
 
 
@@ -134,6 +143,10 @@ def coerce(spec, value, name):
         if len(value) < spec.min_items or (spec.max_items is not None and len(value) > spec.max_items):
             raise _invalid(f"{name} has the wrong number of items", name)
         return [coerce(spec.spec, item, f"{name}[{index}]") for index, item in enumerate(value)]
+    if spec is Json:
+        if not isinstance(value, (dict, str)):
+            raise _invalid(f"{name} must be a JSON object or its text", name)
+        return value
     if spec is Roi:
         if (not isinstance(value, list) or len(value) != 4
                 or not all(isinstance(v, int) and not isinstance(v, bool) for v in value)):
@@ -178,6 +191,8 @@ def describe_spec(spec):
         return {"type": "list", "items": describe_spec(spec.spec)}
     if spec is Roi:
         return {"type": "roi", "doc": "[x, y, w, h] sensor pixels"}
+    if spec is Json:
+        return {"type": "json", "doc": "a JSON object, or its text as a string"}
     return {"type": repr(spec)}
 
 
