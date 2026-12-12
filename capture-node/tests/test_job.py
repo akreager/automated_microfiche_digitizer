@@ -23,6 +23,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest import mock
@@ -37,7 +38,7 @@ from agent.job.runner import JobRunner
 import mfdig_client  # noqa: E402 (support puts tools/ on the path)
 from mfdig_client import NodeError
 from test_main import free_port
-from thermal_box import ConstantTh0, Th0Script
+from thermal_box import ConstantTh0, Th0Script, ThermalBox
 
 
 SETPOINT = support.SUPERVISOR["blower"]["setpoint_c"]
@@ -587,6 +588,8 @@ class PauseResumeTests(JobTestCase):
                                 after["light"]["on_since"]["boottime_ns"] + 100_000_000, "light_warmup_ms")
         [pause] = self.record(status)["pauses"]
         self.assertEqual((pause["reason"], pause["outcome"], pause["from"]), ("job.pause", "resumed", "capturing"))
+        self.assertEqual([w["trigger"] for w in self.record(status)["warmups"]], ["start"],
+                         "TH0 in band at resume: no second warm-up")
 
     def test_pause_past_max_pause(self):
         self.submit(self.job(limits={"max_duration_s": 60, "max_pause_s": 0.4}))
@@ -599,6 +602,89 @@ class PauseResumeTests(JobTestCase):
         with self.assertRaises(NodeError) as caught:
             self.client.call("job.resume")
         self.assertEqual(caught.exception.code, errors.JOB_STATE)
+
+
+def when(utc):
+    return datetime.fromisoformat(utc.replace("Z", "+00:00"))
+
+
+class JumpingClock:
+    """The fake clock a TH0 model reads: the monotonic clock plus jumps, so a
+    test can skip simulated time while the job waits."""
+
+    def __init__(self, model):
+        self.model, self.offset, self.lock = model, 0.0, threading.Lock()
+
+    def temperature(self, now, light_level=0, blower_level=0):
+        with self.lock:
+            return self.model.temperature(now + self.offset, light_level, blower_level)
+
+    def jump(self, simulated_s):
+        with self.lock:
+            self.offset += simulated_s / self.model.speed
+
+
+class RewarmTests(JobTestCase):
+    """After a long pause the bed has cooled (handoff Part 2 item 6, DN-16
+    6.4): resume warms up again before the next tile if TH0 is outside
+    settle_band_c, and makes the focus plan again if that warm-up times out."""
+
+    def pause_after_a_tile(self, job):
+        self.submit(job)
+        self.wait_until(lambda: self.status()["tiles"]["captured"] >= 1, what="a tile")
+        return self.client.call("job.pause")[0]["tiles"]["captured"]
+
+    def test_twenty_minute_pause(self):
+        # ThermalBox at ten times real time, like the supervisor's timers;
+        # the pause jumps its clock 20 minutes. The bed cools to about 24 C,
+        # and 3 s (30 simulated) of warm-up cannot bring it back.
+        clock = JumpingClock(ThermalBox(start=SETPOINT, speed=10))
+        self.sim.th0_model = clock
+        job = self.job(focus=self.map_focus(points=[[20, 20], [80, 20], [20, 80], [80, 80]]),
+                       tiles=tiles((30.0, 50.0, 70.0), (50.0,)))
+        captured = self.pause_after_a_tile(job)
+        clock.jump(20 * 60)
+        self.wait_until(lambda: self.node.supervisor.core.th0 < SETPOINT - 10, what="the bed cooling")
+        self.client.call("job.resume")
+        status = self.wait_state("staged", "failed")
+        self.assertEqual(status["state"], "staged", status)
+        record, path = self.record(status), self.dataset(status)
+        [pause] = record["pauses"]
+        first, again = record["warmups"]
+        self.assertEqual((first["trigger"], first["settled"]), ("start", True))
+        self.assertEqual((again["trigger"], again["timed_out"]), ("resume", True), again)
+        self.assertGreaterEqual(when(again["started_utc"]), when(pause["ended_utc"]))
+        self.assertLess(again["th0"], SETPOINT - 1.0, "still cool when the warm-up timed out")
+        focus = self.lines(path / "focus.jsonl")
+        plans = [line for line in focus if line["kind"] == "plan"]
+        self.assertEqual(len(plans), 2, "the focus plan again after the timed-out warm-up")
+        self.assertGreaterEqual(when(plans[1]["utc"]), when(again["ended_utc"]))
+        swept = [line for line in focus if line["kind"] == "sweep" and when(line["utc"]) >= when(again["ended_utc"])]
+        self.assertEqual(len(swept), 4, "every map node swept again")
+        records = self.lines(path / "tiles.jsonl")
+        self.assertEqual(sorted(r["seq"] for r in records), [0, 1, 2], "none missing or duplicated")
+        for line in records[captured:]:
+            self.assertGreaterEqual(when(line["timing"]["t_exposure_start"]["utc"]), when(plans[1]["utc"]),
+                                    "tiles after the pause use the new plan")
+
+    def test_cooled_bed_warms_up_again(self):
+        captured = self.pause_after_a_tile(self.job(tiles=tiles((30.0, 50.0, 70.0), (50.0,))))
+        self.sim.th0_model = ConstantTh0(SETPOINT - 4.0)
+        self.wait_until(lambda: self.node.supervisor.core.th0 < SETPOINT - 3.0, what="the bed cooling")
+        self.client.call("job.resume")      # TH0 is checked before this replies
+        self.sim.th0_model = Th0Script([(0, SETPOINT - 4.0), (0.5, SETPOINT), (600, SETPOINT)])
+        status = self.wait_state("staged", "failed")
+        self.assertEqual(status["state"], "staged", status)
+        record, path = self.record(status), self.dataset(status)
+        _, again = record["warmups"]
+        self.assertEqual((again["trigger"], again["settled"]), ("resume", True), again)
+        self.assertGreaterEqual(again["duration_s"], 0.5)
+        plans = [line for line in self.lines(path / "focus.jsonl") if line["kind"] == "plan"]
+        self.assertEqual(len(plans), 1, "a settled warm-up keeps the focus plan")
+        records = self.lines(path / "tiles.jsonl")
+        self.assertEqual(sorted(r["seq"] for r in records), [0, 1, 2])
+        for line in records[captured:]:
+            self.assertGreaterEqual(when(line["timing"]["t_exposure_start"]["utc"]), when(again["ended_utc"]))
 
 
 class LinkLossJobTests(JobTestCase):

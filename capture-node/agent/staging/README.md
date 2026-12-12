@@ -19,7 +19,7 @@ Local tile staging, batch transfer, and lifecycle management.
 | File | Contents |
 |---|---|
 | `job.json` | The submitted job, byte-for-byte |
-| `dataset.json` | `mfdig.dataset/1`: IDs, state, times, agent version, node config hash, firmware, camera, calibration snapshot, settings, light, tile counts, focus mode used and any fallback, warm-ups, pauses and the fault |
+| `dataset.json` | `mfdig.dataset/1`: IDs, state, times, agent version, node config hash, firmware, camera, calibration snapshot, settings, light, tile counts, focus mode used and any fallback, warm-ups (each with its trigger, `start` or `resume`), pauses and the fault |
 | `tiles/<tile_id>.raw` or `.y8` | One payload per tile (§7.3), CSI-2 packed RAW12 or 8-bit luma |
 | `tiles.jsonl` | One `mfdig.tile/1` record per tile, appended after its payload (§7.4) |
 | `focus.jsonl` | Every focus sweep, and the plan with its leave-one-out differences |

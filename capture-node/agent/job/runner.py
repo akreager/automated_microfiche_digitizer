@@ -93,6 +93,8 @@ class JobRunner:
         self._darkening = None      # the supervisor's light-off task after job.pause
         self._light_on_ns = None
         self._focus_ready = False
+        self._rewarm = False        # resumed from capturing: check TH0 before the next tile
+        self._replan = False        # that warm-up timed out: the focus plan again
         self._stepper_off = False
         self._ending = False
         self._pending_io = None
@@ -388,6 +390,7 @@ class JobRunner:
                 self.pause_reason = None
                 if resume_to == CAPTURING:
                     await self._light_on()
+                    self._rewarm = True
                 self._set_state(resume_to)
                 await self._io(self.dataset.write_record)
             except CommandError as error:
@@ -421,9 +424,14 @@ class JobRunner:
 
     # -------------------------------------------------------------- warm-up
 
-    async def _warm_up(self):
+    def _th0_in_band(self):
+        core, job = self.supervisor.core, self.config.job
+        th0 = core.th0 if core.th0_fresh(self.supervisor.now()) else None
+        return th0 is not None and abs(th0 - self.config.supervisor.blower.setpoint_c) <= job.settle_band_c
+
+    async def _warm_up(self, trigger="start"):
         """Wait until TH0 has stayed within settle_band_c of the setpoint for
-        settle_s, or warmup_max_s (6.4, JO-05)."""
+        settle_s, or warmup_max_s (6.4, JO-05). Returns whether it settled."""
         job, setpoint = self.config.job, self.config.supervisor.blower.setpoint_c
         core, loop = self.supervisor.core, asyncio.get_running_loop()
         started, started_utc, within, th0 = loop.time(), utc_now(), None, None
@@ -439,13 +447,15 @@ class JobRunner:
             if settled or now - started >= job.warmup_max_s:
                 break
             await self._wait(self.config.supervisor.tick_s)
-        record = {"started_utc": started_utc, "ended_utc": utc_now(), "duration_s": round(now - started, 1),
+        record = {"trigger": trigger, "started_utc": started_utc, "ended_utc": utc_now(),
+                  "duration_s": round(now - started, 1),
                   "settled": settled, "timed_out": not settled, "th0": th0, "setpoint_c": setpoint,
                   "settle_band_c": job.settle_band_c, "settle_s": job.settle_s, "warmup_max_s": job.warmup_max_s}
         self.dataset.record["warmups"].append(record)
         await self._io(self.dataset.write_record)
-        log.info("job %s: warm-up %s after %.0f s, TH0 %s C", self.job["job_id"],
+        log.info("job %s: warm-up (%s) %s after %.0f s, TH0 %s C", self.job["job_id"], trigger,
                  "settled" if settled else "timed out", now - started, th0)
+        return settled
 
     # ---------------------------------------------------------------- focus
 
@@ -486,6 +496,7 @@ class JobRunner:
         mode, focus = self.focus["mode"], self.focus
         tolerance = self.config.job.focus_tolerance_mm
         summary = self.dataset.record["focus"]
+        summary["fallback"] = None          # a plan made again replaces the last one
         used, plan = mode, {"kind": "plan", "mode": mode, "utc": utc_now()}
         if mode == "fixed":
             self.tile_z = {tile["tile_id"]: {"z": focus["z_start"], "source": "fixed"} for tile in self.tiles}
@@ -531,11 +542,25 @@ class JobRunner:
 
     async def _capture_remaining(self):
         self._set_state(CAPTURING)
+        await self._after_a_pause()
         for seq, tile in enumerate(self.tiles):
             if tile["tile_id"] in self.done:
                 continue
             await self._checkpoint()
             await self._capture_tile(seq, tile)
+
+    async def _after_a_pause(self):
+        """After a pause the bed may have cooled, and tiles taken off
+        temperature would miss the focus plan (6.4): if TH0 is outside
+        settle_band_c of the setpoint, the warm-up rule again; if that times
+        out, the focus plan again. A pause during either repeats the check."""
+        if self._rewarm:
+            if not self._th0_in_band() and not await self._warm_up("resume"):
+                self._replan = True
+            self._rewarm = False
+        if self._replan:
+            await self._plan_focus()
+            self._replan = False
 
     async def _capture_tile(self, seq, tile):
         tile_id, payload = tile["tile_id"], self.job["camera"]["payload"]

@@ -93,8 +93,10 @@ async def pause(ctx):
 @command("job.resume")
 async def resume(ctx):
     """Only from paused: the completion barrier and a position check, light
-    on, light_warmup_ms, then the next uncaptured tile. A job paused while
-    preparing warms up and makes its focus plan again."""
+    on, light_warmup_ms, then the next uncaptured tile. If TH0 is outside
+    settle_band_c, the warm-up first, and the focus plan again if that times
+    out. A job paused while preparing warms up and makes its focus plan
+    again."""
     return await _job(ctx).resume()
 
 
