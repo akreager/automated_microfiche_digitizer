@@ -1,14 +1,14 @@
 # TP-MFDIG-03 — Assembled capture and backlight comparison
 
-**Status:** Draft, 2026-11-30. Revised 2026-12-05: the edge-lit retrofit is dropped and BL-04 screens through-lit sources ([DN-MFDIG-15](DN-MFDIG-15.md#decision-2026-12-05)).  
+**Status:** Draft, 2026-11-30. BL-01 revised 2026-12-06. Revised 2026-12-05: the edge-lit retrofit is dropped and BL-04 screens through-lit sources ([DN-MFDIG-15](DN-MFDIG-15.md#decision-2026-12-05)).\
 **Paired log:** [TL-MFDIG-03](TL-MFDIG-03.md)  
 **Design rationale:** [DN-MFDIG-15](DN-MFDIG-15.md)
 
-**Record update (2026-12-06)** — The BL-01 result in [TL-03](TL-MFDIG-03.md) records a pass through the locked Picamera2 node session. The standalone procedure below remains unchanged pending architect review.
+**Record update (2026-12-06)** — The BL-01 result in [TL-03](TL-MFDIG-03.md) records a pass through the locked Picamera2 node session. R2 recorded a deviation from the original standalone CSI procedure. On 2026-12-06, Allen approved the locked node session for future BL-01 runs.
 
 | ID | Procedure | Completion evidence |
 |---|---|---|
-| BL-01 | On assembled HW1, install the intended Pi 3B+ and capture a stationary fine-text tile through the microscope lens using standalone CSI capture. Include clear base and a dense region. | Open the saved image and confirm full resolution (4056 × 3040) and actual encoding. Retain image, OS, command, exposure, gain and Z. Log failures before changing the setup. |
+| BL-01 | On assembled HW1, install the intended Pi 3B+ and capture a stationary fine-text tile through the microscope lens using `still.full` in the locked Picamera2 node session. Include clear base and a dense region. | Open the saved image and confirm full resolution (4056 × 3040) and actual encoding. Retain image, OS, command, exposure, gain and Z. Log failures before changing the setup. |
 | BL-02 | Photograph the HW1 light box and holder. Measure illuminated area, LED pitch, optical stack, gaps and field of view at the fiche plane. Verify reachable tile centers. The 148 mm axis is along HW1 Y per [DN-MFDIG-14](DN-MFDIG-14.md). | Record dimensions in mm, brightness setting, orientation, usable XY limits and photos. |
 | BL-03 | Capture the center and four corners with clear film base or an empty holder. Use the same reference material throughout. Sample the same central sensor patch at each position. | Save all five tiles and settings. Mark clipping or underexposure and repeat the comparable set if necessary. |
 | BL-04 | In the refined HW1 box, with the fiche plane fixed, screen the current LEDs, then the SK6812 array: white over the full array, a white local patch, the same patch green only, and a patch mixing white with red and blue to balance the raw channels. Run lit SK6812 LEDs at 255. Grow the patch from the field of view plus one pitch until the clear-field central-patch median and corner ratio stop changing. Repeat the R2 exposure sweep for each source. Screen the constant-current panel the same way when it is built. | For each source, record the white variant, layout, mixing gap, diffuser stack, patch size and channel values. Also record raw channel ratios from a clear-field tile, the banding amplitude, supply voltage and current, the time from patch update to stable light, and TH0 and blower level over 10 minutes. |

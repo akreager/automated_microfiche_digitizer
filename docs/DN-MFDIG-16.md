@@ -428,7 +428,7 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 
 ## 16. Answers from the operator
 
-Allen Kreager - 2026-12-05
+Allen Kreager — 2026-12-05
 
 | ID | Answer |
 |---|---|

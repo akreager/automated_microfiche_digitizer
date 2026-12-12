@@ -1,6 +1,6 @@
 # Role brief: document control
 
-**As of:** 2026-12-06, document audit against `ee6a4b1` and subsequent record updates.
+**As of:** 2026-12-10, registers checked against `0a055d0` on main and `909eddc` on the supervisor branch.
 
 ## Project
 
@@ -20,7 +20,7 @@ MFDIG digitizes microfiche with a camera on a motion stage, a Pi capture node an
 
 ## Conventions
 
-- **IDs** are `TT-MFDIG-NN`: DN (design note), CR (compatibility report), TP (test plan), TL (test log). Numbers run per type. TP and TL pair 1:1 on the same number. The next free numbers are DN-17, CR-03 and TP/TL-06. TP/TL-05 is planned. Check the register before you assign one.
+- **IDs** are `TT-MFDIG-NN`: DN (design note), CR (compatibility report), TP (test plan), TL (test log). Numbers run per type. TP and TL pair 1:1 on the same number. The next free numbers are DN-17, CR-03 and TP/TL-07. Check the register and active branches before assigning a number.
 - **Status words:** Draft, Proposed, Active, In Progress, Historical / Superseded. Proposed, as-built and qualified stay distinct. Revisions add a dated line; historical notes are kept and marked superseded, never deleted.
 - **Decisions** carry a date and who made them. The operator's answers stay word for word, as in DN-MFDIG-16 §16.
 - **Evidence:**
@@ -53,7 +53,11 @@ for md in pathlib.Path('.').rglob('*.md'):
         if not path.exists(): print(f'{md}: {t}')
 EOF
 # checksums in every run folder
-for d in assets/images/*/; do [ -f "$d/SHA256SUMS" ] && (cd "$d" && sha256sum --quiet -c SHA256SUMS) || true; done
+(
+  for d in assets/images/*/; do
+    (cd "$d" && sha256sum --quiet -c SHA256SUMS) || exit 1
+  done
+)
 # files over 1 MB added since the rule (30f026f); older ones stay in history (AGENTS.md)
 git diff --name-only --diff-filter=A 30f026f HEAD | while read f; do s=$(stat -c %s "$f" 2>/dev/null); [ "${s:-0}" -gt 1048576 ] && echo "$s $f"; done
 # CRLF endings
@@ -64,6 +68,5 @@ Links starting with `/` are relative to the repo root, as GitHub reads them. Hea
 
 ## Known items, 2026-12-06
 
-- **TP-MFDIG-03 BL-01:** it still says "standalone CSI capture". The pass in TL-MFDIG-03 R2 records the deviation. Whether to change the procedure is the architect's call.
 - **`capture-node/README.md` build section:** it names the 2026-12-03 bring-up release image. Check it still matches how images are built and loaded now.
 - **These briefs:** check their "as of" lines against the register after each merge.

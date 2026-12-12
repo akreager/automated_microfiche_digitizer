@@ -57,14 +57,14 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | [TL-MFDIG-01](TL-MFDIG-01.md) | Motion Controller Qualification Test Log | TP-MFDIG-01 | Not Started |
 | [TP-MFDIG-02](TP-MFDIG-02.md) | HW2 USB-PD Power Qualification | TL-MFDIG-02 | Draft |
 | [TL-MFDIG-02](TL-MFDIG-02.md) | HW2 USB-PD Power Qualification Test Log | TP-MFDIG-02 | Not Started |
-| [TP-MFDIG-03](TP-MFDIG-03.md) | Assembled Capture and Backlight Comparison | TL-MFDIG-03 | Draft, revised 2026-12-05 |
-| [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | In progress. BL-01 passed in R2; 16-period exposure adopted; R2 concluded `per_tile`. See the subsequent [Q5 decision](DN-MFDIG-16.md#16-answers-from-the-operator) approving `map`.  BL-07 HW1 mosaic baseline recorded |
+| [TP-MFDIG-03](TP-MFDIG-03.md) | Assembled Capture and Backlight Comparison | TL-MFDIG-03 | Draft, revised 2026-12-06 |
+| [TL-MFDIG-03](TL-MFDIG-03.md) | Assembled Capture and Backlight Test Log | TP-MFDIG-03 | In progress. BL-01 passed in R2; 16-period exposure adopted; R2 concluded `per_tile`. See the subsequent [Q5 decision](DN-MFDIG-16.md#16-answers-from-the-operator) approving `map`. BL-07 HW1 mosaic baseline recorded |
 | [TP-MFDIG-04](TP-MFDIG-04.md) | Capture-Node Command Socket Bench Qualification | TL-MFDIG-04 | Draft |
 | [TL-MFDIG-04](TL-MFDIG-04.md) | Capture-Node Command Socket Bench Log | TP-MFDIG-04 | CS-15 passed in R6 on V2, adopted for HW1 (384 MiB CMA, two buffers). One lost controller reply was recovered without operator action. R3 bench qualification remains in force, with CS-11 waived. |
 | [TP-MFDIG-05](TP-MFDIG-05.md) | Scan job and node supervision qualification | TL-MFDIG-05 | Draft. Phase A ready to run. Phase B outline |
 | [TL-MFDIG-05](TL-MFDIG-05.md) | Scan job and node supervision qualification log | TP-MFDIG-05 | Phase A run offline 2026-12-11 with the job runner: JO-01 to JO-20 pass except JO-08 (a), an expected failure at the shipped gains. R1 on HW1 2026-12-08: blower minimum 47, no kick; placeholder gains hold 40 °C, 1.12 °C overshoot, slow settle. Awaiting architect review |
 | [TP-MFDIG-06](TP-MFDIG-06.md) | Optical stack calibration | TL-MFDIG-06 | Draft |
-| [TL-MFDIG-06](TL-MFDIG-06.md) | Optical stack calibration log | TP-MFDIG-06 | Not Started |
+| [TL-MFDIG-06](TL-MFDIG-06.md) | Optical stack calibration log | TP-MFDIG-06 | Not started |
 
 ---
 *This README is a living document and must be updated when a document is added to the register.*
