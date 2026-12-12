@@ -20,7 +20,7 @@ MFDIG digitizes microfiche with a camera on a motion stage, a Pi capture node an
 
 ## Conventions
 
-- **IDs** are `TT-MFDIG-NN`: DN (design note), CR (compatibility report), TP (test plan), TL (test log). Numbers run per type. TP and TL pair 1:1 on the same number. The next free numbers are DN-17, CR-03 and TP/TL-07. Check the register and active branches before assigning a number.
+- **IDs** are `TT-MFDIG-NN`: DN (design note), CR (compatibility report), TP (test plan), TL (test log). Numbers run per type. TP and TL pair 1:1 on the same number. The next free numbers are DN-18, CR-03 and TP/TL-07. Check the register and active branches before assigning a number.
 - **Status words:** Draft, Proposed, Active, In Progress, Historical / Superseded. Proposed, as-built and qualified stay distinct. Revisions add a dated line; historical notes are kept and marked superseded, never deleted.
 - **Decisions** carry a date and who made them. The operator's answers stay word for word, as in DN-MFDIG-16 §16.
 - **Evidence:**
