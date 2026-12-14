@@ -53,6 +53,7 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | [DN-MFDIG-15](DN-MFDIG-15.md) | HW1 Illumination Baseline and Through-Lit Backlight Candidates | — | Proposed / Pending Measurement. Edge-lit option dropped 2026-12-05 |
 | [DN-MFDIG-16](DN-MFDIG-16.md) | Scan job, dataset and node supervision contract | — | Proposed contract. Allen approved the focus plan on 2026-12-06 and chose setpoint blower control on 2026-12-07. Qualification pending |
 | [DN-MFDIG-17](DN-MFDIG-17.md) | HW1.5 operator panel: forked BTT TFT35 on the Pi's serial port | — | Draft. Allen's decisions recorded 2026-12-12. Nothing built |
+| [DN-MFDIG-18](DN-MFDIG-18.md) | Light box redesign: LED power, forced-air cooling, diffuser stability and optical geometry | — | Draft, 2026-12-14. Preliminary design from the operator's handoff. Nothing built or measured. Differs from DN-MFDIG-15 and DN-MFDIG-16 on points listed in §14 |
 | [CR-MFDIG-02](CR-MFDIG-02.md) | SKR Pico Firmware Compatibility | — | In Progress |
 | [TP-MFDIG-01](TP-MFDIG-01.md) | Motion Controller Qualification | TL-MFDIG-01 | Draft |
 | [TL-MFDIG-01](TL-MFDIG-01.md) | Motion Controller Qualification Test Log | TP-MFDIG-01 | Not Started |
