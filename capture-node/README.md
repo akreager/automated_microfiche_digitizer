@@ -117,7 +117,7 @@ python3 -m coverage report
 
 ## Design Philosophy
 
-The capture node is intentionally thin. It does not run a web server or any user-facing interface. All serving, processing, and operator interaction is handled by the processing server.
+The capture agent runs headless. The processing server owns the web dashboard and image processing. The [local panel design](../docs/DN-MFDIG-17.md) proposes a separate Pi bridge for the HW1.5 Select Mini V2 encoder panel and both HW2 BTT touchscreens. It uses the agent's command socket and session rules. The bridge and additional panel commands are pending.
 
 The agent is responsible for:
 - Receiving scan jobs from the processing server over the command socket (`job.submit`)

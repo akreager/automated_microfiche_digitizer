@@ -24,6 +24,7 @@ Out of scope: the light-box hardware ([DN-MFDIG-18](DN-MFDIG-18.md)), the choice
 | A6 | At least one digital temperature sensor on the LED plate, and possibly a second in the airflow just after the blower. |
 | A7 | Allen, 2026-12-16. Use at least the SKR NeoPixel power pins for the strips. Wire blower PWM and tach to the Pi. Power the blower ahead of the relay. |
 | A8 | Allen confirmed the physical machine is still HW1. Its original Pi–SKR cable has VBUS disconnected. See the [hardware record](../hardware/README.md#hw1-controller-power-and-usb). |
+| A9 | Allen, 2026-12-16. HW1.5 will reuse the original Select Mini V2 display with forked mpsm-display firmware. Both BTT panels go to HW2. See [DN-MFDIG-17 §2](DN-MFDIG-17.md). |
 
 Power today: the printer's 12 V, 7 A supply, through a master switch, to the buck and the relay. Only the Pi is on the buck.
 
@@ -45,7 +46,7 @@ flowchart LR
     BUCK --> PI["Pi 3B+"]
     BUCK --> MCU["Proposed hat MCU"]
     PI <-->|"SPI or I²C + IRQ"| MCU
-    PI <-->|"3.3 V UART, separate 5 V supply"| TFT["Panel"]
+    PI <-->|"Proposed UART via hat"| HMI["Select Mini V2 panel<br/>supply and levels to verify"]
     VIN --> RL["Relay contacts"]
     PI -->|"GPIO22 control"| RL
     RL -->|"12 V"| SKR["SKR Mini E3 V2.0"]
@@ -70,7 +71,7 @@ flowchart LR
 | Blower | 12 V, ground, Pi PWM and tach | Feed directly ahead of the relay. The hat may route and condition both signals. Check the 9733 pinout, PWM frequency, tach voltage and pulses per revolution. Propose an open-drain PWM driver and a 3.3 V compatible tach input. Verify full speed with PWM released. |
 | Plate sensor (TH0) | 3.3 V, GND, data | A 1-wire sensor such as a DS18B20, mounted on the carrier between the two middle strips (DN-18 §14 row 7). 1-wire tolerates the cable to the moving plate better than I²C. Its 0.0625 °C resolution is enough for the 0.3 °C settle band. Its ±0.5 °C absolute accuracy matters less, because the setpoint is held, not compared with another sensor. |
 | Inlet sensor | 3.3 V, GND, data | Optional, on the same 1-wire bus, in the air just after the blower (A6). |
-| Panel | 5 V, GND, TX, RX | GPIO14/15 straight to the connector, as DN-17 §4.3. The hat adds no logic. The Pi 3B+ has only this one usable UART, so the microcontroller can't use it. |
+| Select Mini V2 panel | Reserve GPIO14/15 for UART | Confirm the PCB revision, connector pinout, supply and logic levels before specifying a pass-through or level conversion (DN-17 §4). Keep this UART free of hat MCU traffic. |
 | Relay | Signal, 5 V, GND | GPIO22 passed through to today's relay module. GPIO22 reports intent only. Verify the switched supply independently. |
 | Buttons | 3 or 4 inputs, GND | To microcontroller inputs, debounced in firmware and reported to the Pi as events. |
 | Debug | SWD, UART | For bring-up. The Pi can also flash the RP2040 over SWD from spare GPIO, so no USB is needed. |
@@ -130,9 +131,9 @@ The node polls `STATUS` at each supervisor tick. The hat raises the IRQ line for
 A few buttons on the hat or on a small panel cable (A4). The hat only reports presses. The node decides what they do, with the session rules of DN-17 §6.
 
 - Proposed first set: light off, pause/resume, and stop motion.
-- "Stop motion" passes through the node before Marlin gets `M410`. It is not an emergency stop, as DN-17 §5.2 says of its STOP button.
+- "Stop motion" passes through the node before Marlin gets `M410`. It is not an emergency stop, as DN-17 §5.2 explains.
 - Anything that moves the machine needs a long press.
-- The buttons and the panel's buttons send the same node commands.
+- The optional buttons and the encoder menu request the same node actions.
 
 ## 9. Changes in the node
 

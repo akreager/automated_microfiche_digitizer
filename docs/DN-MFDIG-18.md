@@ -640,7 +640,7 @@ Document control listed rows 1–10 on 2026-12-14. The architect added rows 11�
 | 10 | Existing box | DN-15: 81 LEDs at 25 mm pitch, from a research brief | Nine strips, about 9 mm gap | Resolved by Allen (§3): nine 12 V strips of nine, about 25 mm in Y and 10 mm in X, gap about 9 mm. DN-15 now records the two pitches. BL-02 measures. |
 | 11 | LED supply | DN-15 places the light behind the relay | H11 supersedes H5. SKR NeoPixel power with VBUS open | Verify the selected 5 V source in TP-08. Independent thermal cutoff still open. |
 | 12 | LED data path | DN-15 L1: Pi SPI or the SKR NeoPixel header | Not covered by the source | Proposed in DN-19: a hat with a microcontroller, on I²C or SPI. |
-| 13 | Panel serial | [DN-MFDIG-17](DN-MFDIG-17.md) §4.3: the TFT wired to the Pi's header | — | DN-19 routes the TFT through a connector on the hat. The wiring is the same. |
+| 13 | Panel serial | [DN-MFDIG-17](DN-MFDIG-17.md) §§2, 4.3, revised 2026-12-16 | Original Select Mini V2 panel | DN-19 reserves the Pi UART on the proposed hat. Verify the display revision, supply, pinout and signal levels before finalizing the connector. |
 
 DN-16 §9 distinguishes the proposed wiring from HW1. DN-15 stays the place where the light is chosen.
 

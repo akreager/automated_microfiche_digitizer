@@ -16,7 +16,9 @@
   3B+ and CSI-connected IMX477 camera. It coordinates motion, autofocus,
   illumination, settling, full-resolution still capture, and local staging.
   Keep the capture path free of live preview, camera-streamer, and a local
-  operator UI.
+  operator UI. The planned HW1.5 Select Mini V2 and HW2 BTT TFT35 panels
+  have separate firmware forks. Keep their proposed Pi bridge outside the
+  agent and use the command socket (see `docs/DN-MFDIG-17.md`).
 - The embedded controller owns real-time XYZ motion, homing, limits, and machine
   state. Keep firmware-specific commands and parsing inside
   `capture-node/agent/motion/`. Keep board settings and machine calibration

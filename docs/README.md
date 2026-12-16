@@ -52,7 +52,7 @@ Markdown (.md) is the preferred default for project documentation. Choose other 
 | [DN-MFDIG-14](DN-MFDIG-14.md) | Historical HW1 Marlin Baseline, A8 Conversion and Capture-Node Operator Interface Discussion | — | Historical / Superseded where indicated |
 | [DN-MFDIG-15](DN-MFDIG-15.md) | HW1 Illumination Baseline and Through-Lit Backlight Candidates | — | Proposed / Pending Measurement. Edge-lit option dropped 2026-12-05 |
 | [DN-MFDIG-16](DN-MFDIG-16.md) | Scan job, dataset and node supervision contract | — | Proposed contract. Allen approved the focus plan on 2026-12-06 and chose setpoint blower control on 2026-12-07. Qualification pending |
-| [DN-MFDIG-17](DN-MFDIG-17.md) | HW1.5 operator panel: forked BTT TFT35 on the Pi's serial port | — | Draft. Allen's decisions recorded 2026-12-12. Nothing built |
+| [DN-MFDIG-17](DN-MFDIG-17.md) | Operator panels for HW1.5 and HW2 | — | Panels and firmware sources selected 2026-12-16. Original Select Mini V2 with mpsm-display fork for HW1.5. One BTT TFT35 per HW2 build with forked BTT firmware. V2 PCB revision unknown. Implementation proposed |
 | [DN-MFDIG-18](DN-MFDIG-18.md) | HW1.5 light box: LED power, forced-air cooling, diffuser stability and optical geometry | — | Draft, revised 2026-12-16 by the architect from Allen's answers. CAD only. SKR LED power and upstream blower planned. See TP-MFDIG-08 |
 | [DN-MFDIG-19](DN-MFDIG-19.md) | HW1.5 node hat: LED driver, blower, temperature, panel and buttons | — | Sketch, 2026-12-16. Pi PWM and tach. LED data and watchdog design open |
 | [CR-MFDIG-02](CR-MFDIG-02.md) | SKR Pico Firmware Compatibility | — | In Progress |

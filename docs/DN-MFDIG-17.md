@@ -1,28 +1,27 @@
-# DN-MFDIG-17 — HW1.5 operator panel: forked BTT TFT35 on the Pi's serial port
+# DN-MFDIG-17 — Operator panels for HW1.5 and HW2
 
-**Status:** Draft, 2026-12-12. §2 records Allen's decisions of 2026-12-12. Everything else is a proposal. Nothing is built, wired or tested.
+**Status:** Allen selected the panels and firmware sources on 2026-12-16 (§2). The interface, wiring, software and qualification plan remain drafts. The physical machine is still HW1 with its BTT attached to the SKR.
 
-**Author:** Claude, drafted at Allen's request from a review of his BTT TouchScreenFirmware fork and the capture-node command socket. Not yet reviewed by the architect.
+**History:** Claude drafted the BTT design on 2026-12-12. The architect revised it on 2026-12-16 to retain both BTT panels for HW2.
 
 ## 1. Purpose and scope
 
-HW1.5 gets a local operator panel: the BTT TFT35 V3.0 touchscreen that HW1 used as a Marlin display, moved to the capture node's Pi and driven by it over a serial port. The panel shows node, thermal, job and Pi status and offers a short set of operator buttons.
+Keep local status and machine controls on HW1.5 while reserving one touchscreen for each of two HW2 builds. Both panel designs can use the same Pi bridge and node commands. The dashboard, scan planning and image processing stay on the server.
 
-This note covers:
+Sections 3–12 propose the implementation. The Pi setup, relay and Marlin details describe HW1.5. HW2 has its own motion controller and power design. A hardware emergency stop and the server dashboard are outside this note.
 
-- the decisions and how they change earlier ones;
-- wiring and power on the Pi;
-- what the panel shows and what each button sends;
-- session and link rules;
-- the serial protocol between panel and Pi;
-- the firmware fork;
-- the Pi-side bridge;
-- the node changes some buttons need;
-- the order of work.
+## 2. Operator decisions
 
-Out of scope: HW2 (§2, P2), a hardware emergency stop, and the processing server's own UI.
+**2026-12-16, current allocation**
 
-## 2. Operator decisions, 2026-12-12
+| ID | Machine | Display | Firmware source |
+|---|---|---|---|
+| P7 | HW1.5 | Original Monoprice Select Mini V2 display and rotary push encoder | Fork [gadorach/mpsm-display](https://github.com/gadorach/mpsm-display) for the digitizer. Retain the stock hardware and replace its printer UI. |
+| P8 | HW2, two builds | Reserve both BTT TFT35 touchscreens, one per machine | Use a digitizer fork of [BIGTREETECH TouchScreenFirmware](https://github.com/bigtreetech/BIGTREETECH-TouchScreenFirmware) for both. Check each board variant before selecting its build target. |
+
+P7 and P8 supersede the original allocation in P1–P2. P3 describes the BTT on HW1 only. P4–P6 still apply to HW1.5. Keep all P5 functions accessible with the encoder. Extra hat buttons remain optional. The exact V2 display PCB revision is unknown (§4.1).
+
+**2026-12-12, original decisions**
 
 | # | Decision |
 |---|---|
@@ -37,8 +36,8 @@ Allen's words are in §14.
 
 **Effect on earlier decisions.**
 
-- DN-MFDIG-14 §5.4 abandoned a node-local display for HW2 on 2026-11-30. This note does not reverse that for HW2 (P2). It makes an HW1.5 exception.
-- `README.md`, `AGENTS.md` and `capture-node/README.md` say the node has no user-facing interface and keep the capture path free of a local operator UI. The panel is a local operator UI, so those lines need an HW1.5 exception (§15). The design keeps it out of the capture path: the panel runs in its own process and reaches the node only through the command socket (§3).
+- P8 supersedes the 2026-11-30 decision against a local HW2 display in [DN-MFDIG-14 §5.4](DN-MFDIG-14.md). The MKS Mini12864 remains retired.
+- The local panel runs outside the capture path. The proposed bridge reaches the agent only through the command socket (§3).
 - DN-MFDIG-16 D3 keeps the socket for bench and service use. The panel is a bench and service client on that socket. Starting a scan job from it needs a contract change (§10, N3).
 
 **P4 in Marlin terms.** In `MPSM_Microfiche_Scanner` at `9443de2`, the TFT reaches Marlin two ways. The HW1.5 build turns both off:
@@ -50,9 +49,11 @@ Then unplug the TFT's 5-pin cable, and the EXP1 ribbon if fitted. Until then the
 
 ## 3. Architecture
 
+Proposed HW1.5 path. For HW2 substitute a TFT35 and the SKR Pico running grblHAL, pending qualification. Each machine has its own bridge.
+
 ```mermaid
 flowchart LR
-    TFT["TFT35 V3.0 panel<br/>forked BTT firmware"] <-->|"3.3 V UART, 115200 baud<br/>GPIO14/15"| BR["mfdig-panel bridge<br/>own container"]
+    HMI["Select Mini V2 panel<br/>fork of mpsm-display"] <-->|"UART proposal, 115200 baud<br/>GPIO14/15"| BR["mfdig-panel bridge<br/>own container"]
     BR <-->|"TCP 127.0.0.1:5555<br/>command socket"| AG["capture agent, serve"]
     AG <-->|"USB serial"| MC["SKR Mini E3 V2<br/>Marlin 2.1.2.10"]
     AG -->|"GPIO22"| RL["relay"]
@@ -60,46 +61,32 @@ flowchart LR
 
 Rules:
 
-- **The panel is a terminal.** It draws what the bridge sends and reports touches. It holds no machine state of its own, and no rules about what is allowed when.
+- **The panel is a terminal.** It draws what the bridge sends and reports encoder selections or touches. It holds no machine state of its own, and no rules about what is allowed when.
 - **The bridge holds the panel logic.** It works out the state word, which buttons are enabled, the confirmation prompts and the message texts, in Python, where they can be tested offline.
 - **The node keeps everything it owns today:** light, blower, relay, cutoffs, motion safety and the job (DN-MFDIG-16 §4, §9). The bridge asks the node through the socket like any client. It never talks to Marlin or to the relay GPIO.
 - **Separate process.** A stuck serial port or a crash in the bridge can't stall the agent's event loop, which runs the thermal supervisor.
 
-Why a serial TFT rather than a display on the Pi: the panel draws everything itself. It costs the Pi no CPU, GPU or camera memory (HW1 runs 384 MiB CMA and two buffers, TL-MFDIG-04 R6), needs no display drivers, and the bridge container needs only one serial device.
+Each panel renders its own screens. The Pi needs a serial client and no graphical desktop.
 
 ## 4. Hardware and wiring
 
-### 4.1 The board
+### 4.1 Identify the boards
 
-BTT TFT35 V3.0: STM32F207VC at 120 MHz, 96 KiB RAM, 224 KiB of application flash behind a 32 KiB SD-card bootloader, a 480 × 320 LCD on the FSMC bus, an XPT2046 resistive touch controller, W25Qxx SPI flash for fonts and icons, a buzzer and a PWM backlight.
+**HW1.5.** Allen confirmed a Select Mini V2. The [upstream board profile](https://github.com/gadorach/mpsm-display/blob/9ef8f17b640120fba81f5d97316a5f210adb9308/drivers/include/mpsm/board_profile.hpp) covers one V2 specimen. Its ESP8266 GPIO numbers describe the internal LCD, encoder and UART connections. They do not identify connector positions on Allen's board.
 
-Read the board's silkscreen to pick the build: `TFT35 V3.0` → `BIGTREE_TFT35_V3_0`, `TFT35 E3 V3.0` → `BIGTREE_TFT35_E3_V3_0`. The E3 variant only adds knob-LED pins to the V3.0 pin map. `hw1-tft-flash/firmware-pick-one/` in the fork's working copy holds five builds because this was never confirmed.
+Before wiring or flashing, photograph both PCB faces and the cable, record silkscreen, revision, controller and flash markings, and compare them with the [driver documentation](https://github.com/gadorach/mpsm-display/tree/9ef8f17b640120fba81f5d97316a5f210adb9308/drivers). Verify the connector, supply and serial levels independently. Before writing flash, establish a recovery method and save a verified full factory flash dump with its SHA-256 outside Git. If the board differs, resolve the differences before using that profile.
 
-### 4.2 Power: not from the Pi's 3.3 V
+**HW2.** Inspect both BTT boards individually. The original draft assumed a TFT35 V3.0 with STM32F207VC, 480 × 320 LCD, resistive touch, SPI flash, buzzer, PWM backlight and SD bootloader. Check the MCU and silkscreen before choosing `BIGTREE_TFT35_V3_0` or `BIGTREE_TFT35_E3_V3_0`. Record each result against its machine.
 
-Allen asked whether the display can run on 3.3 V from the Pi. **No.** Power it from the Pi's 5 V pin, and use 3.3 V only for the signals.
+### 4.2 Panel power
 
-- The TFT35 takes 5 V on its serial header; the SKR's TFT header supplies 5 V there today. The board makes its own 3.3 V. Fed 3.3 V, its regulator can't hold 3.3 V at the output, so the MCU, SPI flash and LCD would run below their supply, and the backlight is likely to be dim or dark.
-- The Pi's 3.3 V rail is not meant to supply the panel and its backlight.
-- The signals are 3.3 V on both sides: the TFT's UART pins are the STM32's own, and the Pi's GPIO is 3.3 V. TX and RX connect directly, with no level shifter.
+Aim to keep the panel alive when motion power drops so the operator can read the fault. On HW1.5, verify the V2 supply requirements and measure startup and operating current before selecting a feed ahead of the relay. Include the panel in the loaded supply checks in [DN-MFDIG-18](DN-MFDIG-18.md) and [TP-MFDIG-08](TP-MFDIG-08.md). Keep the Pi and SKR supplies separate.
 
-**Before connecting:** Pi GPIO is not 5 V tolerant. With the TFT powered as it is today, measure its TX pin to GND. Expect about 3.3 V. Stop if it reads near 5 V.
+For each HW2 build, confirm the TFT35 supply and UART levels on that board. Budget its measured load under [DN-MFDIG-13](DN-MFDIG-13.md). The earlier TFT35 proposal assumed 5 V power and 3.3 V signals. Neither value establishes the V2 display's requirements.
 
-The Pi's 5 V pins are on the Pi's supply, so the supply now feeds the panel too. The panel's current is unmeasured; expect a few hundred milliamps at full backlight. Measure it on the bench, and check that the Pi reports no under-voltage through a capture with the panel at full brightness (§12, phase 1).
+### 4.3 Proposed HW1.5 serial interface
 
-Powering the panel from the Pi also keeps it lit when the relay drops. On the SKR's header it would go dark on a thermal cutoff, which is when the cause most needs reading.
-
-### 4.3 Wiring
-
-| TFT 5-pin serial header | Pi 3B+ header |
-|---|---|
-| 5V | pin 2 or 4 (5 V) |
-| GND | pin 6 (GND) |
-| TX | pin 10 (GPIO15, RXD) |
-| RX | pin 8 (GPIO14, TXD) |
-| RST | not connected. Its function on this board is unconfirmed. |
-
-Read the header's pin order from the TFT's silkscreen. The SKR cable's pin order is not a guide once one end moves to the Pi. GPIO22 (pin 15) stays with the relay.
+Reserve GPIO14 (Pi TX, pin 8) and GPIO15 (Pi RX, pin 10) for the panel. GPIO22 stays with the relay. [DN-MFDIG-19](DN-MFDIG-19.md) proposes routing the UART through the hat. Leave the display connector, supply and any level conversion open until §4.1 is complete. Record the verified pin map before connection. The BTT five-pin cable is not a V2 wiring guide.
 
 ### 4.4 Pi host setup (operator, needs sudo)
 
@@ -124,17 +111,19 @@ The bridge runs in its own container, `mfdig-panel`, from the capture-node image
 
 ## 5. What the panel shows and does
 
-### 5.1 Screens (480 × 320, landscape)
+### 5.1 Screens
+
+HW1.5 uses the knob to move the highlight and a click to select an action or answer a prompt. Turning alone never issues a command. HW2 uses touch targets. Both report the same action IDs (§7). The bridge controls availability and confirmation. Fit each layout to the verified display geometry.
 
 | Screen | Content |
 |---|---|
-| Status (home) | Title bar: the state word (§9), who holds the session, the Pi's clock. Thermal: TH0 large, setpoint, error, blower level and mode, light level, `saturated`. Job: state, fiche ID, tiles captured of total, progress bar, elapsed time. The latest message line. A STOP button on every screen. |
+| Status (home) | Title bar: the state word (§9), who holds the session, the Pi's clock. Thermal: TH0 large, setpoint, error, blower level and mode, light level, `saturated`. Job: state, fiche ID, tiles captured of total, progress bar, elapsed time. The latest message line. Keep Stop motion accessible from every screen (§5.2). |
 | Controls | The buttons in §5.2, each enabled or greyed by the bridge. |
 | Pi | CPU use, 1-minute load, CPU temperature, under-voltage and throttling flags, memory available, CMA free of total, staging free in GB and in tiles at the configured payload size, root file system free, uptime, IP address, image tag, agent up or down. |
 | Messages | The last 50 messages with times and levels. |
-| Panel | Backlight brightness, touch calibration, link counters (lines received, bad CRC, timeouts), firmware and protocol version. |
+| Panel | Link counters (lines received, bad CRC, timeouts), firmware and protocol version. Add touch calibration and brightness on supported BTT boards. |
 
-### 5.2 Buttons
+### 5.2 Actions
 
 | Button | Sends | Needs | Confirm | Exists today |
 |---|---|---|---|---|
@@ -151,7 +140,7 @@ The bridge runs in its own container, `mfdig-panel`, from the capture-node image
 
 Phases 2 and 3 (§12) use only the buttons that exist today.
 
-**STOP is not a safety stop.** The press passes through the panel firmware, the serial link, the bridge, the socket and the agent before Marlin gets `M410`. Label it "Stop motion". A hardware emergency stop is outside this note.
+**Stop motion** is a software request through the agent. On HW1.5 it reaches Marlin as `M410`. Provide a direct gesture independent of menu focus on HW1.5 (Q11) and a persistent touch target on HW2. Neither replaces a hardware emergency stop.
 
 ### 5.3 Status messages
 
@@ -161,7 +150,7 @@ The bridge turns node events into one-line messages with a level:
 - **warn:** `saturated` in `thermal`, a recovered `lost_reply`, `link` lost, a job pause and its reason, Pi under-voltage;
 - **fault:** `alarm`, a `power` event with a cutoff cause, a failed job with its fault code.
 
-A fault also raises a full-screen alert with the buzzer. It stays until acknowledged on the panel. Acknowledging it only clears the alert; recovery stays the operator's explicit `relay.on` or `motion.home`.
+A fault also raises a full-screen alert and sounds a buzzer where fitted. It stays until acknowledged on the panel. Acknowledging it only clears the alert; recovery stays the operator's explicit `relay.on` or `motion.home`.
 
 ## 6. Session and link rules
 
@@ -177,9 +166,9 @@ Anyone at the panel can drive the machine. On the bench, physical presence is th
 
 ## 7. Panel link protocol, version 1 (proposal)
 
-**Physical:** 115200 baud, 8N1, 3.3 V TTL, no flow control.
+**Serial proposal.** Use 115200 baud, 8N1, no flow control in both custom firmwares. Verify electrical compatibility separately for each panel (§4).
 
-**Framing:** one ASCII line per message, at most 200 bytes including `\n`. The firmware's receive DMA already completes on `\n` (`Hal/stm32f2_f4xx/Serial.c` line 114).
+**Framing:** one ASCII line per message, at most 200 bytes including `\n`.
 
 ```
 TYPE SEQ key=value key=value ... *CRC\n
@@ -210,7 +199,7 @@ TYPE SEQ key=value key=value ... *CRC\n
 |---|---|---|
 | `HELLO` | on boot and in reply | `proto=1`, firmware commit |
 | `HB` | every 1 s | screen shown |
-| `PRESS` | on touch | button ID |
+| `PRESS` | on encoder selection or touch | action ID |
 | `ANSWER` | on a confirmation | `ref`, `yes` or `no` |
 | `ACK` | on an alert | alert `id` |
 
@@ -231,9 +220,19 @@ PRESS 77 id=pause *XXXX
 RES 815 ref=77 ok *XXXX
 ```
 
-## 8. Firmware fork
+## 8. Firmware forks
 
-**Repository:** `akreager/BTT_TouchScreenFirmware`, GPL-3.0, on a new branch, `mfdig-panel`. It stays outside this MIT-licensed repository. The serial protocol is the boundary. This repository records the firmware commit and the `.bin` SHA-256 when one is flashed. `hardware/firmware/README.md` prefers upstream firmware without a source fork; that rule is for the motion controller. The panel fork is P1.
+Keep both forks outside this repository. The panel protocol is the boundary. Record each source revision, build target and flashed image checksum in the [firmware record](../hardware/firmware/README.md).
+
+### 8.1 HW1.5 — Select Mini V2
+
+Reviewed [mpsm-display at `9ef8f17`](https://github.com/gadorach/mpsm-display/tree/9ef8f17b640120fba81f5d97316a5f210adb9308) on 2026-12-16. Pin the chosen base and toolchain when starting the fork. Reuse the LCD initialization, drawing primitives, text renderer, encoder, button and UART support. Replace the printer menus and printer protocol with §5 and §7. The digitizer needs no companion printer firmware, Wi-Fi service or direct link to Marlin.
+
+The upstream `driver_tests`, `bitbang_tests` and `hspi_tests` passed on the workstation at that revision. They exercise software with test doubles. The board match, display boot and Pi link remain unverified.
+
+### 8.2 HW2 — BTT TFT35
+
+**Repository proposal.** Use a dedicated `mfdig-panel` branch in [Allen's BTT fork](https://github.com/akreager/BTT_TouchScreenFirmware). The following BTT review dates from 2026-12-12. Recheck both targets and the upstream base before building.
 
 **Base.** The fork's `main` stops at upstream's state of 2023-06-05 (v27.x, `8a08dce`). `MPSM_Microfiche_Scanner` (`d16b952`) adds only two `config.ini` commits on top. Upstream (`bigtreetech/BIGTREETECH-TouchScreenFirmware`) has had 53 commits since, the last on 2025-07-17 (`3c46b69`), with a v28 tag (checked 2026-12-12). **Proposal:** branch `mfdig-panel` from upstream's latest, not from the 2023 base. The base is free to choose now and costly to change later. Nothing in the MPSM branch carries over: its `config.ini` settings are for a printer host. After the fork, upstream changes are printer features, so the fork can delete freely and does not try to stay merge-compatible.
 
@@ -254,9 +253,9 @@ The drivers and GUI below that are sound and worth keeping.
 | Settings in flash: brightness, touch calibration | `config.ini` → panel settings only | Marlin-mode emulators (ST7920, HD44780), encoder |
 | SD-card firmware update (the bootloader, untouched) | | USB host, filament runout, PS_ON, knob and event LEDs |
 
-**Order:** add first, delete second. The new link and one status screen go in while the old code is still compiled but unreachable. Each step must build and boot. Pruning follows. The prebuilt v27.x TFT35 V3.0 build is 195,240 bytes (E3: 196,100) of the 229,376 available, 85 %. The 33 KB left should be enough for the new code before pruning. Check the size of the v28 baseline in phase 0.
+**Order:** add first, delete second. The new link and one status screen go in while the old code is still compiled but unreachable. Each step must build and boot. Pruning follows. The prebuilt v27.x TFT35 V3.0 build is 195,240 bytes (E3: 196,100) of the 229,376 available, 85 %. The 33 KB left should be enough for the new code before pruning. Check the baseline size separately for each HW2 build target.
 
-**Build:** PlatformIO with the `ststm32` platform and package versions pinned, in Docker. In the local v27.x copy the platform is unpinned, and `buildroot/scripts/pre_install_dependencies.py` imports `pkg_resources`, which setuptools has deprecated. First, build the unmodified branch, flash it and check that it boots (§12, phase 0).
+**Build:** PlatformIO with the `ststm32` platform and package versions pinned, in Docker. In the local v27.x copy the platform is unpinned, and `buildroot/scripts/pre_install_dependencies.py` imports `pkg_resources`, which setuptools has deprecated. Establish a reproducible baseline build for each verified BTT variant before changing the UI.
 
 **Icons:** new 95 × 95 icons for the MFDIG buttons, loaded through the existing SD theme path.
 
@@ -288,7 +287,7 @@ These change the node's command set, and N3 changes the job contract. Each needs
 | Bridge stops | "No link to node" after 3 s | If the bridge held the session, its connection closes. Link lost, as above. |
 | Agent stops or restarts | `NO AGENT`, every button off | The node's own restart rules: relay off, job `interrupted` (DN-MFDIG-16 §12) |
 | Corrupt or over-long line | Dropped, counted on the Panel screen | Nothing |
-| Relay drop or cutoff | Alert with the cause and TH0, buzzer | Unchanged |
+| Relay drop or cutoff | Alert with the cause and TH0, buzzer if fitted | Unchanged |
 | Pi under-voltage | Flag on the Pi screen, warn message | Nothing. Fix the supply. |
 
 No row resumes, unlocks or rehomes by itself (AGENTS.md).
@@ -297,14 +296,14 @@ No row resumes, unlocks or rehomes by itself (AGENTS.md).
 
 | Phase | Who | Work | Done when |
 |---|---|---|---|
-| 0 | Allen, coding | Read the board's silkscreen. Measure the TFT's TX idle voltage (§4.2). Reproducible Docker build of unmodified upstream firmware at the chosen base (§8); flash it with HW1's `config.ini`. | The stock build boots, and its `.bin` SHA-256 and size are recorded. TX reads about 3.3 V. |
-| 1 | Allen | Marlin HW1.5 build without the TFT (P4). Pi UART setup (§4.4). Wire the stock TFT to the Pi (§4.3). Run `stty -F /dev/ttyAMA0 250000 raw -echo` then `timeout 10 cat /dev/ttyAMA0` (HW1's `config.ini` sets the TFT to 250000 baud). | The TFT's own host queries (expected: `M105`) appear on the Pi. `vcgencmd get_throttled` reads `throttled=0x0` after a capture with the backlight at full. |
-| 2 | Coding | Firmware: `PanelLink`, `NodeState`, Status and Pi screens, STOP. Bridge: read-only, plus STOP, with offline tests. | The values on screen match `system.status` within 1 s. "No link" within 3 s of unplugging. STOP stops a long jog. |
-| 3 | Coding | Buttons from today's commands: take and release control, relay, home, pause, resume, abort, light off. | Every §5.2 row in place, offline tests pass, then a bench check |
-| 4 | Architect, then coding | N1 to N4, through DN-MFDIG-16 and a handoff. Then Warm, Present and Cycle start on the panel. | Per that handoff |
-| 5 | Coding | Delete the printer code. Icons. | The build boots, and the size is recorded |
+| 0 | Allen and bench | Identify the original V2 display (§4.1). Confirm supply, connector, UART levels, backup and recovery. | Board record, verified pin map, flash backup and checksum available. Any profile differences resolved. |
+| 1 | Coding, then bench | Build the HW1.5 fork reproducibly. Test drawing, encoder direction, click and UART with a simulated bridge. Verify on the isolated panel after phase 0. | Record build commit, size and checksum. Status renders, each detent moves one step and clicks select once. No machine commands. |
+| 2 | Coding, then bench | Test bridge status and Stop motion offline. At rebuild, remove BTT links from Marlin (P4), set up the Pi UART and connect the verified V2 panel. | Confirm status within 1 s, link loss within 3 s, Stop motion from every screen, no Pi under-voltage during capture and visible fault status after relay drop. |
+| 3 | Coding, then bench | Add existing commands for session, relay, home, pause, resume, abort and light off. | Check §5.2 permissions, confirmations and duplicate suppression offline and on the machine. |
+| 4 | Architect, then coding and bench | Resolve N1–N4 through DN-MFDIG-16 and a handoff. Add Warm, Present and Cycle start. | Verify all P5 actions with the encoder alone. |
+| 5 | HW2 coding and bench | Adapt the BTT fork (§8.2) to the same actions and bridge. Qualify each unit with its own controller and power configuration. | Record both build targets and results separately, including touch, session, stop and loss of link. |
 
-The bench checks for phases 2 to 4 need a test plan and log pair. The next free number is TP/TL-MFDIG-07.
+Reserve TP/TL-MFDIG-07 for HW1.5 panel qualification. Issue the plan and log before bench work. Plan HW2 qualification separately. No HW1.5 result qualifies an HW2 panel.
 
 ## 13. Open questions
 
@@ -318,7 +317,9 @@ The bench checks for phases 2 to 4 need a test plan and log pair. The next free 
 | Q6 | Pi figures from the node (`system.status`) or read by the bridge? | From the node (N4). |
 | Q7 | Does anything on HW1's Pi use Bluetooth? | Assume not, and disable it (§4.4). |
 | Q8 | Heartbeat grace: a 3 s gap pauses a running job. | Keep 3 s. Revisit after the phase 2 bench check. |
-| Q9 | Fork base: upstream's latest (v28, 2025-07-17) or the fork's 2023 base (v27.x)? | Upstream's latest (§8). |
+| Q9 | HW2 BTT fork base? | Compare current upstream against the older local fork (§8.2). |
+| Q10 | Which V2 display PCB does Allen have? | Verify the board and recovery path in §4.1 before writing firmware. |
+| Q11 | How does HW1.5 request Stop motion from any screen? | Evaluate a dedicated encoder gesture, including during prompts. Check response time and accidental activation before adoption. |
 
 ## 14. Answers from the operator
 
@@ -330,11 +331,13 @@ The bench checks for phases 2 to 4 need a test plan and log pair. The next free 
 > the things i want availble on the screen are status messages, temperatures, memory/storage/cpu/temp from the pi, buttons for things like turning the relay on, homing, warming the light box, presenting the bed for fiche loading/unloading, cycle start/pause.
 > i think i would like to get it started over the pi's GPIO at first as that requires no hardware purchase. can the display run on 3.3v from the PI?
 
-## 15. Documents to update when this is adopted
+**2026-12-16, Allen, verbatim:**
 
-- `README.md` (architecture), `AGENTS.md` (capture path and local UI) and `capture-node/README.md`: an HW1.5 panel exception.
-- DN-MFDIG-14 §5.4: a pointer to this note. HW2 stays as decided.
+> I would definitely prefer to keep the 2 btt 3.5tfts I have for a pair of hw2 builds. They will get a forked fw built from the btt repo and hw1.5 can remain fully functional using the stock select mini display. I know mine was a V2 but I'm not sure the exact hardware revision of the display. Let's lock this in. Hw1.5 will get a forked version of the repo and HW2 builds will get forked btt firmware.
+
+## 15. Records to update during implementation
+
 - DN-MFDIG-16 §10 and §11: N1 to N3, and the `armed` state. Q1 and Q2 here.
 - `capture-node/agent/server/README.md`: the new commands and events.
-- `hardware/firmware/README.md`: a row for the panel firmware, its commit and checksum.
+- `hardware/firmware/README.md` — add the actual board, commit and checksum for each panel as flashed.
 - The HW1.5 as-built Marlin record: `SERIAL_PORT_2` and `CR10_STOCKDISPLAY` off.

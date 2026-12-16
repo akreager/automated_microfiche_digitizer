@@ -123,6 +123,8 @@ The operator stated these preferences for the larger-frame scanner. None is reco
 
 ### 5.4 Local status display — abandoned for HW2
 
+**Later decision, 2026-12-16.** [DN-MFDIG-17 §2](DN-MFDIG-17.md) supersedes the decision against local HW2 panels. Allen reserved a BTT TFT35 for each of two HW2 builds. The Mini12864 remains abandoned. The original discussion follows.
+
 - **Operator:** wants a node-local display showing states such as idle, scanning and error, driven by either the Pi or the mainboard. Candidate hardware went from a spare RepRap 2004 character LCD to a spare **MKS Mini12864**; the operator corrected an earlier BTT identification. The operator asked to "lock this in" as the interface for the µ8 node.
 - **Disposition (operator, 2026-11-30): abandoned for HW2.** The Mini12864 panel will not be used, which is consistent with the capture-node principle of no user-facing interface. The material below is kept only as reference so the evaluation isn't repeated. Earlier analysis: the µ8 node is superseded (§4), so that lock-in doesn't carry over automatically. The README and `capture-node/README.md` currently say the node runs no user-facing interface and all operator interaction is on the processing server. A local panel would have needed an explicit exception to that principle.
 - **Assistant reasoning recorded for the decision:** a display hosted on the motion controller goes dark whenever motion power is off and can't show off, transfer or network states. A Pi-hosted panel stays up and can show agent and server state. With grblHAL on the SKR Pico, the Marlin-hosted LCD route is superseded anyway.

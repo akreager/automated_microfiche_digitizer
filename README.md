@@ -14,7 +14,7 @@ On December 5, [TL-03 R2](docs/TL-MFDIG-03.md) recorded a BL-01 pass with focuse
 
 ## Architecture
 
-Capture nodes run headless Linux without a local operator-facing web server. The motion controller executes positioning independently of the host OS. All operator interaction and final image stitching and processing are centralized on the processing server. OctoPrint is out of scope; Moonraker and Mainsail are not part of the baseline.
+Capture nodes run headless Linux without a local operator-facing web server. The motion controller executes positioning independently of the host OS. The processing server hosts the dashboard and handles image stitching and processing. Allen selected [local operator panels](docs/DN-MFDIG-17.md) on 2026-12-16. HW1.5 will reuse the original Select Mini V2 display with forked mpsm-display firmware. Each of two HW2 builds gets a BTT TFT35 with forked BTT firmware. The proposed Pi bridge runs outside the capture path. OctoPrint is out of scope; Moonraker and Mainsail are not part of the baseline.
 
 See [DN-MFDIG-11](docs/DN-MFDIG-11.md) for firmware selection and [DN-MFDIG-12](docs/DN-MFDIG-12.md) for container deployment.
 

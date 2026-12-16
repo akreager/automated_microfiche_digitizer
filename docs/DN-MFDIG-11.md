@@ -12,7 +12,7 @@ Select the baseline HW2 embedded motion firmware and record rationale, requireme
 
 ## 2. Context
 
-MFDIG needs precise discrete XYZ positioning, not extrusion, thermal management, print jobs or printer-specific operator interfaces. A headless Raspberry Pi 3B+ runs a thin capture agent; the Dell Optiplex handles all operator interaction and final processing. Docker is the intended deployment strategy (DN-MFDIG-12). OctoPrint is out of scope.
+MFDIG needs precise discrete XYZ positioning, not extrusion, thermal management, print jobs or printer-specific operator interfaces. A headless Raspberry Pi 3B+ runs a thin capture agent; the Dell Optiplex hosts the dashboard and handles final processing. On 2026-12-16 Allen selected separate [local panels](DN-MFDIG-17.md) for HW1.5 and HW2. Their firmware forks leave the motion firmware selection unchanged. Docker is the intended deployment strategy (DN-MFDIG-12). OctoPrint is out of scope.
 
 | Hardware | Motion board | Firmware |
 |---|---|---|

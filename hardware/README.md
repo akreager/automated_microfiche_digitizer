@@ -21,6 +21,16 @@ Covers digitizer motion system configuration, camera mount, fiche holder, and ba
 | Firmware | Marlin as built, forward selection open | grblHAL, pending qualification |
 | Motion power | Select Mini 12 V DC brick. Run `sudo pinctrl set 22 op dl` on the Pi to turn on the mainboard via its active-low relay on BCM GPIO22. | 45 W USB-PD candidate, 20 V preferred / 15 V alternative; pending qualification |
 
+## Operator panels
+
+Allen allocated the displays on 2026-12-16. See [DN-MFDIG-17](../docs/DN-MFDIG-17.md) and the [panel firmware record](firmware/README.md#operator-panel-firmware).
+
+| Machine | Display |
+|---|---|
+| HW1 as built | BTT TFT35 attached to the SKR Mini. Keep the current setup until rebuild. |
+| HW1.5 rebuild | Reuse the original Select Mini V2 display and encoder. Identify its PCB revision and verify its connector before wiring. Remove the BTT from Marlin. |
+| HW2 pair | Reserve both BTT TFT35s, one per machine, including the panel freed by the HW1.5 rebuild. |
+
 ## HW1 controller power and USB
 
 Allen confirmed on 2026-12-16 that the physical machine is still HW1. Checked HW1.5 items refer to the 3D design only.
