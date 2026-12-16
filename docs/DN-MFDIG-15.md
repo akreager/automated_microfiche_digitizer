@@ -13,13 +13,17 @@ The final comparison is between two through-lit sources:
 
 The edge-lit material stays in `reference/backlight/` with a dated note.
 
+## HW1.5 power decision, 2026-12-16
+
+Allen chose the SKR Mini E3 V2.0 NeoPixel power pins for the proposed 28-pixel prototype. The [modified USB cable](../hardware/README.md#hw1-controller-power-and-usb) stays in place. The relay must remove LED power while the Pi and 12 V blower remain powered. The Pi handles blower PWM and tach. [DN-MFDIG-18](DN-MFDIG-18.md) §4.3 covers capacity and [TP-MFDIG-08](TP-MFDIG-08.md) covers verification. The onboard regulator is the first candidate. LED data (L1), the independent thermal cutoff and the final optical choice remain open.
+
 ## Design question
 
 Which through-lit source gives the most readable fine text and the most seam-free mosaics within the time budget, at the lowest light-bed power and temperature? The HW1 box with its current LEDs is the reference.
 
 ## HW1 box as built
 
-The operator reported excessive brightness and hot spots in [DN-MFDIG-06](DN-MFDIG-06.md). The research brief describes 81 LEDs on 25 mm pitch behind milky acrylic. Confirm array, pitch, mixing depth and diffuser on the machine (BL-02).
+The operator reported excessive brightness and hot spots in [DN-MFDIG-06](DN-MFDIG-06.md). Allen's build photographs and description in DN-18 §3 show nine 12 V strips of nine LEDs each, about 10 mm apart in X and 25 mm in Y. Confirm array, pitch, mixing depth and diffuser on the machine (BL-02).
 
 Measured in [TL-MFDIG-04](TL-MFDIG-04.md):
 
@@ -37,7 +41,7 @@ Measured in [TL-MFDIG-04](TL-MFDIG-04.md):
 
 ## Candidate A: SK6812 RGBW local patch
 
-Allen plans to replace the box's LED strips with SK6812 RGBW strip: 5 V, 144 LEDs per metre, 6.9 mm pitch along the strip and 12 mm wide. One array tests four things: a better white, white against green from the same LEDs, a closer pitch and local illumination.
+The finer-pitch candidate uses SK6812 RGBW strip, 5 V, 144 LEDs per metre, 6.9 mm pitch along the strip and 12 mm wide. The array would test a better white, white against green from the same LEDs, a closer pitch and local illumination.
 
 **Geometry.** Strips laid side by side give rows at least 12 mm apart. The 1:1 rule then puts the diffuser at least 12 mm above the LEDs, against about 25 mm for the current 25 mm pitch. A panel covering one 105 × 148 mm fiche holds about 9 strips of 21 LEDs, roughly 190 LEDs.
 
@@ -51,12 +55,13 @@ Allen plans to replace the box's LED strips with SK6812 RGBW strip: 5 V, 144 LED
 
 **Power and heat.** These are estimates to replace with measurements. At roughly 0.1 W per lit channel, a 12-LED white patch takes about 1–2 W. The same strips lit as a full white panel would take about 20 W, and every channel of every LED at full drive several times that. Even unlit, each LED draws a small idle current. TH0 is taped to the LEDs at one spot, and a moving patch heats different LEDs. Treat its reading as a panel temperature, not the patch's.
 
-**Control.** Two data paths are possible:
+**Control.** Three options remain open.
 
 - From the Pi, over SPI through a 3.3 V to 5 V level shifter. This keeps light control on the node, as DN-MFDIG-16 D2 assigns it.
+- From the proposed [node hat](DN-MFDIG-19.md) with a timing controller.
 - From the SKR NeoPixel header with Marlin `M150`. This needs a firmware rebuild. Strip updates are timing-critical, so send them only between moves.
 
-In either case, the LED supply must sit behind the node's relay, so that a DN-MFDIG-16 §9.5 cutoff removes light power. A full refresh of about 190 RGBW LEDs takes about 8 ms at 800 kbit/s. Measure the time from a patch update to stable light, because it adds to every tile.
+For all three paths, the LED supply must sit behind the node's relay, so that a DN-MFDIG-16 §9.5 cutoff removes light power. A full refresh of about 190 RGBW LEDs takes about 8 ms at 800 kbit/s. Measure the time from a patch update to stable light, because it adds to every tile.
 
 ## Candidate B: constant-current full panel
 
@@ -74,8 +79,8 @@ The R3 raw tiles allow a first offline comparison of green-site and all-site lum
 ## Electrical integration
 
 - **HW1 today:** the case light runs on Marlin `M355` PWM.
-- **Every candidate:** the LED supply is switched by the node's relay, with a hardware thermal cutoff in series.
-- **SK6812:** use a separate, fused 5 V supply with a common ground to the data source. Size it for the largest pattern the tests need. The node refuses patterns over that budget. Feed power at both ends of each strip if a full-array test is run.
+- **Every candidate:** the LED supply is switched by the node's relay, with an independent series thermal cutoff still proposed (§9.5 of DN-16).
+- **Finer-pitch SK6812 array:** do not assume the HW1.5 header can supply roughly 190 pixels. Use a separate, fused 5 V supply with a common ground to the data source. Size it for the largest pattern the tests need. The node refuses patterns over that budget. Feed power at both ends of each strip if a full-array test is run.
 - **Constant-current panel:** use one driver channel per string or colour, sized from the chosen LEDs.
 
 Use continuous illumination for optical screening.
@@ -106,7 +111,7 @@ If the SK6812 array is chosen, changes follow in [DN-MFDIG-16](DN-MFDIG-16.md) �
 
 | ID | Question |
 |---|---|
-| L1 | SK6812 data path: Pi SPI, or the SKR NeoPixel header? |
+| L1 | SK6812 data path: Pi SPI, the node hat or the SKR NeoPixel data pin? |
 | L2 | White variant and CRI of the delivered strip. |
 | L3 | Strip orientation in the box; this note assumes strips along Y. |
 | L4 | Does level 255 on the delivered part run without PWM gaps? |

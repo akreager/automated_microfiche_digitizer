@@ -10,7 +10,7 @@
 
 Redesign the illumination module of the digitizer's light box to give even light at full intended LED brightness, with little drift of the fiche focal plane and little blower noise.
 
-This is the HW1.5 light box (Allen, 2026-12-16). The HW1.5 rebuild in the architect brief (`.AGENTS/roles/architect.md`) has a 9733 blower, RGBW strips on aluminium and a wider LED gap. This note is that design. The LEDs, the blower and the temperature sensors connect to the node through the HW1.5 hat in [DN-MFDIG-19](DN-MFDIG-19.md).
+This is the HW1.5 light box (Allen, 2026-12-16). The HW1.5 rebuild in the architect brief (`.AGENTS/roles/architect.md`) has a 9733 blower, RGBW strips on aluminium and a wider LED gap. This note is that design. The SKR supplies LED power in this design. The Pi handles blower PWM and tach. [DN-MFDIG-19](DN-MFDIG-19.md) sketches a possible interface for LED data and plate temperature.
 
 **The worst case sets the cooling.** Green and white at full on all 28 pixels is the heat case the cooling is sized for (Allen, 2026-12-15). It is not the planned operating point. DN-MFDIG-15 still chooses the light: the colour, a moving patch or the full array.
 
@@ -56,12 +56,14 @@ The "Basis" column is the source's own label. The source does not date these cho
 | H2 | Green and white at full on all 28 pixels is the heat design case, not the operating point. |
 | H3 | The 28-LED layout came from modelling the strips' 120° cones in CAD so that they cover the underside of the diffuser. The aluminium LED plate can be swapped for a larger one if the finer-pitch patch design needs it. The 16.5 mm pitch strip is much cheaper. |
 | H4 | The setpoint control of [DN-MFDIG-16](DN-MFDIG-16.md) §9.3 stands, once a test shows that cavity pressure doesn't bulge the diffuser (§13.4, test A). |
-| H5 | The SK6812 strip is driven from the HW1.5 hat ([DN-MFDIG-19](DN-MFDIG-19.md)) and powered from the 5 V, 5 A buck that feeds the Pi. The blower runs on 12 V, with PWM and tach wired to the hat. Neither goes through the SKR board. |
+| H5 (original, superseded by H11) | The SK6812 strip is driven from the HW1.5 hat ([DN-MFDIG-19](DN-MFDIG-19.md)) and powered from the 5 V, 5 A buck that feeds the Pi. The blower runs on 12 V, with PWM and tach wired to the hat. Neither goes through the SKR board. |
 | H6 | The blower moves off the Y plate into a new printed base inside the frame. The hose joins the light box about where the 5015's duct is today. |
 | H7 | A glass sheet, about 2 mm thick, stays on top to hold the fiche down. |
 | H8 | The Y plate travels about 180 mm. |
 | H9 | Temperature: at least one digital sensor on the LED plate, and possibly a second in the airflow just after the blower. |
 | H10 | The machine will most likely live in the basement. Allen's sensor there read 15.0–27.9 °C over two years (§2.2). |
+| H11 | Allen, 2026-12-16. Use the SKR Mini's NeoPixel port for at least LED power. LED data stays open. Feed the 12 V blower ahead of the relay and wire its PWM and tach to the Pi. |
+| H12 | Allen, 2026-12-16. The machine is fully HW1. Checked items are CAD work only. He isolated VBUS in the Pi–SKR cable during the initial build. |
 
 Power: the original printer's 12 V, 7 A supply feeds a master switch, then the 5 V buck and the relay. Only the Pi is on the buck today.
 
@@ -148,25 +150,18 @@ With 15–25 % of the package's electrical input escaping as radiant power, dire
 
 The datasheets give no guaranteed channel-current tolerance, no absolute radiant flux, no junction temperature limit and no junction-to-board or junction-to-case thermal resistance.
 
-### 4.3 The 5 V buck (H5)
+### 4.3 Separate 5 V supplies (H11)
 
-The strip shares the 5 V, 5 A buck with the Pi. Estimates, to be measured:
+The master switch feeds both branches from the printer's 12 V, 7 A brick. Opening the GPIO22 relay leaves the Pi buck and blower powered. Keep the [modified USB cable](../hardware/README.md#hw1-controller-power-and-usb) in service. The [BTT V2.0 schematic](https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3/blob/master/hardware/BTT%20SKR%20MINI%20E3%20V2.0/Hardware/BTT%20SKR%20MINI%20E3%20V2.0SCHpdf.PDF) shows the alternate feed from USB through D2 and the NeoPWR1 selector.
 
-| Load | Current at 5 V |
-|---|---:|
-| Pi 3B+ with the camera, typical while capturing | about 1.2–1.5 A |
-| Pi 3B+, peak | up to about 2.5 A |
-| 28 pixels, green and white full (the design case) | about 0.70 A |
-| 28 pixels, every channel full (a bad command) | about 1.7 A |
-| HW1.5 hat, Pico and sensors ([DN-MFDIG-19](DN-MFDIG-19.md)) | about 0.05 A |
+| Branch | Estimated load | What to verify |
+|---|---|---|
+| Ahead of relay, Pi 5 V, 5 A buck | Pi and camera about 1.2–1.5 A during capture, Pi peak about 2.5 A. Proposed hat and sensors about 0.05 A | Include the proposed panel and other accessories in the measured total. Keep the two 5 V outputs separate. |
+| Ahead of relay, 12 V | 9733 blower | Measure startup, full speed and cooldown current. |
+| After relay, 12 V | SKR, steppers and conversion to 5 V | Check combined brick load including both upstream branches and conversion losses. |
+| After relay, SKR NeoPixel 5 V | 28 pixels at full green and white, nominal 0.70 A or 3.50 W. Earlier all-channel fault estimate about 1.7 A | Add all other loads on the selected rail. Neither estimate establishes a current limit. |
 
-The typical total is about 2–2.5 A. The worst case, every channel lit at the Pi's peak, is about 4.2 A, inside 5 A but with little margin. So:
-
-- the hat's firmware refuses patterns over a set budget, as DN-MFDIG-15 asks (DN-MFDIG-19);
-- a bulk capacitor of about 1000 µF sits at the strip's power input;
-- the bench check reads `vcgencmd get_throttled` as `0x0` after a capture during which the LEDs switch (§13.4).
-
-The 12 V supply is the printer's 12 V, 7 A brick (84 W). With the 12 V case light gone, its loads are the motion controller and steppers, the 9733 and the buck.
+Start with the onboard regulator as a candidate. Check the jumper, regulator, protection, connectors, moving cable, voltage drop and temperature under load. If the margin is inadequate, evaluate a dedicated converter fed **after** the relay and repeat qualification. Keep a common signal ground. Prevent the LED data source from powering a dark strip. Check inrush with the proposed 1000 µF capacitor. Reject patterns above the verified budget before transmission. See [TP-MFDIG-08](TP-MFDIG-08.md).
 
 ## 5. Mechanical layout
 
@@ -334,7 +329,7 @@ A variable-speed 9733 centrifugal blower is preferred for the prototype, for fle
 - Start testing at 50–60 % of rated RPM on a suitable 9733, then reduce speed to find the quietest stable point. Confirm startup, minimum controllable RPM and restart behaviour. Use a tachometer and PWM control where available, compliant isolation mounts and a smooth outlet transition. Keep blower vibration away from the optical frame.
 - Measure inlet air **after the blower**. Motor losses can heat the cooling air. At 4 CFM, each watt put into the air upstream raises it by about 0.45 °C. Blower electrical power is not necessarily all heat delivered to that air.
 - The source proposed keeping the blower at a fixed speed through autofocus and digitization. **Allen's decision (H4):** the setpoint control of DN-MFDIG-16 §9.3 stands, once test A shows that cavity pressure doesn't move focus. Once settled, the controller changes the level slowly: at most once every 2 s, and only by 8 levels or more (placeholders). Test A measures the focus change over the blower's whole range, so it also bounds the effect of those small changes.
-- **The blower runs on 12 V,** with PWM and tach wired to the hat (H5, [DN-MFDIG-19](DN-MFDIG-19.md)). A 4-wire fan runs at full speed when its PWM input floats. Keep that: the hat pulls PWM high, so a dead Pi or hat means full cooling.
+- **Blower wiring (H11).** The 9733 takes 12 V after the master switch and ahead of the relay. The Pi drives PWM and reads tach through a 3.3 V compatible interface. Verify actual RPM with PWM released and through a relay drop. Full cooling on loss of control remains a requirement to test.
 - **Choose the 9733 by its datasheet,** with a P–Q curve, PWM control and a tach output. The supervisor's `min_level` and kick are measured on the part bought (`handoff-supervisor.md` Part 2 step 1).
 
 ## 9. Metering the optical cavity and limiting pressure
@@ -595,8 +590,8 @@ Test A decides H4: if switching the blower between off and full moves best focus
 
 **Checks specific to HW1.5,** before the test matrix:
 
-- **Supply.** The LED current at the design case (green and white full), and with all LEDs off. `vcgencmd get_throttled` reads `0x0` after a capture during which the LEDs switch (§4.3).
-- **Light-off.** Kill the agent while the LEDs are lit. They go dark within the hat's watchdog time (DN-MFDIG-19).
+- **Supply and cooling.** Run the electrical checks in TP-08 first. Measure actual strip current, loaded rails and temperature. Verify that opening the relay removes LED power with USB and data connected while blower rotation continues.
+- **Light-off.** Test the chosen watchdog separately from the relay cutoff. Confirm a dark restart and record the measured delay against the configured timeout.
 - **Headroom.** With the glass and a fiche in place, light at the design case and blower at full: the TH0 equilibrium, with the room temperature recorded. Extrapolate to a 28 °C room. The setpoint must sit above it (§2.2).
 - **Hose.** The TL-MFDIG-03 R2 mosaic repeatability check with the hose fitted, and the plate driven through its full 180 mm (§7.5).
 - **Uniformity.** A raw flat field at the corners and centre of the 86 × 136 mm frame area, at the operating light. The corners are about 18 mm beyond the outermost LED rows on both axes, so check them first. Compare with the HW1 flat field from §13.3.
@@ -625,7 +620,7 @@ A stable diffuser at 35 °C may do better than a cooler one that is still changi
 
 ### 13.6 Registration of the tests
 
-No test plan covers §13. A TP/TL pair is needed before bench runs. [DN-MFDIG-17](DN-MFDIG-17.md) also expects TP/TL-07 for the panel, so the light box takes the next free number when its plan is written. The HW1.5 hat's checks (DN-MFDIG-19) can share the light box's plan, since they are run together.
+[TP-MFDIG-08](TP-MFDIG-08.md) and [TL-MFDIG-08](TL-MFDIG-08.md) cover HW1.5 power, light-off and cooling. The wider thermal and optical matrix in §13.4 still needs detailed procedures before those runs. TP/TL-07 is earmarked for the [panel](DN-MFDIG-17.md).
 
 ## 14. Differences from earlier notes, and their disposition
 
@@ -636,18 +631,18 @@ Document control listed rows 1–10 on 2026-12-14. The architect added rows 11�
 | 1 | LED gap against pitch | [DN-MFDIG-15](DN-MFDIG-15.md): gap at least one pitch (1:1 rule) | 14 mm gap at 16.5 mm pitch, `h/pitch` 0.85 | Build at 14 mm. The flat field at the frame-area corners decides (§13.4). The plate can be swapped (H3). DN-15's rule stands as guidance. |
 | 2 | Cavity lining | DN-15: white reflective material | Shiny aluminium foil tape, Allen's choice | Build with foil. Compare flat fields before and after lining. White stays the fallback. |
 | 3 | Diffuser layers | DN-15: a second diffuser layer | One 3 mm white acrylic, with glass on top (H7) | One layer first. A second layer is the fallback if the flat field fails. |
-| 4 | LED array and lit area | DN-15: candidate A, a moving SK6812 patch, against candidate B, a constant-current panel | 28 pixels, 4 strips of 7, 16.5 mm pitch | The 28-pixel array is the HW1.5 build and the heat design case (H2, H3). DN-15's choice of the light stays open. A finer-pitch patch would go on a new plate. |
+| 4 | LED array and lit area | DN-15: candidate A, a moving SK6812 patch, against candidate B, a constant-current panel | 28 pixels, 4 strips of 7, 16.5 mm pitch | The 28-pixel array is the HW1.5 design and the heat design case (H2, H3). DN-15's choice of the light stays open. A finer-pitch patch would go on a new plate. |
 | 5 | LED power | DN-15: about 0.1 W per lit channel | 3.5 W electrical for the design case | Both are estimates. Measure on HW1.5 (§13.4). |
 | 6 | Blower control | [DN-MFDIG-16](DN-MFDIG-16.md) §9.3: TH0 setpoint, PI | Source: fixed speed during imaging | DN-16 §9.3 stands, subject to test A (H4). |
-| 7 | Temperature input | DN-16 §9.2: the TH0 thermistor, read by Marlin | Not stated by the source | A digital sensor on the LED plate, read through the hat, becomes TH0 (H9). Mount it on the carrier between the two middle strips, at mid-length. A second sensor after the blower reads the inlet air. DN-16 §9.2 changes when DN-19 is adopted. |
+| 7 | Temperature input | DN-16 §9.2: the TH0 thermistor, read by Marlin | Not stated by the source | A Pi-side digital sensor on the LED plate is proposed as TH0 (H9). Mount it on the carrier between the two middle strips, at mid-length. An optional second sensor reads inlet air. The hat is one possible interface. |
 | 8 | Warm-up exit | DN-16 §6.4: TH0 in band for `settle_s` | Source: diffuser and housing slopes under 0.05 °C/min | DN-16 §6.4 stands. The slope rule is evaluated in the tests with a diffuser sensor. It is not adopted. |
 | 9 | Focus drift | DN-16 §6.4: at most 34 µm in 10 min once warm; tolerance 75 µm | Source: 10 µm preferred | Resolved: §12.3 now sets the budget against the measured 75 µm. |
-| 10 | Existing box | DN-15: 81 LEDs at 25 mm pitch, from a research brief | Nine strips, about 9 mm gap | Resolved by Allen (§3): nine 12 V strips of nine, about 25 mm in Y and 10 mm in X, gap about 9 mm. DN-15 should be corrected. BL-02 measures. |
-| 11 | LED supply | DN-15: the LED supply sits behind the relay, with a hardware thermal cutoff in series | From the 5 V buck that feeds the Pi, bypassing the relay (H5) | Open for Allen. DN-19 proposes a switch on the LED 5 V that is off by default, driven by the hat with a watchdog. Whether the relay also gates it, and the hardware cutoff (DN-16 §9.5), are his decisions. |
+| 10 | Existing box | DN-15: 81 LEDs at 25 mm pitch, from a research brief | Nine strips, about 9 mm gap | Resolved by Allen (§3): nine 12 V strips of nine, about 25 mm in Y and 10 mm in X, gap about 9 mm. DN-15 now records the two pitches. BL-02 measures. |
+| 11 | LED supply | DN-15 places the light behind the relay | H11 supersedes H5. SKR NeoPixel power with VBUS open | Verify the selected 5 V source in TP-08. Independent thermal cutoff still open. |
 | 12 | LED data path | DN-15 L1: Pi SPI or the SKR NeoPixel header | Not covered by the source | Proposed in DN-19: a hat with a microcontroller, on I²C or SPI. |
 | 13 | Panel serial | [DN-MFDIG-17](DN-MFDIG-17.md) §4.3: the TFT wired to the Pi's header | — | DN-19 routes the TFT through a connector on the hat. The wiring is the same. |
 
-If this design is adopted, DN-15 and DN-16 §9 change as above. DN-15 stays the place where the light is chosen.
+DN-16 §9 distinguishes the proposed wiring from HW1. DN-15 stays the place where the light is chosen.
 
 ## 15. Open questions
 
@@ -664,7 +659,7 @@ If this design is adopted, DN-15 and DN-16 §9 change as above. DN-15 stays the 
 | 9 | Optics: magnification, depth of field, drift | Answered from the record (§12.1). TP-MFDIG-06 measures again. |
 | 10 | Hose: length and rolling-loop routing for 180 mm of travel; drag on Y | Open. Check at both ends of travel (§7.5). |
 | 11 | Light at the frame-area corners with the 4 × 7 array | Open. First HW1.5 flat-field check (§13.4). |
-| 12 | LED supply through the relay, and a hardware thermal cutoff | Open for Allen (§14 row 11). |
+| 12 | Regulator capacity and independent thermal cutoff | Relay placement settled (H11). Test the onboard source in TP-08. Allen decides on the cutoff. |
 
 Answered since the first draft: the hardware revision (H1), the sensor behind the 40 °C baseline (TH0, taped to the LEDs), the new sensor location (H9), the glass (H7) and the Y travel (H8).
 
@@ -688,3 +683,4 @@ This note consolidates a conversation. It is not a CFD or FEA model and not a ve
 
 - 2026-12-14: first draft, consolidated from the handoff by document control.
 - 2026-12-16: architect's revision from Allen's answers to the review of 2026-12-15 and 2026-12-16. Added: §2.1 decisions H1–H10, §2.2 room temperature, §4.3 the 5 V buck, §7.5 blower in the base and the hose, §10.5 the glass, the pre-teardown and HW1.5 checks in §13. Replaced: §3's description of the HW1 box and its power comparison; §12.1 with measured optics; §12.3's drift budget, now against the measured 75 µm tolerance. §14 now gives a disposition for each difference, and §15 is updated. The room statistics come from Allen's basement sensor export (17,750 readings, 2024-11-27 to 2026-12-16), summarized by the architect; the export is not kept in the repository.
+- 2026-12-16. Allen clarified the intact HW1 build and isolated VBUS. H11 supersedes H5 for HW1.5 LED and blower wiring. Updated the supply estimates and checks in §§4.3, 13 and 14.

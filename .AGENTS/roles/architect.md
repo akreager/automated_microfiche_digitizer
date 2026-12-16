@@ -1,6 +1,6 @@
 # Role brief: architect
 
-**As of:** 2026-12-11. `main` at `bd6d32a`; unmerged work on `claude/camera-memory`, `claude/lost-reply` and `claude/job-supervisor` (tip `f512d2a`).
+**As of:** 2026-12-16. The job runner, supervisor, camera memory, lost-reply recovery and panel draft have merged to main. Check the register and working tree for later revisions.
 
 ## Project
 
@@ -50,23 +50,19 @@ From DN-MFDIG-16 §2 (2026-12-05) and later:
 - **Command socket:** qualified for bench use (TL-MFDIG-04). Lost-reply recovery and light-off that cannot block are built and bench-checked (R6).
 - **Camera memory:** CS-15 passed in TL-04 R6. HW1 runs 384 MiB CMA and two buffers.
 - **Supervisor:** built offline (TP-05 Phase A, partly). TL-05 R1 held 40 °C ±0.3 °C at P128, but the 5015 blower needed 170–178 of 255. R2 and R3 wait for the HW1.5 rebuild with a 9733 blower.
-- **HW1.5 rebuild** (Trello cards "HW1.5: Hardware Change" and "HW1: Rebuild and flash Marlin firmware"):
-  - 9733 4-wire blower;
-  - RGBW strips on aluminium, and a wider LED gap;
-  - Z endstops;
-  - Y plate out of PLA;
-  - Marlin 2.1.2.10, merged from `Stable`.
+- **As built, confirmed by Allen on 2026-12-16.** The machine is fully HW1. Checked HW1.5 items represent CAD work only. Allen disconnected VBUS in the Pi–SKR USB cable during the initial build. Retain the [modified cable](../../hardware/README.md#hw1-controller-power-and-usb) and verify replacements under TP-04 CS-03.
+- **HW1.5 design, 2026-12-16.** The relay switches the SKR and the proposed 28-pixel RGBW array through the SKR NeoPixel power pins. The Pi buck and 12 V 9733 blower are ahead of the relay, after the master switch. The Pi drives PWM and reads tach. Verify the regulator, LED power removal and continued cooling under TP-08. Data source, plate sensor interface and independent watchdog implementation remain open (DN-15 L1, DN-18 H11, DN-19 A7).
+- **Rebuild targets.** Wider LED gap, aluminium carrier, Z endstops, replacement Y plate and Marlin 2.1.2.10. Check the actual firmware before qualification.
+- **Job runner.** TP-05 Phase A remains open on JO-08(a), the expected failure at shipped gains (TL-05 finding 11).
 - **Optics:** the zoom lens shows lateral chromatic aberration and soft corners. TP-MFDIG-06 (optical stack calibration) is drafted.
 
 ## Open work, roughly in order
 
-1. **`handoff-supervisor.md`:**
-   - **Part 1, coding:** the R1 follow-ups and the supervisor test fixes.
-   - **Part 2, bench, after HW1.5:** blower re-measure, R2 and R3, gain tuning.
-2. **`handoff-job-runner.md`, coding:** the test clean-up from the 2026-12-11 audit, then the job runner and TP-05 Phase A offline.
-3. **TP-05 Phase B** on HW1.5: the vertical slice, the map check, Q9. Its procedure is still an outline.
-4. **TP-06 runs** for the optics: baseline, green gel, aperture disc.
-5. **Backlight A/B** (DN-MFDIG-15), and the server design note (registration, segmentation).
+1. **Before teardown**, preserve DN-18 §13.3 on intact HW1. Measure case-light current at P128 and P255, pitch and gap, five raw flat fields and the TP-06 optical baseline.
+2. **HW1.5 design and coding.** Resolve the LED data path, control-loss protection and sensor interface. Align the supervisor handoff with Pi PWM and tach before using it on the bench.
+3. **After rebuild**, qualify the power and cooling paths under TP-08. Remeasure the blower, tune gains and run TL-05 R2 and R3. Recheck all Phase A cases on one commit.
+4. **TP-05 Phase B.** Finish the procedure before the vertical slice, map check and Q9.
+5. **Optics and server.** TP-06 green gel and aperture disc, backlight A/B (DN-15) and the server design note (registration, segmentation).
 6. **Open decisions for Allen:**
    - the 60 °C ceiling;
    - a hardware thermal cutoff;

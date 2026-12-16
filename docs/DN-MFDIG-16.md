@@ -12,7 +12,7 @@ This note defines what passes between the processing server and a capture node f
 - how the node runs it;
 - what the node stages, and in what layout;
 - how the dataset moves to the server and is acknowledged;
-- how the node supervises the light, the light-bed blower and the controller power while the relay is on.
+- how the node supervises the light, the light-bed blower and controller power, including the proposed HW1.5 cooldown after relay opening.
 
 AGENTS.md requires agents to preserve "the job and dataset contracts". Until this note, neither was written down. The capture-node command socket (`capture-node/agent/server/README.md`) stays the bench and service interface. It is not the production interface for a scan (operator, 2026-12-05).
 
@@ -275,26 +275,30 @@ On the workstation today the data root can sit beside the repository, for exampl
 
 The supervisor runs whenever the relay is on, whether or not a job runs and whether or not a client is connected. It is the only code that switches the light and the blower. `io.backlight` and `io.output name=led_fan` become requests to it.
 
+**HW1.5 design, 2026-12-16.** Allen placed the SKR and LED supply downstream of the relay. The Pi and 9733 blower remain powered upstream while the master switch is on. Extend supervision through cooldown after the relay opens. The [HW1 cable](../hardware/README.md#hw1-controller-power-and-usb) keeps USB VBUS disconnected. The changes below are pending implementation and [qualification](TP-MFDIG-08.md).
+
 ### 9.2 Temperature input
 
 - Source on HW1: the TH0 thermistor taped to the LEDs, read by Marlin as the chamber sensor and auto-reported with `M155 S<n>` as `C:<temp> /0.00 @:0` (TL-MFDIG-04 R2). It reads the light bed, not the fiche.
 - Interval: `M155 S2` (placeholder). R2 ran `S30` with no effect on motion.
 - Parsing stays in the Marlin dialect, which gains a temperature line kind. A line arriving during a command must not be taken as that command's reply.
+- On HW1.5 a proposed digital plate sensor on the Pi side supplies TH0 even with the relay open. Monitor freshness independently of Marlin and test the report interval on the chosen interface ([DN-MFDIG-19](DN-MFDIG-19.md)).
 - HW2 has no equivalent yet under grblHAL (Q4).
 
 ### 9.3 Blower control: TH0 setpoint
 
 While the light is on, the node holds TH0 at `setpoint_c` (placeholder 40.0 °C) by setting the blower. More blower cools, so the control is inverted: the level rises when TH0 is above the setpoint.
 
-- **Controller:** proportional plus integral on the TH0 error, evaluated at each report (`M155 S2`). Gains `kp` (placeholder 30 levels per °C) and `ti_s` (placeholder 180 s). The integral stops accumulating while the output is at a limit (anti-windup), and starts from `min_level` when the light comes on.
+- **Controller:** proportional plus integral on the TH0 error, evaluated at each report (`M155 S2` on HW1). Gains `kp` (placeholder 30 levels per °C) and `ti_s` (placeholder 180 s). The integral stops accumulating while the output is at a limit (anti-windup), and starts from `min_level` when the light comes on.
 - **Limits while the light is on:** never below `min_level` (the minimum running level, plus a `kick_level` for `kick_ms` when starting from off; Q3) and never above 255. The blower is never off while the light is on. A fan that idles at PWM 0, such as a 4-wire fan, may set `min_level` 0 and `kick_ms` 0: level 0 then means idle, not stopped (2026-12-11).
 - **High override:** at or above `setpoint_c + override_c` (placeholder 3 °C) the level is 255 regardless of the controller. The §9.5 cutoffs are unchanged.
-- **Light off:** the controller stops. The blower runs at 255 until TH0 is below `cool_off_c` (placeholder 30 °C), then stops (Q2).
-- **Sends:** `M106 P0 S<level>` only when the level changes by at least `deadband_levels` (placeholder 8) or reaches a limit, and at most once every 2 s.
+- **Light off:** the controller stops. The blower runs at 255 until TH0 is below `cool_off_c` (placeholder 30 °C), then returns to off or the verified idle level (Q2).
+- **HW1 sends:** `M106 P0 S<level>` only when the level changes by at least `deadband_levels` (placeholder 8) or reaches a limit, and at most once every 2 s.
+- **HW1.5 proposal.** The Pi sets PWM and reads tach directly through a suitable interface. Measure minimum speed, start behaviour and RPM per duty setting on the actual 9733. Require proven rotation before enabling light. Loss of rotation must inhibit light and latch a fault.
 - **The setpoint must be reachable:** above the TH0 that full blower reaches at the working light level (37.7 °C at P128 in TL-MFDIG-03 R2), or the blower saturates at 255 and the box drifts as before. The node reports `saturated` in its `thermal` event when the output has been at 255 for more than `ti_s`.
 - **Telemetry:** each `thermal` event carries TH0, setpoint, error, level, and whether the output is at a limit.
 
-Allen chose setpoint control on 2026-12-07 instead of the curve proposed here earlier (§16). All values are placeholders until the bench check in TL-MFDIG-05 R1.
+Allen chose setpoint control on 2026-12-07 instead of the curve proposed here earlier (§16). TL-MFDIG-05 R1 records HW1 results. Remeasure the blower and tune for HW1.5.
 
 ### 9.4 Light rules
 
@@ -309,17 +313,23 @@ Light-off cannot wait. A light-off the node decides on, or a client asks for, do
 
 After a light-on, the first exposure waits `light_warmup_ms` (placeholder; LED output after switch-on is unmeasured).
 
+On HW1.5 the SKR NeoPixel connector supplies LED power. The data source stays open (DN-15 L1). Require a dark start, a bounded light-off independent of motion and no power through data when the relay opens. The relay is the fallback if the normal light-off command fails.
+
 ### 9.5 Cutoffs
 
 | Condition | Action |
 |---|---|
 | Server link lost | Light off at once. Motion stops (existing watchdog). The blower follows the §9.3 light-off rule: 255 until TH0 is below `cool_off_c`, then off. A running job pauses. |
-| No TH0 reading for three intervals | Light off, blower 255, query with `M105`. If no reading arrives within 10 s more, drop the relay. Latch `THERMAL_SENSOR`. |
-| Serial link lost with the relay on | Drop the relay: the node can no longer switch the light. Latch `DISCONNECTED`. |
-| Runaway (operator rule): blower commanded 255, TH0 ≥ 55 °C, and TH0 at least 0.2 °C above its value 30 s earlier | Drop the relay, which removes power from the light, blower and motors. Latch `THERMAL_RUNAWAY`. The job fails. |
+| No TH0 reading for three intervals | Light off, blower 255, query the sensor source (`M105` on HW1). If no reading arrives within 10 s more, drop the relay. Latch `THERMAL_SENSOR`. |
+| Serial link lost with the relay on | Drop the relay even if LED data comes from the Pi side. Latch `DISCONNECTED`. |
+| Runaway (operator rule): blower commanded 255, TH0 ≥ 55 °C, and TH0 at least 0.2 °C above its value 30 s earlier | Drop the relay to remove power from light and motors. Only HW1 also loses blower power. Latch `THERMAL_RUNAWAY`. The job fails. |
 | TH0 ≥ 60 °C regardless of trend (proposal) | Same as runaway. |
 
-After a relay drop the node can no longer read TH0, because the SKR reads it. The last reading stays in the latched fault and in `telemetry.jsonl`. Recovery is the operator's: an explicit `relay.on`, then homing. The node never restores power by itself.
+**HW1.** Opening the relay stops the SKR's TH0 reports and the blower. Keep the last reading in the latched fault and in `telemetry.jsonl`.
+
+**HW1.5 proposal.** Keep reporting the plate temperature and blower RPM after any relay drop while the Pi is running. Command full cooling until a fresh reading is below `cool_off_c`. With missing or stale readings keep requesting full cooling and keep the fault latched. Verify the blower's independent fallback if the Pi stops. A live 12 V feed alone does not prove airflow.
+
+**Both revisions.** Recovery is the operator's. Require an explicit `relay.on`, then homing. The node never restores power by itself.
 
 Two proposals beyond the operator's rule, for the operator to accept or reject:
 
@@ -476,3 +486,4 @@ TL-MFDIG-03 R2 ran the exposure trial, the five-point focus and a 3 × 3 raw mos
   - §6.4: the tolerance is the config value `job.focus_tolerance_mm`, and `plane` falls back to `per_tile` like `map`.
   - §11: the stepper idle timeout to restore is the config value `controller.stepper_timeout_s`.
 - §6.4 and §10, 2026-12-12, from the architect's review of the job-runner build: `job.resume` from a capturing pause runs the warm-up rule again if TH0 is outside `settle_band_c` of the setpoint, and makes the focus plan again if that warm-up times out, since tiles taken off temperature would miss the plan. This adds to the 2026-12-11 line above, under which resume waited only `light_warmup_ms`. Each warm-up in `dataset.json` records its trigger, `start` or `resume`.
+- §9.1–9.5, 2026-12-16. Recorded Allen's HW1.5 power split and Pi blower signals. The post-cutoff monitoring and fault responses are proposed for HW1.5. HW1 behaviour and prior test results stand.
