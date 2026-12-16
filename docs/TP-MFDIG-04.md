@@ -5,6 +5,8 @@ Revised 2026-12-06: CS-15 memory soak added (architect).
 
 Revised 2026-12-06: CS-15 criterion changed from free CMA to allocation failures and session reopens (architect, after R4).
 
+Revised 2026-12-16 for future runs. Allen confirmed the original cable modification. The new CS-03 measurements do not change the scope or results of prior TL-04 runs.
+
 **Paired log:** [TL-MFDIG-04](TL-MFDIG-04.md)  
 **Design:** [Command socket](../capture-node/agent/server/README.md), [motion interface](../capture-node/agent/motion/README.md), [camera](../capture-node/agent/camera/README.md)
 
@@ -16,11 +18,13 @@ Qualify the `serve` mode of the capture-node image on HW1. It covers relay seque
 
 Use HW1 as recorded in [TL-MFDIG-03](TL-MFDIG-03.md). Clear the stage. Before the first motion, establish the Z direction and lens-to-fiche clearance by hand. Narrow `limits.z` in `node.yaml` to a window the lens cannot crash through. Keep the 12 V supply's own switch within reach. Run `serve` with `LOG_LEVEL=DEBUG` so every controller line is logged, and keep the log with the run.
 
+**USB prerequisite.** Identify the [modified HW1 cable](../hardware/README.md#hw1-controller-power-and-usb). With both ends unplugged, verify that VBUS is open end to end and the data pair and ground have continuity. Record the cable ID and result. Stop on a failed check. Reconnect with power off. Keep the Pi powered and USB connected throughout CS-03.
+
 | ID | Procedure | Pass criterion and evidence |
 |---|---|---|
 | CS-01 | Build `mfdig-capture:node` for arm64 and load it on the Pi. Record the image size against `mfdig-capture:hw1`, the package versions of `python3-picamera2` and `libcamera`, and the host OS release and kernel. | Image loads, and `python3 -m agent --help` runs. Versions recorded. |
 | CS-02 | One-shot regression with the new image: `run-hw1.sh gcode M115` and `run-hw1.sh capture`. Set `CAPTURE_IMAGE=mfdig-capture:node`. | Same identity reply as TL-MFDIG-03, and a 4056 × 3040 PNG |
-| CS-03 | Start `run-node.sh`. Check that the controller stays unpowered. Run `relay.on`, then time USB enumeration against `relay.boot_delay_s`. Run `relay.off`, then stop the container while the relay is on. | Relay off at start. Controller connects after `relay.on`. Power drops on `relay.off` and on container stop. |
+| CS-03 | Start `run-node.sh` with the relay off. Record the SKR 12 V input, onboard 5 V rail and USB presence. Run `relay.on`, time enumeration against `relay.boot_delay_s`, then run `relay.off`. Repeat with an explicit `relay.on` followed by an operator container stop with a client connected. Measure both rails and USB presence after each transition. | At startup and after each cutoff both rails decay to 0 V within meter uncertainty and the SKR is absent from USB. On each power-up the SKR enumerates and connects. Log voltages, meter uncertainty, discharge times and USB events. Stop before motion if either rail stays powered. |
 | CS-04 | With the relay off, run `motion.home`, `motion.jog` and `focus.step`. After `relay.on` and before homing, run `motion.jog` and `focus.step`. | `RELAY_OFF` and `NOT_HOMED` errors, and no motion line in the DEBUG log |
 | CS-05 | `motion.home`, then jog Z +1 mm and −1 mm, then request a move outside `limits`. Measure displacement independently if an indicator is available. | Direction correct. Out-of-limit move refused with `OUT_OF_LIMITS` and nothing sent. Measured displacement recorded. |
 | CS-06 | `io.backlight on` and `off`. On images with level support, also `io.backlight level=N` for one value from 1 to 254, then `level=0`. | Light follows. The reply echoes the configured lines, and Marlin's `echo:Case light:` reply shows the level sent, then `OFF`. |

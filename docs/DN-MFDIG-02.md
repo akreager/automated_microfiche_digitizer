@@ -6,6 +6,8 @@
 
 The assembled Hardware 1 uses the Raspberry Pi 3B+, BIGTREETECH SKR Mini E3 V2.0 and HQ camera (IMX477). The camera connects directly to the Pi over CSI, and the controller connects over USB. The SKR Pico belongs to Hardware 2. [Camera compatibility report](CR-MFDIG-01.md) · [Capture-node bring-up](../capture-node/README.md)
 
+**As-built clarification, 2026-12-16.** Allen confirmed that he disconnected VBUS in the Pi–SKR cable during the original build. The USB data pair and ground remain connected. The [HW1 wiring record](../hardware/README.md#hw1-controller-power-and-usb) describes the relay and cable replacement check. The December 3 observations below are unchanged.
+
 ## First image
 
 The headless image has two independent commands. An operator at the Pi or over SSH can send one G-code command and read its reply, or take one still at the current stage position. Stitching and the operator dashboard belong on the Dell processing server.

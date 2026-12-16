@@ -10,7 +10,9 @@ They were retired on 2026-12-11, with their launcher `run-hw1.sh`: `gcode` sent 
 
 ### Prepare the Pi
 
-Use Raspberry Pi Imager to write **Raspberry Pi OS Lite (64-bit, Trixie)** to the new card for the 3B+. Set a hostname, user, and SSH access in Imager if you plan to run the test remotely. With the Pi powered down, fit the HQ camera ribbon. Connect the SKR Mini E3 V2.0 over USB. Install Docker Engine on the Pi using the Debian arm64 instructions. [Raspberry Pi OS images](https://www.raspberrypi.com/software/operating-systems/) · [Docker Engine installation](https://docs.docker.com/engine/install/debian/)
+Use Raspberry Pi Imager to write **Raspberry Pi OS Lite (64-bit, Trixie)** to the new card for the 3B+. Set a hostname, user, and SSH access in Imager if you plan to run the test remotely. With the Pi powered down, fit the HQ camera ribbon. Connect the SKR Mini E3 V2.0 with the [modified HW1 USB cable](../hardware/README.md#hw1-controller-power-and-usb). Install Docker Engine on the Pi using the Debian arm64 instructions. [Raspberry Pi OS images](https://www.raspberrypi.com/software/operating-systems/) · [Docker Engine installation](https://docs.docker.com/engine/install/debian/)
+
+**Cable check, 2026-12-16.** Allen disconnected USB +5 V (VBUS) during the initial build. A standard cable can power the SKR from the Pi even with the relay off. Keep data and ground connected. After cable replacement, verify VBUS isolation and repeat [CS-03](../docs/TP-MFDIG-04.md) before motion.
 
 Before checking USB serial, run this command on the HW1 Pi host to turn on the motion controller. It drives BCM GPIO22 low to activate the mainboard power relay.
 

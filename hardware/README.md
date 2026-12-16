@@ -21,6 +21,14 @@ Covers digitizer motion system configuration, camera mount, fiche holder, and ba
 | Firmware | Marlin as built, forward selection open | grblHAL, pending qualification |
 | Motion power | Select Mini 12 V DC brick. Run `sudo pinctrl set 22 op dl` on the Pi to turn on the mainboard via its active-low relay on BCM GPIO22. | 45 W USB-PD candidate, 20 V preferred / 15 V alternative; pending qualification |
 
+## HW1 controller power and USB
+
+Allen confirmed on 2026-12-16 that the physical machine is still HW1. Checked HW1.5 items refer to the 3D design only.
+
+During the original build Allen disconnected **VBUS (USB +5 V)** in the cable between the Pi and the SKR Mini E3 V2.0. USB data and ground remain connected. The Pi stays powered when the GPIO22 relay opens the SKR's 12 V feed. An ordinary USB cable could feed the SKR from the Pi and defeat this cutoff.
+
+Label and retain this cable. Check any replacement for an open VBUS conductor with both ends unplugged. Repeat [CS-03](../docs/TP-MFDIG-04.md) after changing the cable or controller power wiring.
+
 See [firmware selection](../docs/DN-MFDIG-11.md), [compatibility report](../docs/CR-MFDIG-02.md), and [firmware management](firmware/README.md).
 
 ## HW2 power
