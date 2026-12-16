@@ -1,14 +1,18 @@
-# DN-MFDIG-18 — Light box redesign: LED power, forced-air cooling, diffuser stability and optical geometry
+# DN-MFDIG-18 — HW1.5 light box: LED power, forced-air cooling, diffuser stability and optical geometry
 
-**Status:** Draft, 2026-12-14. A preliminary engineering design, consolidated from the operator's light-box handoff (§17). Nothing is built, measured or qualified. §2 marks which inputs the operator specified. Every other number is an estimate or an assumption.
+**Status:** Draft, revised 2026-12-16 after the architect's review. The design is for HW1.5. Nothing is built, measured or qualified. §2 records the operator's specifications and his decisions of 2026-12-15 and 2026-12-16. Every other number is an estimate or an assumption.
 
-**Author:** Claude (document control), at Allen's request, from the handoff dated 2026-12-14. Not yet reviewed by the architect. §14 lists where this note differs from earlier notes. Document control has not resolved those differences.
+**Author:** Claude (document control), at Allen's request, from the handoff dated 2026-12-14. Revised by the architect on 2026-12-16 from Allen's answers to the review (§17). §14 gives the disposition of each difference from earlier notes.
+
+**The source could not see this repository.** It was written in a conversation without the record. The architect has replaced its optical estimates with measured values (§12), corrected its description of the HW1 box (§3) and added what HW1.5 changes (§2, §5, §8).
 
 ## 1. Purpose and scope
 
 Redesign the illumination module of the digitizer's light box to give even light at full intended LED brightness, with little drift of the fiche focal plane and little blower noise.
 
-The handoff does not name a hardware revision. It describes the existing box as the starting point (§3). The HW1.5 rebuild listed in the architect brief (`.AGENTS/roles/architect.md`) has a 9733 blower, RGBW strips on aluminium and a wider LED gap, which match this design. No registered document says so yet.
+This is the HW1.5 light box (Allen, 2026-12-16). The HW1.5 rebuild in the architect brief (`.AGENTS/roles/architect.md`) has a 9733 blower, RGBW strips on aluminium and a wider LED gap. This note is that design. The LEDs, the blower and the temperature sensors connect to the node through the HW1.5 hat in [DN-MFDIG-19](DN-MFDIG-19.md).
+
+**The worst case sets the cooling.** Green and white at full on all 28 pixels is the heat case the cooling is sized for (Allen, 2026-12-15). It is not the planned operating point. DN-MFDIG-15 still chooses the light: the colour, a moving patch or the full array.
 
 The 3 mm white acrylic diffuser is also the surface the fiche rests on. Its top face is open to room air. Thermal expansion of the housing, bowing of the acrylic and air pressure on it can each change the object-to-lens distance at the magnification used.
 
@@ -16,7 +20,7 @@ The scan process warms the box and then autofocuses. So the requirement is repea
 
 This note covers the LED budget (§4), the mechanical layout (§5), heatsink and airflow (§6), hose and pressure (§7), the blower (§8), cavity metering (§9), the acrylic (§10), lining and illumination geometry (§11), focus tolerance (§12) and the prototype test plan (§13).
 
-Out of scope: the LED data path and control ([DN-MFDIG-15](DN-MFDIG-15.md) L1), changes to the node supervisor, and the processing server. See §14 for how this design meets the supervisor.
+Out of scope: the LED data path, the sensors' wiring and the LED power switch, which are in [DN-MFDIG-19](DN-MFDIG-19.md); the choice of light ([DN-MFDIG-15](DN-MFDIG-15.md)); changes to the node supervisor; and the processing server. See §14 for how this design meets the supervisor.
 
 ## 2. Design direction
 
@@ -42,18 +46,56 @@ The "Basis" column is the source's own label. The source does not date these cho
 | Initial system pressure | About 33 Pa at 4 CFM with the 1.5 in hose and 75/25 split | Preliminary model |
 | LED thermal budget | 4 W allowance; nominal package heat about 2.8 W at 5 V | Conditional on the actual LED current |
 | Diffuser temperature | Within 2–5 °C of room, preferably; stability first | Provisional target |
-| Post-autofocus Z drift | 10 µm or less, preferably, subject to measured optical tolerance | Provisional target |
+| Post-autofocus Z drift | Within the measured focus tolerance, 75 µm; see §12.3 | Provisional target, revised 2026-12-16 |
+
+### 2.1 Operator decisions and answers, 2026-12-15 and 2026-12-16
+
+| # | Decision or answer |
+|---|---|
+| H1 | The note is for HW1.5. |
+| H2 | Green and white at full on all 28 pixels is the heat design case, not the operating point. |
+| H3 | The 28-LED layout came from modelling the strips' 120° cones in CAD so that they cover the underside of the diffuser. The aluminium LED plate can be swapped for a larger one if the finer-pitch patch design needs it. The 16.5 mm pitch strip is much cheaper. |
+| H4 | The setpoint control of [DN-MFDIG-16](DN-MFDIG-16.md) §9.3 stands, once a test shows that cavity pressure doesn't bulge the diffuser (§13.4, test A). |
+| H5 | The SK6812 strip is driven from the HW1.5 hat ([DN-MFDIG-19](DN-MFDIG-19.md)) and powered from the 5 V, 5 A buck that feeds the Pi. The blower runs on 12 V, with PWM and tach wired to the hat. Neither goes through the SKR board. |
+| H6 | The blower moves off the Y plate into a new printed base inside the frame. The hose joins the light box about where the 5015's duct is today. |
+| H7 | A glass sheet, about 2 mm thick, stays on top to hold the fiche down. |
+| H8 | The Y plate travels about 180 mm. |
+| H9 | Temperature: at least one digital sensor on the LED plate, and possibly a second in the airflow just after the blower. |
+| H10 | The machine will most likely live in the basement. Allen's sensor there read 15.0–27.9 °C over two years (§2.2). |
+
+Power: the original printer's 12 V, 7 A supply feeds a master switch, then the 5 V buck and the relay. Only the Pi is on the buck today.
+
+### 2.2 Room temperature
+
+Allen's basement sensor, hourly to 15-minute readings from 2024-11-27 to 2026-12-16, 17,750 readings, converted from °F:
+
+| Statistic | Value |
+|---|---|
+| Range | 15.0–27.9 °C |
+| 5th, 50th, 95th percentile | 17.3, 20.3, 26.5 °C |
+| Coldest month (February) | mean 17.5 °C, minimum 15.0 °C |
+| Warmest month (July) | mean 26.1 °C, maximum 27.9 °C |
+| Daily swing | median 1.5 °C, 95th percentile 2.7 °C, maximum 4.3 °C |
+| Rate of change | 99th percentile 0.9 °C per hour, maximum 1.8 °C per hour |
+
+Design for a 28 °C room. That is 6.5 °C warmer than TL-MFDIG-05 R1's 21.5 °C. On HW1's 5015, the fitted thermal model saturates the blower at P128 above about 24 °C room for a 38 °C setpoint, and above about 26 °C for 40 °C. The HW1.5 setpoint must sit above the TH0 that full blower reaches in a 28 °C room at the working light level. Measure that on HW1.5 (§13.4).
+
+Over a 25-minute job the room moves at most about 0.75 °C (99th percentile rate). The housing and the diffuser follow the room. The setpoint holds only the LED plate.
 
 ## 3. Existing hardware and baseline, as reported
 
-- Nine LED strips are mounted directly to the bottom of a printed housing. No dedicated heatsink was reported.
-- The gap between the LEDs and the diffuser is about 9 mm.
+- **The LEDs** (Allen, 2026-12-15, with build photographs): nine 12 V strips marked `5730-60D`, nine LEDs each, 81 in all. Pitch about 25 mm in Y and about 10 mm in X. The strips are stuck directly to the bottom of a printed housing, with no heatsink. The light is the Marlin case light, switched and PWM-dimmed with `M355` ([DN-MFDIG-15](DN-MFDIG-15.md)). It is not SK6812.
+- **The marking** `60D` usually means 60 LEDs per metre, about 16.7 mm apart. Check the Y pitch with a rule, and record it under BL-02.
+- **The gap** from the LED faces to the diffuser's inner face is about 9 mm.
+- **The blower,** a 5015, is mounted on the Y plate beside the box.
+- **A loose glass sheet** lies on the diffuser and holds the fiche down.
+- A fiche photographed on the lit box shows bright and dark bands along the strips. This is the uniformity problem DN-MFDIG-15 describes.
 - A 5015 radial blower needs about 70 % duty cycle to hold 40 °C with the LEDs at half brightness. A 70 % PWM duty cycle does not establish fan RPM, CFM or static pressure.
 - The handoff assumed the 40 °C was the diffuser or light-box temperature and asked for the sensor location to be confirmed. The record answers this: TH0 is taped to the LEDs and reads the light bed, not the diffuser or fiche ([DN-MFDIG-16](DN-MFDIG-16.md) §9.2, [TL-MFDIG-04](TL-MFDIG-04.md) R1). [TL-MFDIG-05](TL-MFDIG-05.md) R1 held TH0 at 40 °C with the blower at 170–178 of 255, about 67–70 %.
 - The current process warms the box before autofocus. The handoff describes this as warming the acrylic to a steady temperature. [DN-MFDIG-16](DN-MFDIG-16.md) §6.4 ends the warm-up when TH0 holds its setpoint.
 - The current diffuser perimeter support and lateral clearance are kept.
 
-If the old and new strips have the same length, LEDs per strip, channel configuration and current per active channel, the ratio of LED-channel drive power is `(4 × 100 %)/(9 × 50 %) = 0.889`. That is about 11 % lower in the new design. The comparison leaves out the drop in quiescent IC current, and it is invalid if the strips differ. The larger gain is expected from the new heat-extraction path.
+**The old heat load is unmeasured, and probably larger than the new one.** The source compared strip counts, `(4 × 100 %)/(9 × 50 %) = 0.889`. That comparison doesn't hold: the old strips are a different 12 V part with nine LEDs each. Strips of 5730 LEDs at 60 per metre are commonly sold at about 0.1–0.3 W per LED at full drive. That would put the old box at roughly 8–24 W at full and 4–12 W at P128, against 3.5 W for the new worst case (§4). This is a range from typical listings, not a measurement. **Before the teardown, measure the 12 V current into the case light at P128 and at P255.** That anchors the heat the 5015 was rejecting at 70 % duty, and so the margin the new design has.
 
 ## 4. LED electrical and thermal budget
 
@@ -106,6 +148,26 @@ With 15–25 % of the package's electrical input escaping as radiant power, dire
 
 The datasheets give no guaranteed channel-current tolerance, no absolute radiant flux, no junction temperature limit and no junction-to-board or junction-to-case thermal resistance.
 
+### 4.3 The 5 V buck (H5)
+
+The strip shares the 5 V, 5 A buck with the Pi. Estimates, to be measured:
+
+| Load | Current at 5 V |
+|---|---:|
+| Pi 3B+ with the camera, typical while capturing | about 1.2–1.5 A |
+| Pi 3B+, peak | up to about 2.5 A |
+| 28 pixels, green and white full (the design case) | about 0.70 A |
+| 28 pixels, every channel full (a bad command) | about 1.7 A |
+| HW1.5 hat, Pico and sensors ([DN-MFDIG-19](DN-MFDIG-19.md)) | about 0.05 A |
+
+The typical total is about 2–2.5 A. The worst case, every channel lit at the Pi's peak, is about 4.2 A, inside 5 A but with little margin. So:
+
+- the hat's firmware refuses patterns over a set budget, as DN-MFDIG-15 asks (DN-MFDIG-19);
+- a bulk capacitor of about 1000 µF sits at the strip's power input;
+- the bench check reads `vcgencmd get_throttled` as `0x0` after a capture during which the LEDs switch (§13.4).
+
+The 12 V supply is the printer's 12 V, 7 A brick (84 W). With the 12 V case light gone, its loads are the motion controller and steppers, the 9733 and the buck.
+
 ## 5. Mechanical layout
 
 ### 5.1 Plan and cross section
@@ -145,6 +207,8 @@ The original working envelope was 102 × 27 mm in cross section and at least 150
 
 | Stack element | Thickness |
 |---|---:|
+| Glass hold-down (H7), above the fiche | about 2.0 mm |
+| Fiche | about 0.2 mm |
 | Acrylic | 3.0 mm |
 | LED face to diffuser underside | 14.0 mm |
 | LED package | 1.6 mm |
@@ -152,9 +216,9 @@ The original working envelope was 102 × 27 mm in cross section and at least 150
 | 5052 carrier | 2.0 mm |
 | Sink interface (assumed) | 0.2 mm |
 | Heatsink | 10.0 mm |
-| **Total, before housing floor and fin-tip clearance** | **31.1 mm** |
+| **Total from the acrylic down, before housing floor and fin-tip clearance** | **31.1 mm** |
 
-Without the diffuser the stack is about 28.1 mm, still over the 27 mm envelope. A hard 27 mm limit cannot hold with a 14 mm optical gap and a 10 mm sink unless the geometry changes or parts are recessed. Confirm the overall height, ledge position, floor thickness and room for the round-to-rectangular inlet transition. The 1.5 in hose is 38.1 mm ID and about 47.6 mm OD.
+The glass and fiche sit above the acrylic and add about 2.2 mm on top. They don't change the box's internal height, but they set the height of the focal plane (§10.5). Without the diffuser the stack is about 28.1 mm, still over the 27 mm envelope. A hard 27 mm limit cannot hold with a 14 mm optical gap and a 10 mm sink unless the geometry changes or parts are recessed. Confirm the overall height, ledge position, floor thickness and room for the round-to-rectangular inlet transition. The 1.5 in hose is 38.1 mm ID and about 47.6 mm OD.
 
 ## 6. Heatsink and airflow
 
@@ -250,6 +314,15 @@ At 4 CFM with an 80/20 split the pressure is about 36 Pa. Use about 50–75 Pa a
 
 Earlier tables in the source conversation used a 1 m hose and some inconsistent rounded sink-loss values. Use the equations and tables above. Check pressure on hardware, especially if a filter is added.
 
+### 7.5 Blower in the base, hose to the moving plate (H6, H8)
+
+The blower sits still in the base. The light box rides the Y plate through about 180 mm. So the hose flexes on every Y move.
+
+- **Position.** Y is open-loop. A hose that pulls or pushes the plate through its travel adds a varying load. TL-MFDIG-03 R2 already measured lost motion in X of up to 36 µm. The HW1.5 smoke run repeats the TL-MFDIG-03 mosaic check with the hose fitted (§13.4).
+- **Loop.** The hose's centreline bend radius stays at 2.5 in or more through the full 180 mm travel. Route it as a rolling loop whose bend travels along the hose, not a loop that is bent and unbent at one place. Check it at both ends of travel before choosing the length. A rolling loop over 180 mm adds about 90 mm of hose to the 12–18 in estimate.
+- **Mounting.** Mount the blower on compliant isolators in the base, away from the column. Keep its vibration out of the frame that carries the camera.
+- **Inlet air.** The base may also hold the motion controller and the buck. Draw the blower's air from outside the base, or measure the inlet temperature after the blower (H9), so their heat isn't counted as the room's.
+
 ## 8. Blower choice and noise
 
 A variable-speed 9733 centrifugal blower is preferred for the prototype, for flexibility. A high-performance 5015 may be enough, especially if the thermal target can be met at 2–3 CFM. A size code alone does not specify fan performance.
@@ -260,7 +333,9 @@ A variable-speed 9733 centrifugal blower is preferred for the prototype, for fle
 - Fan affinity approximations at similar flow points: `q ∝ N`, pressure `∝ N²`, aerodynamic power `∝ N³`. For a speed fraction `s`, scale the full-speed curve as `P_s(q) ≈ s² P_full(q/s)` and intersect it with the system curve. PWM duty need not equal RPM fraction.
 - Start testing at 50–60 % of rated RPM on a suitable 9733, then reduce speed to find the quietest stable point. Confirm startup, minimum controllable RPM and restart behaviour. Use a tachometer and PWM control where available, compliant isolation mounts and a smooth outlet transition. Keep blower vibration away from the optical frame.
 - Measure inlet air **after the blower**. Motor losses can heat the cooling air. At 4 CFM, each watt put into the air upstream raises it by about 0.45 °C. Blower electrical power is not necessarily all heat delivered to that air.
-- Keep the blower at a stable speed through autofocus and digitization, to avoid changes in pressure, vibration and temperature gradients. Prefer slow supervisory changes between runs over aggressive fan control during imaging.
+- The source proposed keeping the blower at a fixed speed through autofocus and digitization. **Allen's decision (H4):** the setpoint control of DN-MFDIG-16 §9.3 stands, once test A shows that cavity pressure doesn't move focus. Once settled, the controller changes the level slowly: at most once every 2 s, and only by 8 levels or more (placeholders). Test A measures the focus change over the blower's whole range, so it also bounds the effect of those small changes.
+- **The blower runs on 12 V,** with PWM and tach wired to the hat (H5, [DN-MFDIG-19](DN-MFDIG-19.md)). A 4-wire fan runs at full speed when its PWM input floats. Keep that: the hat pulls PWM high, so a dead Pi or hat means full cooling.
+- **Choose the 9733 by its datasheet,** with a P–Q curve, PWM control and a tach output. The supervisor's `min_level` and kick are measured on the part bought (`handoff-supervisor.md` Part 2 step 1).
 
 ## 9. Metering the optical cavity and limiting pressure
 
@@ -373,7 +448,17 @@ For changes **after autofocus**, with the 108 mm span, 3 mm acrylic and 30 mm su
 
 Example: 0.5 °C mean acrylic change, 0.05 °C gradient change, 0.5 °C housing change and 65 µm/m·K housing CTE give 0.105 + 1.70 + 0.975 ≈ 2.78 µm. This is a sum of magnitudes. It is not a guaranteed upper bound on system drift.
 
-### 10.5 Provisional thermal objectives
+### 10.5 The glass hold-down (H7)
+
+The fiche lies between the acrylic and a loose glass sheet about 2 mm thick. The fiche's underside rests on the acrylic, so the acrylic's top face still sets the focal plane.
+
+- **The glass covers the acrylic's top face.** It slows heat loss from that face, so the acrylic runs a little warmer and its face-to-face gradient is smaller. §10.1's room-side coefficient doesn't apply as written. Take every diffuser measurement with the glass and a fiche in place.
+- **The glass adds heat capacity:** for a 108 × 150 × 2 mm soda-lime sheet, about 81 g and about 68 J/K, close to the acrylic's 85 J/K. It lengthens the warm-up's slow tail. DN-MFDIG-16's 300 s hold in band allows for parts that warm more slowly than the LED plate. Check that it is long enough with the glass on.
+- **The glass's weight,** about 50 Pa over its area, presses the fiche flat. That is more than the cavity pressure the design aims for (1–3 Pa, §9.2).
+
+### 10.6 Provisional thermal objectives
+
+These are goals, not gates. HW1's measured drift is already inside the focus tolerance (§12.3).
 
 - Diffuser mean rise of 2–5 °C or less above room.
 - Face-to-face gradient of 0.1–0.15 °C or less, if practical.
@@ -408,16 +493,23 @@ These are projected angular-intensity footprints. They are not half-irradiance d
 
 ## 12. Imaging stack and focus tolerance
 
-### 12.1 Inputs
+### 12.1 Inputs: measured on HW1
 
-Project-note estimates supplied with the handoff. None was measured in the source conversation.
+The source worked from estimates. The record has measurements, which replace them:
 
-- Sony IMX477: 4056 × 3040 pixels, 1.55 µm pitch, active area about 6.29 × 4.71 mm.
-- Fiche field of view about 7.4 × 5.3 mm. These do not match the sensor aspect ratio exactly, so they may be rounded or cropped.
-- Magnification X ≈ 6.29/7.4 = 0.85×, Y ≈ 4.71/5.3 = 0.89×. Use about 0.87× and measure with a calibrated target.
-- Object sampling about 1.8 µm per pixel (about 550 px/mm, about 14,000 dpi, object-side Nyquist about 274 lp/mm).
-- A fixed-aperture, inexpensive CS-mount microscope lens. The effective f-number and NA are not known. An object-side NA of 0.03–0.06 was suggested in the supplied notes. It is not a measured or verified specification.
-- An earlier audit reportedly estimated up to about 0.75 mm of tilt. Four-corner focus-plane calibration is relevant. Field curvature and tilt may add to edge softness. No adjustable aperture is assumed.
+| Quantity | Value | Source |
+|---|---|---|
+| Image scale | X 554.4 px/mm (1.804 µm/px), Y 542.8 px/mm (1.842 µm/px) | [TL-MFDIG-03](TL-MFDIG-03.md) R2 mosaic; [DN-MFDIG-16](DN-MFDIG-16.md) §6 |
+| Field of view | 7.32 × 5.60 mm | From the scale |
+| Magnification | about 0.86× in X and 0.84× in Y, from 1.55 µm pixels | From the scale |
+| Tilt of the focal surface | X +354 µm, Y +51 µm over 81.6 × 131.8 mm | TL-MFDIG-03 R2. The source's "up to 0.75 mm" came from an earlier audit, before this measurement |
+| 90 % focus depth | 150–198 µm, at 16 periods and P128 | TL-MFDIG-03 R2 |
+| Focus tolerance | 75 µm, half the smallest 90 % depth | DN-MFDIG-16 §6.4; `job.focus_tolerance_mm` |
+| Drift once warm | at most 34 µm in 10 minutes; re-homes moved focus 9 and 12 µm | DN-MFDIG-16 §6.4 |
+| Cold to warm | about 0.11 mm, partly warming and partly a restart and home | DN-MFDIG-16 §6.4 |
+| Scan area | the HW1 frame area, about 86 × 136 mm, 13 × 27 = 351 tiles; the whole fiche is 105 × 148 mm | DN-MFDIG-16 §7 |
+
+The lens is a fixed-aperture CS-mount zoom microscope lens. Its NA is not measured. It shows lateral chromatic aberration and soft corners. [TP-MFDIG-06](TP-MFDIG-06.md) calibrates the optical stack and has not been run.
 
 ### 12.2 Formulas, with a correction to the supplied notes
 
@@ -438,16 +530,20 @@ The geometric criterion is blur diameter ≈ `2 NA_object × abs(deltaZ)` at sma
 
 ### 12.3 Provisional drift budget
 
-Post-autofocus Z drift:
+**The measured depth is much wider than the table above predicts.** The table's guessed NA gives a one-pixel blur at ±15–30 µm. HW1 measured a 90 % focus depth of 150–198 µm. So either the lens's effective NA is lower than guessed, or the lens, not defocus, limits sharpness. Either way, set the budget from the measurement, not from §12.2.
+
+Post-autofocus Z drift, against the measured 75 µm tolerance:
 
 | Drift | Class |
 |---|---|
-| 5 µm or less | Excellent |
-| 10 µm or less | Preferred |
-| 10–20 µm | Possibly acceptable |
-| 20–50 µm | Needs optical validation |
+| 20 µm or less | Preferred: under a third of the tolerance, leaving room for tilt and map residuals |
+| 20–40 µm | Acceptable. HW1 today: at most 34 µm in 10 minutes once warm |
+| 40–75 µm | Inside the tolerance, but little margin for map residuals |
+| Over 75 µm | Fails: the focus map no longer holds |
 
-This is a proposed engineering budget, not measured acceptance limits. Use measured sharpness against Z at representative fiche positions to set the allowable drift and spatial focus error. Pixel oversampling is likely at the assumed NA. Verify the lens before claiming sampling is never the limit.
+These are proposed, not acceptance limits. TP-MFDIG-06 and the HW1.5 tests (§13.4) measure the depth again with the new light. Revise the budget if the depth changes.
+
+Since HW1 already drifts inside the tolerance once warm, **focus drift is not the requirement that sizes the cooling.** The cooling is sized by headroom: holding the setpoint in a 28 °C room (§2.2) at the working light level, with the blower below about 60 % of full scale. Low noise and even light come next.
 
 ## 13. Prototype build and tests
 
@@ -473,6 +569,13 @@ This is a proposed engineering budget, not measured acceptance limits. Use measu
 
 At a stationary fiche location, start cold and run the existing warm-up at the actual operating LED and fan settings. Repeat identical autofocus sweeps. Log time, temperatures, best-focus Z, peak sharpness and the sharpness-versus-Z curve. Repeat at several positions or corners, to tell uniform drift from changing curvature or tilt. This gives the temperature-to-Z sensitivity, the warm-up duration and the practical focus tolerance.
 
+**Do these on HW1 before the teardown.** They can't be repeated afterwards:
+
+1. The 12 V current into the case light at P128 and P255 (§3).
+2. A raw flat field of the clear glass and diffuser at the corners and centre of the frame area, at the TL-MFDIG-03 R2 camera settings. It is the before-picture for uniformity.
+3. A rule measurement of the strip pitch in X and Y, and of the LED-to-diffuser gap (BL-02).
+4. The TP-MFDIG-06 baseline, which covers the optics.
+
 ### 13.4 Test matrix for the new prototype
 
 Use the same fiche, camera settings, sharpness metric, ambient conditions and Z-step protocol for every build. Measure a blank flat field and real fiche detail. Hold each state to equilibrium for steady-state comparisons.
@@ -487,6 +590,16 @@ Use the same fiche, camera settings, sharpness metric, ambient conditions and Z-
 | F | 50 % | Best share | Noise reduction |
 | G | 40 % | Best share | Lower airflow |
 | H | 30 %, if stable | Best share | Find the minimum speed; watch temperatures |
+
+Test A decides H4: if switching the blower between off and full moves best focus by less than about 5 µm at the centre, the setpoint control stands without change.
+
+**Checks specific to HW1.5,** before the test matrix:
+
+- **Supply.** The LED current at the design case (green and white full), and with all LEDs off. `vcgencmd get_throttled` reads `0x0` after a capture during which the LEDs switch (§4.3).
+- **Light-off.** Kill the agent while the LEDs are lit. They go dark within the hat's watchdog time (DN-MFDIG-19).
+- **Headroom.** With the glass and a fiche in place, light at the design case and blower at full: the TH0 equilibrium, with the room temperature recorded. Extrapolate to a 28 °C room. The setpoint must sit above it (§2.2).
+- **Hose.** The TL-MFDIG-03 R2 mosaic repeatability check with the hose fitted, and the plate driven through its full 180 mm (§7.5).
+- **Uniformity.** A raw flat field at the corners and centre of the 86 × 136 mm frame area, at the operating light. The corners are about 18 mm beyond the outermost LED rows on both axes, so check them first. Compare with the HW1 flat field from §13.3.
 
 The flow shares are targets, not shutter positions. Measure the branch flows, or infer them with a calibrated restriction. Changing the slot changes total system flow. Do not run at unsafe temperatures or below the blower's stable range. Hold the operating settings constant during image collection.
 
@@ -508,46 +621,52 @@ Keep the warm-up before autofocus. The source proposes evaluating a stability-ba
 4. Digitize at constant lighting and blower settings. Watch temperature and focus drift.
 5. Recheck between fiche as needed. Adjust the cooling or repeat the calibration if measured stability exceeds the validated threshold.
 
-A stable diffuser at 35 °C may do better than a cooler one that is still changing. Near-ambient operation is still preferred, to reduce long-term creep, gradients, housing growth and warm-up time. The provisional target is 10 µm or less of post-calibration drift, validated with the actual sharpness metric. Set the threshold for rejecting or repeating a scan from measurement.
+A stable diffuser at 35 °C may do better than a cooler one that is still changing. Near-ambient operation is still preferred, to reduce long-term creep, gradients, housing growth and warm-up time. The provisional target is the §12.3 budget against the measured 75 µm tolerance, validated with the actual sharpness metric. Set the threshold for rejecting or repeating a scan from measurement.
 
 ### 13.6 Registration of the tests
 
-No test plan covers §13. A TP/TL pair would be needed before bench runs. This note does not reserve a number. [DN-MFDIG-17](DN-MFDIG-17.md) also expects TP/TL-07 for its bench checks, so assign the number when the plan is created.
+No test plan covers §13. A TP/TL pair is needed before bench runs. [DN-MFDIG-17](DN-MFDIG-17.md) also expects TP/TL-07 for the panel, so the light box takes the next free number when its plan is written. The HW1.5 hat's checks (DN-MFDIG-19) can share the light box's plan, since they are run together.
 
-## 14. Differences from earlier notes
+## 14. Differences from earlier notes, and their disposition
 
-Document control lists these for the architect. None is resolved here. Where a row quotes an earlier note, that note is unchanged and still stands until the architect decides.
+Document control listed rows 1–10 on 2026-12-14. The architect added rows 11–13 and the dispositions on 2026-12-16, from Allen's answers (§2.1). "Stands" means the earlier note is unchanged. Changes to earlier notes are made in those notes, not here.
 
-| # | Topic | Earlier note | This note, from the handoff |
-|---|---|---|---|
-| 1 | LED gap against pitch | [DN-MFDIG-15](DN-MFDIG-15.md): set the gap to at least one LED pitch (the 1:1 rule) | 14 mm gap at 16.5 mm pitch, `h/pitch` 0.85. The 1:1 rule would give 16.5 mm, 2.5 mm more |
-| 2 | Cavity lining | DN-15: line the cavity with white reflective material | Shiny aluminium foil duct tape, user selected (§11.1) |
-| 3 | Diffuser layers | DN-15: add a second diffuser layer, strongest scatter nearest the LEDs | One 3 mm white acrylic sheet that also carries the fiche |
-| 4 | LED array and lit area | DN-15 candidate A: 144 LEDs/m strip, 6.9 mm pitch, 12 mm wide, about 9 strips. A patch of 9–12 LEDs follows the camera. If chosen, the supervisor maps tile XY to LED indices | 28 pixels, 4 strips of 7, 16.5 mm pitch, strips about 10 mm wide, all lit, green and white full. A moving patch is not mentioned. The strip SKU is not confirmed |
-| 5 | LED power estimate | DN-15: about 0.1 W per lit channel; a 12-LED white patch about 1–2 W | 60 mW per channel at 12 mA; 3.5 W electrical for 28 pixels; 4 W allowance. Both are estimates (§4) |
-| 6 | Blower control | [DN-MFDIG-16](DN-MFDIG-16.md) §9.3: TH0 held at a setpoint (placeholder 40 °C) by PI control. A new level is sent at most once every 2 s, and only for a change of 8 levels or more (placeholder) | Keep the blower at a stable speed through autofocus and digitization. Adjust slowly between runs (§8). The target is the diffuser at 2–5 °C above room (§10.5), not TH0 |
-| 7 | TH0 in the new box | DN-16 §9.2: TH0 is taped to the LEDs. §9.3: the setpoint must be above the TH0 that full blower reaches | Where the sensor goes in the new box is not stated. Sensors named in §13.2 (LED pads, sink, ledge, diffuser) are for the prototype tests |
-| 8 | Warm-up exit | DN-16 §6.4: TH0 within `settle_band_c` (placeholder 0.3 °C) of the setpoint for `settle_s` (placeholder 300 s), or `warmup_max_s` | Diffuser and housing temperature slopes under 0.05 °C/min over 3–5 min, checked against best-Z drift (§13.5). The record has no diffuser or housing sensor |
-| 9 | Focus drift | DN-16 §6.4: once warm, focus moved at most 34 µm over 10 minutes on HW1 | Post-autofocus drift of 10 µm or less preferred. 20–50 µm needs optical validation (§12.3) |
-| 10 | Existing box | DN-15: 81 LEDs at 25 mm pitch behind milky acrylic, to be confirmed by BL-02 | Nine strips, about 9 mm gap. BL-02 is not yet measured, so neither is confirmed |
+| # | Topic | Earlier note | This note | Disposition, 2026-12-16 |
+|---|---|---|---|---|
+| 1 | LED gap against pitch | [DN-MFDIG-15](DN-MFDIG-15.md): gap at least one pitch (1:1 rule) | 14 mm gap at 16.5 mm pitch, `h/pitch` 0.85 | Build at 14 mm. The flat field at the frame-area corners decides (§13.4). The plate can be swapped (H3). DN-15's rule stands as guidance. |
+| 2 | Cavity lining | DN-15: white reflective material | Shiny aluminium foil tape, Allen's choice | Build with foil. Compare flat fields before and after lining. White stays the fallback. |
+| 3 | Diffuser layers | DN-15: a second diffuser layer | One 3 mm white acrylic, with glass on top (H7) | One layer first. A second layer is the fallback if the flat field fails. |
+| 4 | LED array and lit area | DN-15: candidate A, a moving SK6812 patch, against candidate B, a constant-current panel | 28 pixels, 4 strips of 7, 16.5 mm pitch | The 28-pixel array is the HW1.5 build and the heat design case (H2, H3). DN-15's choice of the light stays open. A finer-pitch patch would go on a new plate. |
+| 5 | LED power | DN-15: about 0.1 W per lit channel | 3.5 W electrical for the design case | Both are estimates. Measure on HW1.5 (§13.4). |
+| 6 | Blower control | [DN-MFDIG-16](DN-MFDIG-16.md) §9.3: TH0 setpoint, PI | Source: fixed speed during imaging | DN-16 §9.3 stands, subject to test A (H4). |
+| 7 | Temperature input | DN-16 §9.2: the TH0 thermistor, read by Marlin | Not stated by the source | A digital sensor on the LED plate, read through the hat, becomes TH0 (H9). Mount it on the carrier between the two middle strips, at mid-length. A second sensor after the blower reads the inlet air. DN-16 §9.2 changes when DN-19 is adopted. |
+| 8 | Warm-up exit | DN-16 §6.4: TH0 in band for `settle_s` | Source: diffuser and housing slopes under 0.05 °C/min | DN-16 §6.4 stands. The slope rule is evaluated in the tests with a diffuser sensor. It is not adopted. |
+| 9 | Focus drift | DN-16 §6.4: at most 34 µm in 10 min once warm; tolerance 75 µm | Source: 10 µm preferred | Resolved: §12.3 now sets the budget against the measured 75 µm. |
+| 10 | Existing box | DN-15: 81 LEDs at 25 mm pitch, from a research brief | Nine strips, about 9 mm gap | Resolved by Allen (§3): nine 12 V strips of nine, about 25 mm in Y and 10 mm in X, gap about 9 mm. DN-15 should be corrected. BL-02 measures. |
+| 11 | LED supply | DN-15: the LED supply sits behind the relay, with a hardware thermal cutoff in series | From the 5 V buck that feeds the Pi, bypassing the relay (H5) | Open for Allen. DN-19 proposes a switch on the LED 5 V that is off by default, driven by the hat with a watchdog. Whether the relay also gates it, and the hardware cutoff (DN-16 §9.5), are his decisions. |
+| 12 | LED data path | DN-15 L1: Pi SPI or the SKR NeoPixel header | Not covered by the source | Proposed in DN-19: a hat with a microcontroller, on I²C or SPI. |
+| 13 | Panel serial | [DN-MFDIG-17](DN-MFDIG-17.md) §4.3: the TFT wired to the Pi's header | — | DN-19 routes the TFT through a connector on the hat. The wiring is the same. |
 
-Not covered by the handoff, and still open in the record: the LED data path (DN-15 L1); the LED supply behind the node relay and the DN-16 §9.5 cutoffs; and the white variant and CRI of the delivered strip (DN-15 L2).
-
-If this design is adopted, DN-15 and DN-16 §9 would change. Which parts of DN-15 it supersedes is for the architect to decide.
+If this design is adopted, DN-15 and DN-16 §9 change as above. DN-15 stays the place where the light is chosen.
 
 ## 15. Open questions
 
-1. **Vertical envelope.** The original 27 mm height against a stack of at least 31.1 mm before floor and clearance. Is 102 mm the internal width and 108 mm the diffuser's overall width? What are the final length and support height? These dimensions appear only in the handoff, not elsewhere in the record.
-2. **LED strip.** Exact SKU, actual width and current. Whether old and new strips are equivalent. The meaning of the full-brightness command. Measured supply power. Revisit the 4 W allowance if needed.
-3. **Heatsink.** Measure the base and fin dimensions. Measure or characterize the adhesive's thermal resistance. Confirm the fit at the chosen bend radius, the clearance and the fin orientation.
-4. **Blower.** Choose a 9733 SKU with a reliable P–Q curve and stable reduced-RPM control. Identify the existing 5015 SKU for a fair comparison. No purchase specification exists yet.
-5. **Housing.** Printed material, dimensional stability, support geometry, thermal isolation from the carrier, the definition of the 0.5 mm lateral clearance and the retention method.
-6. **Diffuser.** Actual size, grade, optical transmission, reflectance, absorption and flatness. Transmission alone does not give absorption. Measure flat field and exposure with the foil liner. Check the edge illumination.
-7. **Operating conditions.** Expected ambient range, scan duration, warm-up duration, noise limit, and whether fan exhaust can recirculate into the intake. Air cooling cannot bring a surface below the inlet air temperature.
-8. **Flow.** Validate flow resistance, metering split, cavity pressure, fan heat and vibration with measured curves before optimizing fan speed or downsizing.
-9. **Optics.** Calibrate magnification and practical depth of field from autofocus sweeps. Find the permissible post-autofocus drift and the residual spatial curvature. Decide on glass only after these tests. [TP-MFDIG-06](TP-MFDIG-06.md) calibrates the optical stack and has not been run ([TL-MFDIG-06](TL-MFDIG-06.md)).
+| # | Question | Status |
+|---|---|---|
+| 1 | Vertical envelope: the original 27 mm against a stack of at least 31.1 mm before floor and clearance. Is 102 mm the internal width and 108 mm the diffuser's overall width? Final length and support height? | Open. Settle in CAD. |
+| 2 | LED strip: exact SKU, width and current; what "full brightness" commands; measured supply power | Open. Measure on arrival. |
+| 3 | Heatsink: base and fin dimensions, adhesive thermal resistance, fit at the chosen bend radius | Open. |
+| 4 | Blower: a 12 V 9733 with a P–Q curve, PWM input and tach output; the existing 5015's SKU for comparison | Open. |
+| 5 | Housing: printed material, support geometry, isolation from the carrier, the meaning of the 0.5 mm clearance, retention. The new printed base for the blower | Open. |
+| 6 | Diffuser: size, grade, transmission, absorption, flatness; edge light with the foil | Open. |
+| 7 | Operating conditions: room range | Answered: 15–28 °C (§2.2). Noise limit and exhaust recirculation still open. |
+| 8 | Flow: resistance, split, cavity pressure, fan heat and vibration | Open. Measure. |
+| 9 | Optics: magnification, depth of field, drift | Answered from the record (§12.1). TP-MFDIG-06 measures again. |
+| 10 | Hose: length and rolling-loop routing for 180 mm of travel; drag on Y | Open. Check at both ends of travel (§7.5). |
+| 11 | Light at the frame-area corners with the 4 × 7 array | Open. First HW1.5 flat-field check (§13.4). |
+| 12 | LED supply through the relay, and a hardware thermal cutoff | Open for Allen (§14 row 11). |
 
-Answered by the record since the handoff: the sensor behind the 40 °C baseline is TH0, taped to the LEDs (§3).
+Answered since the first draft: the hardware revision (H1), the sensor behind the 40 °C baseline (TH0, taped to the LEDs), the new sensor location (H9), the glass (H7) and the Y travel (H8).
 
 ## 16. Evidence status and cautions
 
@@ -568,3 +687,4 @@ This note consolidates a conversation. It is not a CFD or FEA model and not a ve
 **Revisions**
 
 - 2026-12-14: first draft, consolidated from the handoff by document control.
+- 2026-12-16: architect's revision from Allen's answers to the review of 2026-12-15 and 2026-12-16. Added: §2.1 decisions H1–H10, §2.2 room temperature, §4.3 the 5 V buck, §7.5 blower in the base and the hose, §10.5 the glass, the pre-teardown and HW1.5 checks in §13. Replaced: §3's description of the HW1 box and its power comparison; §12.1 with measured optics; §12.3's drift budget, now against the measured 75 µm tolerance. §14 now gives a disposition for each difference, and §15 is updated. The room statistics come from Allen's basement sensor export (17,750 readings, 2024-11-27 to 2026-12-16), summarized by the architect; the export is not kept in the repository.
