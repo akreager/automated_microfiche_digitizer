@@ -15,7 +15,7 @@ See [DN-MFDIG-11](../../docs/DN-MFDIG-11.md) and [CR-MFDIG-02](../../docs/CR-MFD
 
 ## Operator panel firmware
 
-[DN-MFDIG-17 §2](../../docs/DN-MFDIG-17.md) records Allen's selection on 2026-12-16. These are planned firmware targets. No digitizer panel build has been flashed or qualified.
+[DN-MFDIG-17 §2](../../docs/DN-MFDIG-17.md) records Allen's selection on 2026-12-16. The table lists the planned machine targets. The isolated HW1.5 installation is recorded below.
 
 | Target | Firmware source | Before building for the machine |
 |---|---|---|
@@ -23,3 +23,11 @@ See [DN-MFDIG-11](../../docs/DN-MFDIG-11.md) and [CR-MFDIG-02](../../docs/CR-MFD
 | HW2, one TFT35 per build | Fork [BIGTREETECH TouchScreenFirmware](https://github.com/bigtreetech/BIGTREETECH-TouchScreenFirmware) for both units | Check each PCB and MCU against the build target. [Allen's existing BTT fork](https://github.com/akreager/BTT_TouchScreenFirmware) is a candidate starting point. |
 
 For each machine, record the display revision, upstream base, fork URL and commit, build target and toolchain, image SHA-256, flash date and qualification result when available.
+
+### HW1.5 isolated Select Mini V2 installation
+
+On 2026-12-18 at 00:07 UTC, the isolated OEM panel (M2-3.35-V2, ESP8266EX, 4 MiB Winbond flash) booted the standalone MFDIG demo. The display showed `MFDIG / DEMO` and `LOCAL SIM` at 8 of 100 simulated tiles. Machine qualification remains pending. [Photo checksum](../../assets/images/HW1.5-MPSMV2-BENCH-20261218/SHA256SUMS.evidence).
+
+The image was built from local branch `codex/hw15-mpsmv2-poc` at `ca7d434c44f084961e264b1ced07a1e428dda06d` (upstream base `9ef8f17`), target `mfdig_poc`. Toolchain versions were PlatformIO Core 6.2.0, Espressif8266 4.2.1, ESP8266 Arduino 3.1.2 and Xtensa GCC 10.3.0.
+
+The 303,504-byte combined image (DIO, 4 MiB, 40 MHz) was written at `0x0`. A separate flash verification matched the approved image with SHA-256 `8879579cd3e35096998170175339e1108b1e7cf8efbe3eabf63fc404484af06d`.
