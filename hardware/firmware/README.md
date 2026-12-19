@@ -26,7 +26,18 @@ For each machine, record the display revision, upstream base, fork URL and commi
 
 ### HW1.5 isolated Select Mini V2 installation
 
-On 2026-12-18 at 00:07 UTC, the isolated OEM panel (M2-3.35-V2, ESP8266EX, 4 MiB Winbond flash) booted the standalone MFDIG demo. The display showed `MFDIG / DEMO` and `LOCAL SIM` at 8 of 100 simulated tiles. Machine qualification remains pending. [Photo checksum](../../assets/images/HW1.5-MPSMV2-BENCH-20261218/SHA256SUMS.evidence).
+**Installed now: operator panel firmware.** At 15:00 UTC on 2026-12-19, the operator panel image was written to the same isolated panel. It replaced the demo described below.
+
+- **Build:** local branch `claude/hw15-mpsmv2-ui` at `09d7b6a095d852948ece9956ba5c05b5c37c6355`, upstream base `9ef8f17` by way of `ca7d434`.
+  - Target `mfdig_panel`, firmware label `hw15p-0.1.0`, panel protocol 2.
+  - Same toolchain as the demo: PlatformIO Core 6.2.0, Espressif8266 4.2.1, ESP8266 Arduino 3.1.2 and Xtensa GCC 10.3.0.
+- **Write and verify:** the 379,008-byte combined image (DIO, 4 MiB, 40 MHz) was written at `0x0`. esptool's write hash check passed, and a separate `verify-flash` against the image (SHA-256 `4b6c25b4a8cd02938739869dcbc7fe6d75e99131909471c148f120ac60b8b012`) also passed.
+- **Boot:** after a manual EN cycle the panel showed the boot splash and then its waiting screen. It sent CRC-valid protocol 2 `HELLO` frames.
+- **Not yet qualified:** no supervisor or bridge is installed. Qualification with them remains pending.
+- **Evidence:** [installation checksum](../../assets/images/HW1.5-MPSMV2-PANEL-INSTALL-20261219-09d7b6a/SHA256SUMS.evidence).
+- **Recovery:** the demo image below and the private factory backups are kept on the bench Pi as the recovery path.
+
+**Earlier: standalone demo.** On 2026-12-18 at 00:07 UTC, the isolated OEM panel (M2-3.35-V2, ESP8266EX, 4 MiB Winbond flash) booted the standalone MFDIG demo. The display showed `MFDIG / DEMO` and `LOCAL SIM` at 8 of 100 simulated tiles. Machine qualification remains pending. [Photo checksum](../../assets/images/HW1.5-MPSMV2-BENCH-20261218/SHA256SUMS.evidence).
 
 The image was built from local branch `codex/hw15-mpsmv2-poc` at `ca7d434c44f084961e264b1ced07a1e428dda06d` (upstream base `9ef8f17`), target `mfdig_poc`. Toolchain versions were PlatformIO Core 6.2.0, Espressif8266 4.2.1, ESP8266 Arduino 3.1.2 and Xtensa GCC 10.3.0.
 
