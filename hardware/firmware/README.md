@@ -28,7 +28,7 @@ For each machine, record the display revision, upstream base, fork URL and commi
 
 **Installed now: operator panel with hands-free flashing (`hw15p-ldr-t2`).** At 17:00 UTC on 2026-12-19, this image replaced the operator panel image described next. It is the same panel UI and protocol 2 with one addition. An accepted `LDR` frame from the Pi reboots the panel into the ESP8266 ROM serial loader. After flashing, a small RAM program returns it to the application with a hardware-watchdog chip reset. HW1.5 can therefore be reflashed with no access to EN or the encoder.
 
-- **Build:** local branch `claude/hw15-panel-loader-test` of the display fork at `c35f3e945ecce3838aaad2082c22c2caab195c38` (not pushed), on top of `09d7b6a`. Target `mfdig_panel`, firmware label `hw15p-ldr-t2`, same toolchain.
+- **Build:** branch [`claude/hw15-panel-loader-test`](https://github.com/akreager/mfdig-display-mpsmv2/tree/claude/hw15-panel-loader-test) of the display fork at `c35f3e945ecce3838aaad2082c22c2caab195c38`, on top of `09d7b6a`. Target `mfdig_panel`, firmware label `hw15p-ldr-t2`, same toolchain.
 - **Image:** 381,152 bytes, SHA-256 `7b4b3668a8a8f8fabd5edad23aae03cbb17976a85a12db870477e1d54d9cf708`. RAM reset program `panel_reset.bin`, SHA-256 `999871aec657dc55a5289df68fdbae84e19faa03c427fc6bcfd88ee3677fa2ba`.
 - **Bench result:**
   - The install itself went in through the previous test image's hands-free entry and needed one EN cycle.
