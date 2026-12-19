@@ -16,8 +16,10 @@ Sections 3–12 propose the implementation. The Pi setup, relay and Marlin detai
 
 | ID | Machine | Display | Firmware source |
 |---|---|---|---|
-| P7 | HW1.5 | Original Monoprice Select Mini V2 display and rotary push encoder | Fork [gadorach/mpsm-display](https://github.com/gadorach/mpsm-display) for the digitizer. Retain the stock hardware and replace its printer UI. |
+| P7 | HW1 and HW1.5 only | Original Monoprice Select Mini V2 display and rotary push encoder | Fork [gadorach/mpsm-display](https://github.com/gadorach/mpsm-display) for the digitizer. Retain the stock hardware and replace its printer UI. |
 | P8 | HW2, two builds | Reserve both BTT TFT35 touchscreens, one per machine | Use a digitizer fork of [BIGTREETECH TouchScreenFirmware](https://github.com/bigtreetech/BIGTREETECH-TouchScreenFirmware) for both. Check each board variant before selecting its build target. |
+
+P7 limits where the OEM display and its firmware fork may be used. The planned installation is on HW1.5. The BTT remains installed on physical HW1. HW2 will use only the BTT fork.
 
 P7 and P8 supersede the original allocation in P1–P2. P3 describes the BTT on HW1 only. P4–P6 still apply to HW1.5. Keep all P5 functions accessible with the encoder. Extra hat buttons remain optional. The exact V2 display PCB revision is unknown (§4.1).
 
@@ -334,6 +336,8 @@ Reserve TP/TL-MFDIG-07 for HW1.5 panel qualification. Issue the plan and log bef
 **2026-12-16, Allen, verbatim:**
 
 > I would definitely prefer to keep the 2 btt 3.5tfts I have for a pair of hw2 builds. They will get a forked fw built from the btt repo and hw1.5 can remain fully functional using the stock select mini display. I know mine was a V2 but I'm not sure the exact hardware revision of the display. Let's lock this in. Hw1.5 will get a forked version of the repo and HW2 builds will get forked btt firmware.
+
+> The mpsm display will only ever be used with HW1/HW1.5
 
 ## 15. Records to update during implementation
 

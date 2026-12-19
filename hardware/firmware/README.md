@@ -19,7 +19,7 @@ See [DN-MFDIG-11](../../docs/DN-MFDIG-11.md) and [CR-MFDIG-02](../../docs/CR-MFD
 
 | Target | Firmware source | Before building for the machine |
 |---|---|---|
-| HW1.5 original Select Mini V2 | Fork [gadorach/mpsm-display](https://github.com/gadorach/mpsm-display) | Identify the display PCB, compare the board profile and verify the factory backup and recovery path before flashing. |
+| Original Select Mini V2, HW1 and HW1.5 only (planned for HW1.5) | Fork [gadorach/mpsm-display](https://github.com/gadorach/mpsm-display) | Identify the display PCB, compare the board profile and verify the factory backup and recovery path before flashing. |
 | HW2, one TFT35 per build | Fork [BIGTREETECH TouchScreenFirmware](https://github.com/bigtreetech/BIGTREETECH-TouchScreenFirmware) for both units | Check each PCB and MCU against the build target. [Allen's existing BTT fork](https://github.com/akreager/BTT_TouchScreenFirmware) is a candidate starting point. |
 
 For each machine, record the display revision, upstream base, fork URL and commit, build target and toolchain, image SHA-256, flash date and qualification result when available.

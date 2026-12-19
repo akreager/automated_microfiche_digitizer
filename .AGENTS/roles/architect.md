@@ -43,7 +43,7 @@ From DN-MFDIG-16 §2 (2026-12-05) and later:
 - **D5:** bulk captures stay out of git.
 - **D6:** HW1 stays on Marlin.
 - **Backlight (2026-12-05):** edge-lit dropped. The final A/B is an SK6812 RGBW local patch against a constant-current full panel (DN-MFDIG-15).
-- **Panels (2026-12-16, [DN-MFDIG-17](../../docs/DN-MFDIG-17.md) P7–P8).** HW1.5 reuses the original Select Mini V2 display with a fork of `gadorach/mpsm-display`. Reserve both BTT TFT35s for two HW2 builds with forked BTT firmware. The V2 display PCB revision is unknown. Verify the pinout, power, backup and recovery path before flashing. The Pi bridge is proposed.
+- **Panels (2026-12-16, [DN-MFDIG-17](../../docs/DN-MFDIG-17.md) P7–P8).** The original Select Mini V2 display and `gadorach/mpsm-display` fork are for HW1 and HW1.5 only. Installation is planned for the HW1.5 rebuild. Reserve both BTT TFT35s for two HW2 builds with forked BTT firmware. The V2 display PCB revision is unknown. Verify the pinout, power, backup and recovery path before flashing. The Pi bridge is proposed.
 - **Focus (PR #3):** `map` on a 3 × 3 grid after warm-up is the default plan approved by Allen on 2026-12-06 (DN-MFDIG-16 §§6.4 and 16). Qualification pending.
 
 ## Where things stand
