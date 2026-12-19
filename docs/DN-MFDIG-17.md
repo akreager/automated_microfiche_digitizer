@@ -1,14 +1,14 @@
 # DN-MFDIG-17 — Operator panels for HW1.5 and HW2
 
-**Status:** Allen selected the panels and firmware sources on 2026-12-16 (§2). The interface, wiring, software and qualification plan remain drafts. The physical machine is still HW1 with its BTT attached to the SKR.
+**Status:** Allen selected the panels and firmware sources on 2026-12-16 (§2). The isolated Select Mini V2 panel runs protocol 2 on `hw15p-ldr-t2`. Hands-free flashing is bench-verified. The matching supervisor and bridge and feature qualification are pending (§16). The physical machine is still HW1 with its BTT attached to the SKR.
 
-**History:** Claude drafted the BTT design on 2026-12-12. The architect revised it on 2026-12-16 to retain both BTT panels for HW2.
+**History:** Claude drafted the BTT design on 2026-12-12. The architect revised it on 2026-12-16 to retain both BTT panels for HW2 and recorded the HW1.5 integration baseline on 2026-12-19 (§16).
 
 ## 1. Purpose and scope
 
 Keep local status and machine controls on HW1.5 while reserving one touchscreen for each of two HW2 builds. Both panel designs can use the same Pi bridge and node commands. The dashboard, scan planning and image processing stay on the server.
 
-Sections 3–12 propose the implementation. The Pi setup, relay and Marlin details describe HW1.5. HW2 has its own motion controller and power design. A hardware emergency stop and the server dashboard are outside this note.
+Sections 3–12 retain the earlier implementation proposal. Follow §16 where it supersedes that proposal for HW1.5. The Pi setup, relay and Marlin details describe HW1.5. HW2 has its own motion controller and power design. A hardware emergency stop and the server dashboard are outside this note.
 
 ## 2. Operator decisions
 
@@ -156,6 +156,8 @@ A fault also raises a full-screen alert and sounds a buzzer where fitted. It sta
 
 ## 6. Session and link rules
 
+**Earlier proposal.** For HW1.5, use the separate panel channel and server session in §16.
+
 The node's rules don't change: one controlling client, and the holder is the server link (DN-MFDIG-16 §5; "a bench client holding the session counts as the server").
 
 - **Taking control.** The panel claims the session only when it is free, on "Take control". It never takes it from another client. While another client holds it, the panel shows that client's address, and only STOP is enabled.
@@ -167,6 +169,8 @@ The node's rules don't change: one controlling client, and the holder is the ser
 Anyone at the panel can drive the machine. On the bench, physical presence is the authorization.
 
 ## 7. Panel link protocol, version 1 (proposal)
+
+**Earlier proposal.** For HW1.5, use the installed protocol 2 in §16.
 
 **Serial proposal.** Use 115200 baud, 8N1, no flow control in both custom firmwares. Verify electrical compatibility separately for each panel (§4).
 
@@ -272,6 +276,8 @@ The drivers and GUI below that are sound and worth keeping.
 
 ## 10. Node changes some buttons need
 
+**Earlier proposal.** The HW1.5 readiness and dispatch contract in [DN-MFDIG-16 §18](DN-MFDIG-16.md#18-hw15-operator-loaded-jobs-proposed-2026-12-19) supersedes held-job Start (N3).
+
 These change the node's command set, and N3 changes the job contract. Each needs a DN-MFDIG-16 revision and a coding handoff before it is built. Phases 2 and 3 (§12) need none of them.
 
 | ID | Change | Why |
@@ -341,7 +347,19 @@ Reserve TP/TL-MFDIG-07 for HW1.5 panel qualification. Issue the plan and log bef
 
 ## 15. Records to update during implementation
 
-- DN-MFDIG-16 §10 and §11: N1 to N3, and the `armed` state. Q1 and Q2 here.
+- DN-MFDIG-16 §18: reconcile the implementation and document tested behavior when the supervisor and bridge are delivered.
 - `capture-node/agent/server/README.md`: the new commands and events.
-- `hardware/firmware/README.md` — add the actual board, commit and checksum for each panel as flashed.
+- `hardware/firmware/README.md`: add the actual board, commit and checksum for each panel as flashed.
 - The HW1.5 as-built Marlin record: `SERIAL_PORT_2` and `CR10_STOCKDISPLAY` off.
+
+## 16. HW1.5 integration baseline, 2026-12-19
+
+**Installed and verified on the isolated panel.** Allen chose to keep `hw15p-ldr-t2` for live supervisor data. Use the exact tested image and protocol 2 for this round. A release merge and relabel can wait until feature qualification. The [firmware record](../hardware/firmware/README.md#hw15-isolated-select-mini-v2-installation) pins the source and hashes. The matching [protocol 2 specification](https://github.com/akreager/mfdig-display-mpsmv2/blob/c35f3e945ecce3838aaad2082c22c2caab195c38/docs/MFDIG_PANEL.md) and the workstation supervisor handoff give the wire details. Bind on protocol compatibility and treat the firmware label as diagnostic metadata.
+
+**Authority.** For HW1.5, these rules supersede the earlier bridge-owned policy, Take/Release, v1 wire format, held-job Start and session-dependent panel-loss rules in §§3, 5–7 and 9–13. The supervisor owns permissions, confirmation, pending operations, faults and completion. The separate Pi bridge transports snapshots and operator intents over the command socket. It holds neither the processing session nor the server's watchdog, never sends `LDR`, and has no direct motion, illumination or host-power access. The processing server supplies identity, metadata and the ordered plan after the node publishes readiness. The panel renders supervisor state and reports input. Use [DN-MFDIG-16 §18](DN-MFDIG-16.md#18-hw15-operator-loaded-jobs-proposed-2026-12-19) for the state and dispatch contract.
+
+**Offline policy to implement.** Test 1 s state refresh, 3 s panel loss and a fresh binding before re-enabling inputs. Withdraw unused readiness on panel or bridge loss. With a healthy processing link, simulate a supervised pause with light off for an active job and require explicit Resume after recovery. Preserve the independent server-link watchdog. For Stop, inhibit further work, request immediate motion stop and light-off, preserve cooling, and mark interrupted work incomplete. The reply reports the actual outcome, including idle and unconfirmed cases. If position trust is lost, inhibit new movement until the operator requests recovery. Never rehome or resume automatically. Fault acknowledgement has no machine effect. Use separate Relay on and Home, keep illumination off during fiche handling, and use Bed clear for simulated removal. Keep Z jog and unknown presentation positions disabled when calibration is absent. Power always asks for confirmation, rechecks on confirmation, and uses a fake provider only in the isolated profile. Live power stays disabled pending independent light-off and cooling qualification under [DN-MFDIG-19](DN-MFDIG-19.md).
+
+**Flashing and recovery.** Keep the approved loader tool as a separate operator maintenance command. On the isolated bench the capture supervisor is absent or idle and the bridge has released the UART before approved flashing. For an assembled machine, propose a supervisor maintenance inhibit that checks idle, light off and no pending dispatch, blocks work before stopping the bridge, and persists through a restart. Restart the bridge for a fresh binding while the inhibit is active. The operator clears the inhibit after verifying a fresh HELLO and the firmware version. Unknown state refuses entry. Prove exclusive `/dev/serial0` ownership and restore GPIO14 to input without pulls on release or failure. The fixed `FLASH` key and boot ID prevent accidents on an internal UART. They provide no authentication, and the panel's phase guard cannot stand in for supervisor eligibility. Preserve physical recovery access to EN and the encoder for an interrupted write that leaves the panel unable to boot. Choose and verify that access before closing the machine. Any Pi-driven recovery circuit needs its own verified electrical design. An image mismatch stops the attempt and leaves recovery with Allen.
+
+**Qualification order.** Build the supervisor, bridge and isolated fixture from the coding handoff. Use the real supervisor and bridge, simulated peripherals behind the supervisor, and a fixture server over the normal interface. Then issue TP/TL-MFDIG-07 for the isolated panel checks and log the matched versions and hashes. Bring Allen the remaining live choices before enabling machine actions. They include fiche identity and removal, preheat and jogging limits, Stop and active-job panel loss policy, service access and power handling. Backlight control remains unverified. Defer screensaver work until after the supervisor and bridge checks. Machine installation and integrated qualification follow separately.

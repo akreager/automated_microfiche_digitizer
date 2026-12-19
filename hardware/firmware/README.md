@@ -26,16 +26,16 @@ For each machine, record the display revision, upstream base, fork URL and commi
 
 ### HW1.5 isolated Select Mini V2 installation
 
-**Installed now: operator panel with hands-free flashing (`hw15p-ldr-t2`).** At 17:00 UTC on 2026-12-19, this image replaced the operator panel image described next. It is the same panel UI and protocol 2 with one addition. An accepted `LDR` frame from the Pi reboots the panel into the ESP8266 ROM serial loader. After flashing, a small RAM program returns it to the application with a hardware-watchdog chip reset. HW1.5 can therefore be reflashed with no access to EN or the encoder.
+**Installed now: operator panel with hands-free flashing (`hw15p-ldr-t2`).** At 17:00 UTC on 2026-12-19, this image replaced the operator panel image described next. It keeps the same panel UI and protocol 2 and adds maintenance entry. An accepted `LDR` frame from the Pi reboots the panel into the ESP8266 ROM serial loader. After flashing, a small RAM program returns it to the application with a hardware-watchdog chip reset. The isolated panel completed an update without access to EN or the encoder.
 
 - **Build:** branch [`claude/hw15-panel-loader-test`](https://github.com/akreager/mfdig-display-mpsmv2/tree/claude/hw15-panel-loader-test) of the display fork at `c35f3e945ecce3838aaad2082c22c2caab195c38`, on top of `09d7b6a`. Target `mfdig_panel`, firmware label `hw15p-ldr-t2`, same toolchain.
 - **Image:** 381,152 bytes, SHA-256 `7b4b3668a8a8f8fabd5edad23aae03cbb17976a85a12db870477e1d54d9cf708`. RAM reset program `panel_reset.bin`, SHA-256 `999871aec657dc55a5289df68fdbae84e19faa03c427fc6bcfd88ee3677fa2ba`.
 - **Bench result:**
   - The install itself went in through the previous test image's hands-free entry and needed one EN cycle.
   - Afterwards, a full write, verify and return ran with no hands. Each return showed a watchdog reset (`rst cause:4, boot mode:(3,0)`) and a fresh `HELLO`.
-  - The Pi tool is `tools/panel_loader.py` on that branch. It is separate from the supervisor container, and the bridge must be stopped before it runs.
-- **Not yet qualified:** no supervisor or bridge is installed.
-- **Risk:** if power is lost in the middle of a write, the panel cannot answer `LDR`, and recovery again needs EN and the encoder.
+  - The Pi tool is `tools/panel_loader.py` at `d38b0ed` on that branch. It defaults to the proven RAM return method. It is separate from the supervisor container. Free the UART before running it, as described in [DN-MFDIG-17 §16](../../docs/DN-MFDIG-17.md#16-hw15-integration-baseline-2026-12-19).
+- **Qualification pending:** matched supervisor, bridge and panel feature tests, then integrated HW1.5 tests.
+- **Recovery:** if an interrupted write leaves the image unbootable and the panel is no longer in the loader, recovery requires physical access to EN and the encoder. Retain that access in the enclosure. Keep the earlier `09d7b6a` UI, the demo and the private factory backups on the Pi. The earlier UI and demo lack hands-free loader entry.
 - **Evidence:** [installation checksum](../../assets/images/HW1.5-MPSMV2-PANEL-LDR-T2-INSTALL-20261219/SHA256SUMS.evidence).
 
 **Earlier: operator panel firmware.** At 15:00 UTC on 2026-12-19, the operator panel image was written to the same isolated panel. It replaced the demo described below.
